@@ -184,7 +184,7 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
                 {
                   name: "status",
                   value: "wasted",
-                  text: "Thrown",
+                  text: "Thrown / Expired",
                   className: "rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600",
                 },
               ]}
