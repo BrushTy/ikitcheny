@@ -4,6 +4,7 @@ import { changeQuantity, deleteItem, finishItem } from "@/app/actions";
 import AddItemForm from "./AddItemForm";
 import WhatToCook from "./WhatToCook";
 import PendingButtons from "./ItemActionButtons";
+import TodaysPlan from "./TodaysPlan";
 import EditItemForm from "./EditItemForm";
 import RemindHouse from "./RemindHouse";
 import ScanGroceries from "./ScanGroceries";
@@ -59,6 +60,8 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       )}
 
       <AddItemForm code={code} defaultExpiry={addDays(today, 5)} />
+
+      <TodaysPlan code={code} items={items} />
 
       <WhatToCook
         code={code}
