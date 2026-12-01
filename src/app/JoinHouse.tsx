@@ -172,9 +172,31 @@ export default function JoinHouse() {
             }}
             aria-label="Scan a house QR code"
             title="Scan QR"
-            className="mt-6 shrink-0 rounded-lg border border-zinc-300 px-3 py-2.5 text-xl hover:bg-zinc-50"
+            className="mt-6 shrink-0 rounded-lg border border-zinc-300 px-3 py-2 hover:bg-zinc-50"
           >
-            📷
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 1200 1200"
+              fill="currentColor"
+              aria-hidden="true"
+              className="text-zinc-800 dark:text-zinc-200"
+            >
+              <path d="M300 120 C 200 120 120 200 120 300 v100 a40 40 0 0 0 80 0 v-100 a100 100 0 0 1 100-100 h100 a40 40 0 0 0 0-80 z" />
+              <path d="M400 120 a40 40 0 0 0 0 80 h100 a100 100 0 0 1 100 100 v100 a40 40 0 0 0 80 0 v-100 c0-100-80-180-180-180 z" transform="translate(-80 0)" />
+              <rect x="380" y="380" width="120" height="120" rx="28" />
+              <path d="M900 120 c100 0 180 80 180 180 v100 a40 40 0 0 1-80 0 v-100 a100 100 0 0 0-100-100 h-100 a40 40 0 0 0 0 80 z" transform="translate(60 0)" />
+              <path d="M700 120 a40 40 0 0 0 0 80 h100 a100 100 0 0 1 100 100 v100 a40 40 0 0 0 80 0 v-100 c0-100-80-180-180-180 z" transform="translate(80 0)" />
+              <rect x="860" y="380" width="120" height="120" rx="28" />
+              <path d="M120 900 c0 100 80 180 180 180 h100 a40 40 0 0 0 0-80 h-100 a100 100 0 0 1-100-100 v-100 a40 40 0 0 0-80 0 z" />
+              <path d="M300 1080 a40 40 0 0 0 0-80 h100 a100 100 0 0 0 100-100 v-100 a40 40 0 0 0-80 0 v100 a100 100 0 0 1-120 80 z" transform="translate(-80 0)" />
+              <rect x="380" y="760" width="120" height="120" rx="28" />
+              <rect x="720" y="720" width="120" height="120" rx="28" />
+              <rect x="1000" y="720" width="120" height="120" rx="28" />
+              <rect x="860" y="860" width="120" height="120" rx="28" />
+              <rect x="720" y="1000" width="120" height="120" rx="28" />
+              <rect x="1000" y="1000" width="120" height="120" rx="28" />
+            </svg>
           </button>
         )}
         {/* Hidden file input for the library path */}
