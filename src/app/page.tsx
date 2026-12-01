@@ -1,5 +1,6 @@
 import { createHousehold } from "./actions";
 import JoinHouse from "./JoinHouse";
+import YourHouses from "./YourHouses";
 import { isConfigured } from "@/lib/supabase";
 
 export default function Home() {
@@ -15,6 +16,8 @@ export default function Home() {
 
       {isConfigured() ? (
         <>
+          <YourHouses />
+
           <form action={createHousehold} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm">
             <p className="text-sm font-semibold uppercase tracking-wider text-green-700">Start a new house</p>
             <label htmlFor="name" className="text-sm font-medium">

@@ -5,6 +5,7 @@ import AddItemForm from "./AddItemForm";
 import WhatToCook from "./WhatToCook";
 import PendingButtons from "./ItemActionButtons";
 import TodaysPlan from "./TodaysPlan";
+import RememberVisit from "./RememberVisit";
 import EditItemForm from "./EditItemForm";
 import RemindHouse from "./RemindHouse";
 import ScanGroceries from "./ScanGroceries";
@@ -49,7 +50,11 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           {items.length} {items.length === 1 ? "item" : "items"} in the kitchen · {counts.used} eaten ·{" "}
           {counts.wasted} thrown away
         </p>
+        <a href="/" className="mt-1 inline-block text-xs font-semibold text-zinc-500 underline">
+          ← All houses
+        </a>
       </header>
+      <RememberVisit code={code} name={household.name} />
 
       {useSoon.length > 0 && (
         <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
