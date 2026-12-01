@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, startTransition } from "react";
 import { cookRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/app/actions";
 
 type Props = {
@@ -17,11 +17,12 @@ export default function CookTonight({ code, expiringFirst, otherItems, autoRun }
   );
 
   // After "New stock" is saved the page comes back with autoRun, so dinner
-  // ideas are fetched without another button press. Dispatching in an effect
-  // callback keeps React's cascading-render lint happy.
+  // ideas are fetched without another button press. The action must dispatch
+  // inside a transition (startTransition or a form submit) or React warns
+  // that isPending won't update correctly.
   useEffect(() => {
     if (!autoRun) return;
-    const timer = setTimeout(() => formAction(new FormData()), 0);
+    const timer = setTimeout(() => startTransition(() => formAction(new FormData())), 0);
     return () => clearTimeout(timer);
   }, [autoRun, formAction]);
 
