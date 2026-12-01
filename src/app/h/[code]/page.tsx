@@ -45,7 +45,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <NavPill href="/">← All houses</NavPill>
+        <NavPill href="/" back>← All houses</NavPill>
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold">{household.name}</h1>

@@ -28,7 +28,7 @@ async function ShoppingList({ code }: { code: string }) {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
+        <NavPill href={`/h/${code}`} back>Back to kitchen</NavPill>
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <h1 className="text-2xl font-bold">Shopping list</h1>
         <p className="mt-1 text-sm text-zinc-600">
