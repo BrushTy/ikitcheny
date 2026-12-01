@@ -23,11 +23,14 @@ type Props = {
 
 export default function WhatToCook({ code, expiringFirst, otherItems, autoRun }: Props) {
   const [meal, setMeal] = useState<Meal>("any");
+  // "Pantry mode": only suggest recipes using items already in the kitchen —
+  // for days when nobody wants to go grocery shopping.
+  const [onlyHave, setOnlyHave] = useState(false);
   // A nonce per click, so "New ideas" always fetches fresh recipes instead of
   // a cached server-action result (identical arguments would be memoized).
   const [nonce, setNonce] = useState(0);
   const [ideas, formAction, pending] = useActionState<RecipesResult | null, FormData>(
-    async () => suggestMeals({ expiringFirst, otherItems, nonce, meal }),
+    async () => suggestMeals({ expiringFirst, otherItems, nonce, meal, onlyHave }),
     null,
   );
 
@@ -68,6 +71,15 @@ export default function WhatToCook({ code, expiringFirst, otherItems, autoRun }:
           </button>
         ))}
       </div>
+      <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-zinc-700">
+        <input
+          type="checkbox"
+          checked={onlyHave}
+          onChange={(e) => setOnlyHave(e.target.checked)}
+          className="h-4 w-4 accent-orange-600"
+        />
+        Cook with what I have only — no extra shopping
+      </label>
       <form
         action={() => {
           setNonce((n) => n + 1);

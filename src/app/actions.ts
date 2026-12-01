@@ -97,6 +97,7 @@ export async function suggestMeals(input: {
   otherItems: string[];
   nonce?: number;
   meal?: string;
+  onlyHave?: boolean;
 }): Promise<RecipesResult> {
   const key = process.env.ILMU_API_KEY ?? process.env.ILMU_API_TOKEN;
   if (!key) {
@@ -119,11 +120,15 @@ export async function suggestMeals(input: {
     meal === "any"
       ? "The recipes can be for any time of day — breakfast, lunch, dinner, or a snack."
       : `The recipes must suit ${meal} (as the main dish someone would actually make for ${meal}).`;
+  const pantryLine = input.onlyHave
+    ? "STRICT PANTRY MODE: use ONLY the inventory items listed above. Every single ingredient must be one of those items — do NOT add anything else, not even water, salt, sugar, oil or rice. If a dish truly cannot be made without extras, suggest a different dish instead."
+    : "";
 
   const prompt = `You are helping housemates in Malaysia cook so food doesn't get wasted.
 ${soonest}
 ${others}
 ${mealLine}
+${pantryLine}
 (Round ${input.nonce ?? 1}: suggest different recipes from any previous round.)
 The items above have ids like "a1b2". Suggest 3 simple recipes (Malaysian-style home cooking where it fits).
 Reply with JSON ONLY, no markdown fences, in exactly this shape:
@@ -187,6 +192,8 @@ Use realistic quantities that one cooking session would consume. Keep steps shor
         const i = ing as Record<string, unknown>;
         const ingName = typeof i.name === "string" ? i.name.trim().slice(0, 80) : "";
         if (!ingName) continue;
+        // Pantry mode: silently drop anything that isn't an inventory item.
+        if (input.onlyHave && !(typeof i.itemId === "string" && i.itemId)) continue;
         const qty = Number(i.quantity);
         ingredients.push({
           itemId: typeof i.itemId === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(i.itemId) ? i.itemId : null,
@@ -197,6 +204,8 @@ Use realistic quantities that one cooking session would consume. Keep steps shor
       }
     }
 
+    // Pantry mode: a recipe with no inventory ingredients is useless.
+    if (input.onlyHave && ingredients.length === 0) continue;
     recipes.push({ name, steps, ingredients });
   }
 
