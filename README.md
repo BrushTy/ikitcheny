@@ -45,3 +45,8 @@ The "What should I cook tonight?" button calls the ILMU API (Anthropic-compatibl
 ## Scanning groceries
 
 "Scan groceries" sends a downscaled photo (~1024px JPEG) from the browser to the ILMU vision model (default `ilmu-glm-5.3-flash`, which accepts image input natively). The photo never touches the database; only the confirmed, edited item list is saved. Model and endpoint are configurable via `ILMU_VISION_MODEL` / `ILMU_API_BASE_URL` in `.env.local`.
+
+## AI tools used
+
+- **ILMUcode (main build tool):** built the cook suggestions, shopping list, photo scanning with ILMU vision, and the full buy -> scan -> cook -> track flow.
+- **Claude (Anthropic), for part of the build:** planning the idea and scope, choosing the tech stack, and the initial project setup (Next.js project, Supabase schema and basic inventory, commit 83f5091). We used it because we started planning before receiving ILMUcode access, then switched to ILMUcode as our main build tool.
