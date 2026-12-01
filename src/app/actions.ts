@@ -287,14 +287,12 @@ export async function changeQuantity(formData: FormData) {
 
   const next = Math.max(0, Number(current.quantity) + delta);
   // At zero the food is gone from the kitchen — count it as eaten, not wasted.
+  // The items table requires quantity > 0, so finishing only changes status.
   const finished = next === 0;
 
   const { error } = await db()
     .from("items")
-    .update({
-      quantity: next,
-      ...(finished ? { status: "used", finished_at: new Date().toISOString() } : {}),
-    })
+    .update(finished ? { status: "used", finished_at: new Date().toISOString() } : { quantity: next })
     .eq("id", current.id)
     .eq("household_id", household.id)
     .eq("status", "active");
@@ -365,9 +363,10 @@ export async function cookRecipe(input: {
         .eq("status", "active");
       if (error) throw new Error(`Could not update item: ${error.message}`);
     } else {
+      // The items table requires quantity > 0, so finishing only changes status.
       const { error } = await db()
         .from("items")
-        .update({ status: "used", quantity: 0, finished_at: new Date().toISOString() })
+        .update({ status: "used", finished_at: new Date().toISOString() })
         .eq("id", current.id)
         .eq("household_id", household.id)
         .eq("status", "active");
