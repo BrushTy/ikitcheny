@@ -3,6 +3,17 @@
 import { useActionState, useEffect, useState, startTransition } from "react";
 import { cookRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/app/actions";
 
+const MEALS = ["any", "breakfast", "lunch", "dinner", "snack"] as const;
+type Meal = (typeof MEALS)[number];
+
+const MEAL_LABELS: Record<Meal, string> = {
+  any: "Any meal",
+  breakfast: "Breakfast",
+  lunch: "Lunch",
+  dinner: "Dinner",
+  snack: "Snack",
+};
+
 type Props = {
   code: string;
   expiringFirst: string[];
@@ -10,16 +21,20 @@ type Props = {
   autoRun: boolean;
 };
 
-export default function CookTonight({ code, expiringFirst, otherItems, autoRun }: Props) {
+export default function WhatToCook({ code, expiringFirst, otherItems, autoRun }: Props) {
+  const [meal, setMeal] = useState<Meal>("any");
+  // A nonce per click, so "New ideas" always fetches fresh recipes instead of
+  // a cached server-action result (identical arguments would be memoized).
+  const [nonce, setNonce] = useState(0);
   const [ideas, formAction, pending] = useActionState<RecipesResult | null, FormData>(
-    async () => suggestMeals({ expiringFirst, otherItems }),
+    async () => suggestMeals({ expiringFirst, otherItems, nonce, meal }),
     null,
   );
 
-  // After "New stock" is saved the page comes back with autoRun, so dinner
-  // ideas are fetched without another button press. The action must dispatch
-  // inside a transition (startTransition or a form submit) or React warns
-  // that isPending won't update correctly.
+  // After "New stock" is saved the page comes back with autoRun, so recipes
+  // are fetched without another button press (any meal). The action must
+  // dispatch inside a transition (startTransition or a form submit) or React
+  // warns that isPending won't update correctly.
   useEffect(() => {
     if (!autoRun) return;
     const timer = setTimeout(() => startTransition(() => formAction(new FormData())), 0);
@@ -33,14 +48,37 @@ export default function CookTonight({ code, expiringFirst, otherItems, autoRun }
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm">
-      <h2 className="font-semibold">What should I cook tonight?</h2>
+      <h2 className="font-semibold">What can I cook?</h2>
       <p className="mt-0.5 text-sm text-zinc-600">Recipes that use up what expires soonest first.</p>
-      <form action={() => formAction(new FormData())}>
+      <div className="mt-3 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Meal">
+        {MEALS.map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={meal === option}
+            onClick={() => setMeal(option)}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+              meal === option
+                ? "bg-orange-600 text-white"
+                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+            }`}
+          >
+            {MEAL_LABELS[option]}
+          </button>
+        ))}
+      </div>
+      <form
+        action={() => {
+          setNonce((n) => n + 1);
+          startTransition(() => formAction(new FormData()));
+        }}
+      >
         <button
           disabled={pending}
-          className="mt-3 w-full rounded-lg bg-orange-600 px-4 py-2.5 font-semibold text-white hover:bg-orange-700 disabled:opacity-60"
+          className="mt-2 w-full rounded-lg bg-orange-600 px-4 py-2.5 font-semibold text-white hover:bg-orange-700 disabled:opacity-60"
         >
-          {pending ? "Thinking…" : ideas ? "New ideas" : "Give me dinner ideas"}
+          {pending ? "Thinking…" : ideas ? "New ideas" : "Give me recipe ideas"}
         </button>
       </form>
 

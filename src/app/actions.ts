@@ -87,12 +87,15 @@ export type Recipe = {
 
 export type RecipesResult = { recipes: Recipe[] } | { error: string };
 
-/** Asks the ILMU API for dinner recipes built around the items that expire
- * soonest. Returns structured recipes so "I cooked this" can deduct exactly
- * what was used. */
+/** Asks the ILMU API for recipes built around the items that expire soonest.
+ * The chosen meal (or any time of day) shapes the suggestions, and structured
+ * results let "I cooked this" deduct exactly what was used. The nonce varies
+ * per click so repeated calls are never served from the server-action cache. */
 export async function suggestMeals(input: {
   expiringFirst: string[];
   otherItems: string[];
+  nonce?: number;
+  meal?: string;
 }): Promise<RecipesResult> {
   const key = process.env.ILMU_API_KEY ?? process.env.ILMU_API_TOKEN;
   if (!key) {
@@ -109,10 +112,19 @@ export async function suggestMeals(input: {
     ? `Also available: ${input.otherItems.join(", ")}.`
     : "No other items.";
 
-  const prompt = `You are helping housemates in Malaysia cook dinner tonight so food doesn't get wasted.
+  const MEALS = ["any", "breakfast", "lunch", "dinner", "snack"];
+  const meal = MEALS.includes(input.meal?.toLowerCase() ?? "") ? (input.meal!.toLowerCase() as string) : "any";
+  const mealLine =
+    meal === "any"
+      ? "The recipes can be for any time of day — breakfast, lunch, dinner, or a snack."
+      : `The recipes must suit ${meal} (as the main dish someone would actually make for ${meal}).`;
+
+  const prompt = `You are helping housemates in Malaysia cook so food doesn't get wasted.
 ${soonest}
 ${others}
-The items above have ids like "a1b2". Suggest 3 simple dinner recipes (Malaysian-style home cooking where it fits).
+${mealLine}
+(Round ${input.nonce ?? 1}: suggest different recipes from any previous round.)
+The items above have ids like "a1b2". Suggest 3 simple recipes (Malaysian-style home cooking where it fits).
 Reply with JSON ONLY, no markdown fences, in exactly this shape:
 {"recipes":[{"name":"short recipe name","steps":["step 1","step 2"],"ingredients":[{"itemId":"the id of an inventory item listed above, or null if it is a staple not in the kitchen","name":"ingredient name","quantity":number,"unit":"short unit or empty string"}]}]}
 Use realistic quantities that one cooking session would consume. Keep steps short (6 steps max each).`;
@@ -525,6 +537,6 @@ export async function addScannedItems(formData: FormData) {
   const { error } = await db().from("items").insert(rows);
   if (error) throw new Error(`Could not add items: ${error.message}`);
   refresh();
-  // ?new=1 makes the kitchen page fetch dinner recipes straight away.
+  // ?new=1 makes the kitchen page fetch recipe ideas straight away.
   redirect(`/h/${text(formData, "code", 20)}?new=1`);
 }
