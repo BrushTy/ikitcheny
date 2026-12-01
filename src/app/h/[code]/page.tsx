@@ -7,6 +7,7 @@ import PendingButtons from "./ItemActionButtons";
 import TodaysPlan from "./TodaysPlan";
 import RememberVisit from "./RememberVisit";
 import ShareHouse from "./ShareHouse";
+import ButtonsHelp from "./ButtonsHelp";
 import EditItemForm from "./EditItemForm";
 import RemindHouse from "./RemindHouse";
 import ScanGroceries from "./ScanGroceries";
@@ -97,6 +98,8 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       </div>
 
       <ShareHouse code={code} name={household.name} />
+
+      {items.length > 0 && <ButtonsHelp />}
 
       {LOCATIONS.map((location) => {
         const here = items.filter((item) => item.location === location);
