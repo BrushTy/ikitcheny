@@ -46,11 +46,11 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       <header>
         <a
           href="/"
-          className="inline-flex items-center gap-1 rounded-lg bg-zinc-200 px-3 py-1.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-300"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 hover:shadow active:scale-95"
         >
-          ← All houses
+          <span aria-hidden="true" className="text-base leading-none">←</span> All houses
         </a>
-        <p className="mt-2 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
+        <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <h1 className="text-2xl font-bold">{household.name}</h1>
         <p className="mt-1 text-sm text-zinc-600">
           {items.length} {items.length === 1 ? "item" : "items"} in the kitchen · {counts.used} eaten ·{" "}
