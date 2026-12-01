@@ -5,6 +5,7 @@ import MissingListButtons, { CookFavouriteButton } from "./MissingListButtons";
 import { getActiveItems, getHousehold, type Item } from "@/lib/data";
 import type { FavouriteIngredient, FavouriteMeal } from "@/app/actions";
 import { getFavourites } from "@/app/actions";
+import NavPill from "@/app/NavPill";
 
 export default function FavouritesPage({ params }: PageProps<"/h/[code]/favourites">) {
   return (
@@ -34,18 +35,8 @@ async function Favourites({ code }: { code: string }) {
           <p className="mt-1 text-sm text-zinc-600">Saved by the whole house, ready to cook again.</p>
         </div>
         <div className="flex gap-2">
-          <a
-            href={`/h/${code}`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 active:scale-95 dark:bg-zinc-100"
-          >
-            ← Back to kitchen
-          </a>
-          <a
-            href={`/h/${code}/routine`}
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 active:scale-95 dark:bg-zinc-100"
-          >
-            📅 Weekly routine
-          </a>
+          <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
+          <NavPill href={`/h/${code}/routine`}>📅 Weekly routine</NavPill>
         </div>
       </header>
 

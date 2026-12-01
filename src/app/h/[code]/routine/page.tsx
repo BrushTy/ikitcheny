@@ -4,6 +4,7 @@ import SlotPicker from "./SlotPicker";
 import { getFavourites, getRoutine, clearRoutineSlot } from "@/app/actions";
 import { getHousehold } from "@/lib/data";
 import { DAY_NAMES, MEAL_EMOJI } from "@/lib/routine";
+import NavPill from "@/app/NavPill";
 
 export default function RoutinePage({ params }: PageProps<"/h/[code]/routine">) {
   return (
@@ -36,12 +37,8 @@ async function Routine({ code }: { code: string }) {
       </header>
 
       <div className="grid grid-cols-2 gap-2">
-        <a href={`/h/${code}/favourites`} className="rounded-xl bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-900">
-          ★ Favourites
-        </a>
-        <a href={`/h/${code}`} className="rounded-xl bg-zinc-100 px-4 py-3 text-center text-sm font-semibold text-zinc-700">
-          ← Kitchen
-        </a>
+        <NavPill href={`/h/${code}/favourites`}>★ Favourites</NavPill>
+        <NavPill href={`/h/${code}`}>← Kitchen</NavPill>
       </div>
 
       {favourites.length === 0 && (

@@ -7,6 +7,7 @@ import RememberVisit from "./RememberVisit";
 import ShareHouse from "./ShareHouse";
 import ButtonsHelp from "./ButtonsHelp";
 import LocationSections from "./LocationSections";
+import NavPill from "@/app/NavPill";
 import RemindHouse from "./RemindHouse";
 import ScanGroceries from "./ScanGroceries";
 import { getActiveItems, getFinishedCounts, getHousehold } from "@/lib/data";
@@ -44,12 +45,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <a
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 hover:shadow active:scale-95"
-        >
-          <span aria-hidden="true" className="text-base leading-none">←</span> All houses
-        </a>
+        <NavPill href="/">← All houses</NavPill>
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold">{household.name}</h1>

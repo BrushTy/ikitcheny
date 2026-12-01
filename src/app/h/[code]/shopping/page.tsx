@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { removeListEntry, toggleBought } from "@/app/actions";
 import AddToListForm from "./AddToListForm";
+import NavPill from "@/app/NavPill";
 import { getHousehold, getShoppingList } from "@/lib/data";
 
 export default function ShoppingPage({ params }: PageProps<"/h/[code]/shopping">) {
@@ -36,9 +37,7 @@ async function ShoppingList({ code }: { code: string }) {
 
       <AddToListForm code={code} />
 
-      <a href={`/h/${code}`} className="text-sm font-semibold text-green-700 underline">
-        ← Back to kitchen
-      </a>
+      <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
 
       {toBuy.length === 0 && bought.length === 0 && (
         <p className="rounded-2xl border border-sky-200 bg-sky-50 p-6 text-center text-zinc-500">Nothing on the list yet.</p>
