@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { changeQuantity, finishItem } from "@/app/actions";
+import { changeQuantity, deleteItem, finishItem } from "@/app/actions";
 import AddItemForm from "./AddItemForm";
 import CookTonight from "./CookTonight";
+import EditItemForm from "./EditItemForm";
+import RemindHouse from "./RemindHouse";
 import ScanGroceries from "./ScanGroceries";
 import { getActiveItems, getFinishedCounts, getHousehold, LOCATIONS, type Item } from "@/lib/data";
-import { addDays, freshness, freshnessLabel, todayISO, type Freshness } from "@/lib/dates";
+import { addDays, daysUntil, freshness, freshnessLabel, todayISO, type Freshness } from "@/lib/dates";
 
 export default function KitchenPage({
   params,
@@ -51,6 +53,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
         <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
           <h2 className="font-semibold text-amber-900">Use these first</h2>
           <p className="text-sm text-amber-800">{useSoon.map((item) => item.name).join(", ")}</p>
+          <RemindHouse code={code} items={useSoon} today={today} />
         </section>
       )}
 
@@ -107,50 +110,71 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
   const state = freshness(item.expires_on, today);
   const amount = `${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""}`;
   return (
-    <li className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">
-          {item.name} <span className="font-normal text-zinc-500">· {amount}</span>
-        </p>
-        <div className="mt-1 flex items-center gap-2 text-xs">
-          <span className={`rounded-full px-2 py-0.5 font-medium ${BADGE[state]}`}>
-            {freshnessLabel(item.expires_on, today)}
-          </span>
-          {item.added_by && <span className="text-zinc-500">by {item.added_by}</span>}
+    <li className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-medium">
+            {item.name} <span className="font-normal text-zinc-500">· {amount}</span>
+          </p>
+          <div className="mt-1 flex items-center gap-2 text-xs">
+            <span className={`rounded-full px-2 py-0.5 font-medium ${BADGE[state]}`}>
+              {freshnessLabel(item.expires_on, today)}
+            </span>
+            {item.added_by && <span className="text-zinc-500">by {item.added_by}</span>}
+          </div>
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <form action={changeQuantity} className="flex items-center gap-1">
+            <input type="hidden" name="code" value={code} />
+            <input type="hidden" name="id" value={item.id} />
+            <button
+              name="delta"
+              value="-1"
+              aria-label={`Use one ${item.name}`}
+              className="h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200"
+            >
+              −
+            </button>
+            <button
+              name="delta"
+              value="1"
+              aria-label={`Add one ${item.name}`}
+              className="h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100"
+            >
+              +
+            </button>
+          </form>
+          <form action={finishItem} className="flex gap-1">
+            <input type="hidden" name="code" value={code} />
+            <input type="hidden" name="id" value={item.id} />
+            <button name="status" value="used" className="rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800">
+              Eaten
+            </button>
+            <button name="status" value="wasted" className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600">
+              Thrown
+            </button>
+          </form>
         </div>
       </div>
-      <div className="flex flex-col items-end gap-1">
-        <form action={changeQuantity} className="flex items-center gap-1">
-          <input type="hidden" name="code" value={code} />
-          <input type="hidden" name="id" value={item.id} />
-          <button
-            name="delta"
-            value="-1"
-            aria-label={`Use one ${item.name}`}
-            className="h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200"
-          >
-            −
-          </button>
-          <button
-            name="delta"
-            value="1"
-            aria-label={`Add one ${item.name}`}
-            className="h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100"
-          >
-            +
-          </button>
-        </form>
-        <form action={finishItem} className="flex gap-1">
-          <input type="hidden" name="code" value={code} />
-          <input type="hidden" name="id" value={item.id} />
-          <button name="status" value="used" className="rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800">
-            Eaten
-          </button>
-          <button name="status" value="wasted" className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600">
-            Thrown
-          </button>
-        </form>
-      </div>
+      <EditDeleteRow code={code} item={item} />
     </li>
+  );
+}
+
+function EditDeleteRow({ code, item }: { code: string; item: Item }) {
+  return (
+    <div className="flex items-center gap-2 border-t border-zinc-100 pt-2">
+      <EditItemForm code={code} item={item} />
+      <form action={deleteItem}>
+        <input type="hidden" name="code" value={code} />
+        <input type="hidden" name="id" value={item.id} />
+        <button
+          aria-label={`Delete ${item.name}`}
+          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+        >
+          Delete
+        </button>
+      </form>
+    </div>
   );
 }

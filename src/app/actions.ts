@@ -191,6 +191,70 @@ Use realistic quantities that one cooking session would consume. Keep steps shor
   return { recipes };
 }
 
+/** Edits an existing item's details. Only touches items still active in
+ * this household. */
+export async function editItem(formData: FormData) {
+  const household = await requireHousehold(formData);
+
+  const name = text(formData, "name", 80);
+  if (!name) throw new Error("Give the item a name.");
+  const quantity = Number(text(formData, "quantity", 10) || "1");
+  const location = text(formData, "location", 10) as Location;
+  const expiresOn = text(formData, "expires_on", 10);
+  const unit = text(formData, "unit", 20);
+
+  const { error } = await db()
+    .from("items")
+    .update({
+      name,
+      quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
+      unit: unit || null,
+      location: LOCATIONS.includes(location) ? location : "fridge",
+      expires_on: /^\d{4}-\d{2}-\d{2}$/.test(expiresOn) ? expiresOn : null,
+    })
+    .eq("id", text(formData, "id", 40))
+    .eq("household_id", household.id) // never touch another household's items
+    .eq("status", "active");
+  if (error) throw new Error(`Could not update item: ${error.message}`);
+  refresh();
+}
+
+/** Removes an item completely — for entries added by mistake. Unlike
+ * "Thrown" it does not count towards the food-waste tracker. */
+export async function deleteItem(formData: FormData) {
+  const household = await requireHousehold(formData);
+
+  const { error } = await db()
+    .from("items")
+    .delete()
+    .eq("id", text(formData, "id", 40))
+    .eq("household_id", household.id); // never touch another household's items
+  if (error) throw new Error(`Could not delete item: ${error.message}`);
+  refresh();
+}
+
+/** Finds inventory items whose name matches the given shopping-list name
+ * (case-insensitive), so the UI can warn about duplicates. */
+export async function findInventoryMatches(
+  code: string,
+  name: string,
+): Promise<{ name: string; quantity: number; unit: string | null; location: string }[]> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) return [];
+  const clean = name.trim();
+  if (!clean) return [];
+
+  const { data, error } = await db()
+    .from("items")
+    .select("name, quantity, unit, location")
+    .eq("household_id", household.id)
+    .eq("status", "active")
+    .ilike("name", clean)
+    .limit(5);
+  if (error) return [];
+  return data ?? [];
+}
+
 /** Adjusts an item's quantity by a delta (e.g. -0.5 or +1). Reaching zero
  * marks the item as used, like the Eaten button does. */
 export async function changeQuantity(formData: FormData) {

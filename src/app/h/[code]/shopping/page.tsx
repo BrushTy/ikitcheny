@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { addToList, removeListEntry, toggleBought } from "@/app/actions";
+import { removeListEntry, toggleBought } from "@/app/actions";
+import AddToListForm from "./AddToListForm";
 import { getHousehold, getShoppingList } from "@/lib/data";
 
 export default function ShoppingPage({ params }: PageProps<"/h/[code]/shopping">) {
@@ -33,12 +34,7 @@ async function ShoppingList({ code }: { code: string }) {
         </p>
       </header>
 
-      <form action={addToList} className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
-        <input type="hidden" name="code" value={code} />
-        <input name="name" required maxLength={80} placeholder="What to buy, e.g. Eggs" className="rounded-lg border border-zinc-300 px-3 py-2.5" />
-        <input name="added_by" maxLength={40} placeholder="Your name (optional)" className="rounded-lg border border-zinc-300 px-3 py-2.5" />
-        <button className="rounded-lg bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800">Add to list</button>
-      </form>
+      <AddToListForm code={code} />
 
       <a href={`/h/${code}`} className="text-sm font-semibold text-green-700 underline">
         ← Back to kitchen
