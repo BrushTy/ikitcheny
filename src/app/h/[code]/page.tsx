@@ -68,8 +68,11 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
 
       <ScanGroceries code={code} />
 
-      <p className="text-center">
-        <a href={`/h/${code}/shopping`} className="text-sm font-semibold text-green-700 underline">
+      <p className="flex justify-center gap-4 text-center text-sm font-semibold text-green-700">
+        <a href={`/h/${code}/favourites`} className="underline">
+          ★ Favourites
+        </a>
+        <a href={`/h/${code}/shopping`} className="underline">
           Shopping list →
         </a>
       </p>

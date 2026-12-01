@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, startTransition } from "react";
-import { cookRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/app/actions";
+import { cookRecipe, saveFavourite, suggestMeals, type Recipe, type RecipesResult } from "@/app/actions";
 
 const MEALS = ["any", "breakfast", "lunch", "dinner", "snack"] as const;
 type Meal = (typeof MEALS)[number];
@@ -95,6 +95,39 @@ export default function WhatToCook({ code, expiringFirst, otherItems, autoRun }:
   );
 }
 
+function StarButton({ code, recipe }: { code: string; recipe: Recipe }) {
+  const [state, setState] = useState<"idle" | "busy" | "saved" | "duplicate" | "error">("idle");
+
+  async function save() {
+    setState("busy");
+    try {
+      const result = await saveFavourite({
+        code,
+        name: recipe.name,
+        steps: recipe.steps,
+        ingredients: recipe.ingredients,
+      });
+      setState(result.ok ? "saved" : result.duplicate ? "duplicate" : "error");
+    } catch {
+      setState("error");
+    }
+  }
+
+  if (state === "saved") return <span className="shrink-0 text-sm text-amber-600" title="Saved to favourites">★ Saved</span>;
+  if (state === "duplicate") return <span className="shrink-0 text-xs text-zinc-500">Already ★</span>;
+  return (
+    <button
+      onClick={save}
+      disabled={state === "busy"}
+      aria-label={`Save ${recipe.name} to favourites`}
+      title="Save to favourites"
+      className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none hover:bg-amber-100 disabled:opacity-50"
+    >
+      {state === "busy" ? "…" : "☆"}
+    </button>
+  );
+}
+
 function RecipeCard({ code, recipe }: { code: string; recipe: Recipe }) {
   const [missing, setMissing] = useState<{ name: string; quantity: number; unit: string }[] | null>(null);
   const [cooked, setCooked] = useState(false);
@@ -118,7 +151,10 @@ function RecipeCard({ code, recipe }: { code: string; recipe: Recipe }) {
 
   return (
     <li className="rounded-xl bg-orange-50 p-3">
-      <h3 className="font-semibold text-zinc-900">{recipe.name}</h3>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="font-semibold text-zinc-900">{recipe.name}</h3>
+        <StarButton code={code} recipe={recipe} />
+      </div>
       {recipe.steps.length > 0 && (
         <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-zinc-700">
           {recipe.steps.map((step, i) => (
