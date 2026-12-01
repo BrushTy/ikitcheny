@@ -50,9 +50,6 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           {items.length} {items.length === 1 ? "item" : "items"} in the kitchen · {counts.used} eaten ·{" "}
           {counts.wasted} thrown away
         </p>
-        <a href="/" className="mt-1 inline-block text-xs font-semibold text-zinc-500 underline">
-          ← All houses
-        </a>
       </header>
       <RememberVisit code={code} name={household.name} />
 
@@ -77,18 +74,24 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
 
       <ScanGroceries code={code} />
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         <a
           href={`/h/${code}/favourites`}
-          className="rounded-xl bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-900 hover:bg-amber-200"
+          className="rounded-xl bg-amber-100 px-3 py-3 text-center text-sm font-semibold text-amber-900 hover:bg-amber-200"
         >
           ★ Favourites
         </a>
         <a
           href={`/h/${code}/shopping`}
-          className="rounded-xl bg-sky-100 px-4 py-3 text-center text-sm font-semibold text-sky-900 hover:bg-sky-200"
+          className="rounded-xl bg-sky-100 px-3 py-3 text-center text-sm font-semibold text-sky-900 hover:bg-sky-200"
         >
           🛒 Shopping list
+        </a>
+        <a
+          href="/"
+          className="rounded-xl bg-zinc-200 px-3 py-3 text-center text-sm font-semibold text-zinc-700 hover:bg-zinc-300"
+        >
+          🏠 All houses
         </a>
       </div>
 
