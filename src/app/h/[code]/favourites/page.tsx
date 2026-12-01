@@ -29,10 +29,7 @@ async function Favourites({ code }: { code: string }) {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <div className="flex flex-wrap items-center gap-2">
-          <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
-          <NavPill href={`/h/${code}/routine`}>📅 Weekly routine</NavPill>
-        </div>
+        <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <h1 className="text-2xl font-bold">Favourite meals</h1>
         <p className="mt-1 text-sm text-zinc-600">Saved by the whole house, ready to cook again.</p>
