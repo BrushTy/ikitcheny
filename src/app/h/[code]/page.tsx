@@ -80,16 +80,6 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
 
       <ScanGroceries code={code} />
 
-      {items.length > 0 && <ButtonsHelp />}
-
-      {items.length > 0 ? (
-        <LocationSections items={items} code={code} today={today} />
-      ) : (
-        <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
-          Nothing here yet. Add what&apos;s in your fridge above.
-        </p>
-      )}
-
       <div className="grid grid-cols-2 gap-2">
         <a
           href={`/h/${code}/favourites`}
@@ -104,6 +94,16 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           🛒 Shopping list
         </a>
       </div>
+
+      {items.length > 0 && <ButtonsHelp />}
+
+      {items.length > 0 ? (
+        <LocationSections items={items} code={code} today={today} />
+      ) : (
+        <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
+          Nothing here yet. Add what&apos;s in your fridge above.
+        </p>
+      )}
 
       <ShareHouse code={code} name={household.name} />
     </div>
