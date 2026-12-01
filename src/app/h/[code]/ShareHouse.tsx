@@ -3,14 +3,11 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
-const KEY = "ikitcheny:theme";
-
-/** Compact share control beside the house name: copy-link chip, QR button
- * that opens a scannable QR popup, and a WhatsApp share button. */
+/** Compact share control beside the house name: one popup containing the
+ * tap-to-copy invite link AND the join QR code, plus a WhatsApp button. */
 export default function ShareHouse({ code, name }: { code: string; name: string }) {
   const [copied, setCopied] = useState(false);
-  const [showQr, setShowQr] = useState(false);
-  const [showLink, setShowLink] = useState(false);
+  const [open, setOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
   const origin = typeof window !== "undefined" && !window.location.hostname.startsWith("localhost")
@@ -18,6 +15,14 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
     : "https://ikitcheny.vercel.app";
   const link = `${origin}/h/${code}`;
   const message = `Join our kitchen "${name}" on iKitcheny! 🏠\n${link}`;
+
+  // Generate the QR image whenever the popup opens.
+  useEffect(() => {
+    if (!open) return;
+    QRCode.toDataURL(link, { width: 440, margin: 2, errorCorrectionLevel: "M" })
+      .then(setQrDataUrl)
+      .catch(() => setQrDataUrl(null));
+  }, [open, link]);
 
   async function copy() {
     try {
@@ -29,32 +34,19 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
     }
   }
 
-  async function copyFromPopup() {
-    await copy();
-  }
-
-  function closeLink() {
-    setShowLink(false);
+  function close() {
+    setOpen(false);
     setCopied(false);
   }
 
-  // Generate the QR image whenever the popup opens.
-  useEffect(() => {
-    if (!showQr) return;
-    QRCode.toDataURL(link, { width: 440, margin: 2, errorCorrectionLevel: "M" })
-      .then(setQrDataUrl)
-      .catch(() => setQrDataUrl(null));
-  }, [showQr, link]);
-
-  function closeQr() {
-    setShowQr(false);
-  }
-
   if (copied) {
+    // Brief success state on the chip itself, then the popup stays available.
     return (
-      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-        ✓ Link copied!
-      </span>
+      <>
+        <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+          ✓ Link copied!
+        </span>
+      </>
     );
   }
 
@@ -62,20 +54,12 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
     <>
       <span className="flex items-center gap-1.5">
         <button
-          onClick={() => setShowLink(true)}
-          title="Show invite link"
-          aria-label="Show invite link"
+          onClick={() => setOpen(true)}
+          title="Show invite link and QR code"
+          aria-label="Show invite link and QR code"
           className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-500 transition hover:bg-zinc-200 active:scale-95 dark:bg-zinc-100"
         >
-          🔗 Link
-        </button>
-        <button
-          onClick={() => setShowQr(true)}
-          title="Show join QR code"
-          aria-label="Show QR code"
-          className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-500 transition hover:bg-zinc-200 active:scale-95 dark:bg-zinc-100"
-        >
-          ▦ QR
+          🔗 Copy link
         </button>
         <a
           href={`https://wa.me/?text=${encodeURIComponent(message)}`}
@@ -89,21 +73,22 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
         </a>
       </span>
 
-      {/* Link popup: shows the full link, tap the box to copy */}
-      {showLink && (
+      {open && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
-          onClick={closeLink}
+          onClick={close}
           role="dialog"
-          aria-label="House invite link"
+          aria-label="Invite link and QR code"
         >
           <div
             className="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-xl dark:bg-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="text-sm font-semibold text-zinc-800">Share “{name}”</p>
+
+            {/* Tap-to-copy invite link */}
             <button
-              onClick={copyFromPopup}
+              onClick={copy}
               className="mt-3 w-full break-all rounded-lg bg-zinc-100 px-2 py-2.5 text-xs text-zinc-600 transition hover:bg-zinc-200"
               title="Tap to copy"
             >
@@ -113,41 +98,22 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
                 link
               )}
             </button>
-            <p className="mt-2 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-zinc-500">
               {copied ? "Send it to your housemates 👍" : "Tap the link to copy it"}
             </p>
-            <button
-              onClick={closeLink}
-              className="mt-3 w-full rounded-lg bg-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-700"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
 
-      {showQr && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
-          onClick={closeQr}
-          role="dialog"
-          aria-label="House QR code"
-        >
-          <div
-            className="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-xl dark:bg-zinc-100"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className="text-sm font-semibold text-zinc-800">Scan to join “{name}”</p>
+            {/* Scannable join QR with the link printed under it */}
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-zinc-500">Or scan to join</p>
             {qrDataUrl ? (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={qrDataUrl} alt={`QR code joining ${name}`} className="mx-auto mt-3 w-52" />
+              <img src={qrDataUrl} alt={`QR code joining ${name}`} className="mx-auto mt-2 w-44" />
             ) : (
-              <p className="mt-3 text-sm text-zinc-500">Generating QR…</p>
+              <p className="mt-2 text-sm text-zinc-500">Generating QR…</p>
             )}
-            <p className="mt-3 break-all rounded-lg bg-zinc-100 px-2 py-1.5 text-xs text-zinc-600">{link}</p>
+
             <button
-              onClick={closeQr}
-              className="mt-3 w-full rounded-lg bg-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-700"
+              onClick={close}
+              className="mt-4 w-full rounded-lg bg-zinc-200 px-4 py-2 text-sm font-semibold text-zinc-700"
             >
               Close
             </button>
