@@ -69,14 +69,20 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
 
       <ScanGroceries code={code} />
 
-      <p className="flex justify-center gap-4 text-center text-sm font-semibold text-green-700">
-        <a href={`/h/${code}/favourites`} className="underline">
+      <div className="grid grid-cols-2 gap-2">
+        <a
+          href={`/h/${code}/favourites`}
+          className="rounded-xl bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-900 hover:bg-amber-200"
+        >
           ★ Favourites
         </a>
-        <a href={`/h/${code}/shopping`} className="underline">
-          Shopping list →
+        <a
+          href={`/h/${code}/shopping`}
+          className="rounded-xl bg-sky-100 px-4 py-3 text-center text-sm font-semibold text-sky-900 hover:bg-sky-200"
+        >
+          🛒 Shopping list
         </a>
-      </p>
+      </div>
 
       {LOCATIONS.map((location) => {
         const here = items.filter((item) => item.location === location);
