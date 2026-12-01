@@ -51,7 +51,9 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
       const shareData = {
         files: [file],
         title: `Join our kitchen: ${name}`,
-        text: `Scan this QR to open our kitchen on iKitcheny!`,
+        // WhatsApp keeps this caption under the shared image; it includes the
+        // link so people who can't scan can still tap through.
+        text: `Scan this QR to open our kitchen "${name}" on iKitcheny! 🏠\n${link}`,
       };
       if (navigator.canShare?.({ files: shareData.files })) {
         await navigator.share(shareData);
