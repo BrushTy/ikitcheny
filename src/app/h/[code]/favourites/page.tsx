@@ -27,20 +27,37 @@ async function Favourites({ code }: { code: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="text-2xl font-bold">Favourite meals</h1>
-        <p className="mt-1 text-sm text-zinc-600">Saved by the whole house, ready to cook again.</p>
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
+          <h1 className="text-2xl font-bold">Favourite meals</h1>
+          <p className="mt-1 text-sm text-zinc-600">Saved by the whole house, ready to cook again.</p>
+        </div>
+        <div className="flex gap-2">
+          <a
+            href={`/h/${code}`}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 active:scale-95 dark:bg-zinc-100"
+          >
+            ← Back to kitchen
+          </a>
+          <a
+            href={`/h/${code}/routine`}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-700 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 active:scale-95 dark:bg-zinc-100"
+          >
+            📅 Weekly routine
+          </a>
+        </div>
       </header>
 
-      <a href={`/h/${code}`} className="text-sm font-semibold text-green-700 underline">
-        ← Back to kitchen
-      </a>
-
       {favourites.length === 0 && (
-        <p className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-zinc-500">
-          No favourites yet. Tap the ☆ on any recipe idea to save it here.
-        </p>
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-10 text-center">
+          <p className="text-4xl">⭐</p>
+          <p className="mt-3 text-lg font-semibold text-amber-900">No favourites yet</p>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-zinc-600">
+            Get recipe ideas on the kitchen page and tap the <span className="text-lg">☆</span> on any dish you like —
+            it will be saved here for the whole house.
+          </p>
+        </div>
       )}
 
       <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
