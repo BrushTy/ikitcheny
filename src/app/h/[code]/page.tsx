@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { finishItem } from "@/app/actions";
 import AddItemForm from "./AddItemForm";
 import CookTonight from "./CookTonight";
+import ScanGroceries from "./ScanGroceries";
 import { getActiveItems, getFinishedCounts, getHousehold, LOCATIONS, type Item } from "@/lib/data";
 import { addDays, freshness, freshnessLabel, todayISO, type Freshness } from "@/lib/dates";
 
@@ -51,6 +52,8 @@ async function Kitchen({ code }: { code: string }) {
       <AddItemForm code={code} defaultExpiry={addDays(today, 5)} />
 
       <CookTonight expiringFirst={expiringFirst} otherItems={otherItems} />
+
+      <ScanGroceries code={code} />
 
       <p className="text-center">
         <a href={`/h/${code}/shopping`} className="text-sm font-semibold text-green-700 underline">

@@ -12,6 +12,7 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 - Mark items as eaten or thrown away, with running counts of each
 - "What should I cook tonight?" — dinner ideas from the ILMU API that use up what expires soonest first
 - A shared shopping list with bought/unbought ticks
+- Scan groceries: photograph your haul and the AI picks out the items for you to confirm
 
 ## Run it locally
 
@@ -39,4 +40,8 @@ Anyone with a household's link can see and edit its list, so share it only with 
 
 ## Cooking suggestions
 
-The "What should I cook tonight?" button calls the ILMU API (Anthropic-compatible, `https://api.ilmu.ai/anthropic`). Add `ILMU_API_KEY=...` to `.env.local` — get one at <https://console.ilmu.ai/dashboard>. Without a key the rest of the app still works; the button explains that it's missing.
+The "What should I cook tonight?" button calls the ILMU API (Anthropic-compatible, `https://api.ilmu.ai/anthropic`). Add `ILMU_API_KEY=...` to `.env.local` — get one at <https://console.ilmu.ai/dashboard>. Without a key the rest of the app still works; the buttons explain that it's missing.
+
+## Scanning groceries
+
+"Scan groceries" sends a downscaled photo (~1024px JPEG) from the browser to the ILMU vision model (default `ilmu-glm-5.3-flash`, which accepts image input natively). The photo never touches the database; only the confirmed, edited item list is saved. Model and endpoint are configurable via `ILMU_VISION_MODEL` / `ILMU_API_BASE_URL` in `.env.local`.
