@@ -19,10 +19,10 @@ export default function NavPill({
       className="share-chip inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95"
     >
       {back ? (
-        /* house back icon */
+        /* back arrow icon */
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 12l9-9 9 9" />
-          <path d="M5 10v10h5v-6h4v6h5V10" />
+          <path d="M19 12H5" />
+          <path d="M12 19l-7-7 7-7" />
         </svg>
       ) : (
         children
