@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Make the dark: utility variant follow our .dark class on <html> (toggled
+   by the theme button) instead of the OS-level color-scheme setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #f6f7f4;
   --foreground: #1c2024;
