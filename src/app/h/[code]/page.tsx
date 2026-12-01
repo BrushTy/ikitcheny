@@ -62,51 +62,59 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       </header>
       <RememberVisit code={code} name={household.name} />
 
-      {useSoon.length > 0 && (
-        <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
-          <h2 className="font-semibold text-amber-900">Use these first</h2>
-          <p className="text-sm text-amber-800">{useSoon.map((item) => item.name).join(", ")}</p>
-          <RemindHouse code={code} items={useSoon} today={today} />
-        </section>
-      )}
+      {/* Desktop dashboard: forms and actions on the left, live inventory on
+          the right. Phone keeps the simple single-column flow. */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
+        <div className="flex flex-col gap-6">
+          {useSoon.length > 0 && (
+            <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
+              <h2 className="font-semibold text-amber-900">Use these first</h2>
+              <p className="text-sm text-amber-800">{useSoon.map((item) => item.name).join(", ")}</p>
+              <RemindHouse code={code} items={useSoon} today={today} />
+            </section>
+          )}
 
-      <AddItemForm code={code} defaultExpiry={addDays(today, 5)} />
+          <AddItemForm code={code} defaultExpiry={addDays(today, 5)} />
 
-      <TodaysPlan code={code} items={items} />
+          <TodaysPlan code={code} items={items} />
 
-      <WhatToCook
-        code={code}
-        expiringFirst={expiringFirst}
-        otherItems={otherItems}
-        autoRun={justScanned}
-      />
+          <WhatToCook
+            code={code}
+            expiringFirst={expiringFirst}
+            otherItems={otherItems}
+            autoRun={justScanned}
+          />
 
-      <ScanGroceries code={code} />
+          <ScanGroceries code={code} />
 
-      <div className="grid grid-cols-2 gap-2">
-        <a
-          href={`/h/${code}/favourites`}
-          className="rounded-xl bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-900 hover:bg-amber-200"
-        >
-          ★ Favourites
-        </a>
-        <a
-          href={`/h/${code}/shopping`}
-          className="rounded-xl bg-sky-100 px-4 py-3 text-center text-sm font-semibold text-sky-900 hover:bg-sky-200"
-        >
-          🛒 Shopping list
-        </a>
+          <div className="grid grid-cols-2 gap-2">
+            <a
+              href={`/h/${code}/favourites`}
+              className="rounded-xl bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-900 hover:bg-amber-200"
+            >
+              ★ Favourites
+            </a>
+            <a
+              href={`/h/${code}/shopping`}
+              className="rounded-xl bg-sky-100 px-4 py-3 text-center text-sm font-semibold text-sky-900 hover:bg-sky-200"
+            >
+              🛒 Shopping list
+            </a>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4 lg:sticky lg:top-6">
+          {items.length > 0 && <ButtonsHelp />}
+
+          {items.length > 0 ? (
+            <LocationSections items={items} code={code} today={today} />
+          ) : (
+            <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
+              Nothing here yet. Add what&apos;s in your fridge above.
+            </p>
+          )}
+        </div>
       </div>
-
-      {items.length > 0 && <ButtonsHelp />}
-
-      {items.length > 0 ? (
-        <LocationSections items={items} code={code} today={today} />
-      ) : (
-        <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
-          Nothing here yet. Add what&apos;s in your fridge above.
-        </p>
-      )}
     </div>
   );
 }
