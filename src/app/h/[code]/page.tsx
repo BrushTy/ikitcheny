@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { changeQuantity, deleteItem, finishItem } from "@/app/actions";
 import AddItemForm from "./AddItemForm";
 import WhatToCook from "./WhatToCook";
+import PendingButtons from "./ItemActionButtons";
 import EditItemForm from "./EditItemForm";
 import RemindHouse from "./RemindHouse";
 import ScanGroceries from "./ScanGroceries";
@@ -130,32 +131,42 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
           <form action={changeQuantity} className="flex items-center gap-1">
             <input type="hidden" name="code" value={code} />
             <input type="hidden" name="id" value={item.id} />
-            <button
-              name="delta"
-              value="-1"
-              aria-label={`Use one ${item.name}`}
-              className="h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200"
-            >
-              −
-            </button>
-            <button
-              name="delta"
-              value="1"
-              aria-label={`Add one ${item.name}`}
-              className="h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100"
-            >
-              +
-            </button>
+            <PendingButtons
+              buttons={[
+                {
+                  name: "delta",
+                  value: "-1",
+                  label: `Use one ${item.name}`,
+                  className: "h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200",
+                },
+                {
+                  name: "delta",
+                  value: "1",
+                  label: `Add one ${item.name}`,
+                  className: "h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100",
+                },
+              ]}
+            />
           </form>
           <form action={finishItem} className="flex gap-1">
             <input type="hidden" name="code" value={code} />
             <input type="hidden" name="id" value={item.id} />
-            <button name="status" value="used" className="rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800">
-              Eaten
-            </button>
-            <button name="status" value="wasted" className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600">
-              Thrown
-            </button>
+            <PendingButtons
+              buttons={[
+                {
+                  name: "status",
+                  value: "used",
+                  label: "Eaten",
+                  className: "rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800",
+                },
+                {
+                  name: "status",
+                  value: "wasted",
+                  label: "Thrown",
+                  className: "rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600",
+                },
+              ]}
+            />
           </form>
         </div>
       </div>
