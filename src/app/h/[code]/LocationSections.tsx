@@ -104,13 +104,13 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
         <p className="truncate font-medium">
           {item.name} <span className="font-normal text-zinc-500 dark:text-zinc-400">· {amount}</span>
         </p>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
           <span className={`rounded-full px-2 py-0.5 font-medium ${BADGE[state]}`}>{badgeLabel(item.expires_on, today)}</span>
           {item.added_by && <span className="text-zinc-500 dark:text-zinc-400">by {item.added_by}</span>}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <form action={changeQuantity} className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
+        <form action={changeQuantity} className="flex items-center gap-0.5">
           <input type="hidden" name="code" value={code} />
           <input type="hidden" name="id" value={item.id} />
           <PendingButtons
@@ -120,29 +120,29 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
             ]}
           />
         </form>
-        <form action={finishItem} className="flex gap-1">
+        <form action={finishItem} className="flex items-center gap-1">
           <input type="hidden" name="code" value={code} />
           <input type="hidden" name="id" value={item.id} />
           <PendingButtons
             buttons={[
-              { name: "status", value: "used", text: "Eaten", className: "rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800" },
-              { name: "status", value: "wasted", text: "Thrown / Expired", className: "rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600" },
+              { name: "status", value: "used", text: "Eaten", className: "rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-800" },
+              { name: "status", value: "wasted", text: "Thrown", className: "rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600" },
             ]}
           />
         </form>
-      </div>
-      <div className="flex items-center gap-2 border-t border-zinc-100 pt-2 dark:border-zinc-300">
-        <EditItemForm code={code} item={item} />
-        <form action={deleteItem}>
-          <input type="hidden" name="code" value={code} />
-          <input type="hidden" name="id" value={item.id} />
-          <button
-            aria-label={`Delete ${item.name}`}
-            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-          >
-            Delete
-          </button>
-        </form>
+        <div className="ml-auto flex items-center gap-0.5">
+          <EditItemForm code={code} item={item} />
+          <form action={deleteItem}>
+            <input type="hidden" name="code" value={code} />
+            <input type="hidden" name="id" value={item.id} />
+            <button
+              aria-label={`Delete ${item.name}`}
+              className="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+            >
+              Delete
+            </button>
+          </form>
+        </div>
       </div>
     </li>
   );
