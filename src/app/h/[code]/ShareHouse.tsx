@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-/** Share row for the kitchen page header: a click-to-copy box showing the
- * actual household link, next to the house name, plus a WhatsApp invite. */
+/** Compact share control sitting beside the house name: a copy-link chip
+ * and a WhatsApp share button. */
 export default function ShareHouse({ code, name }: { code: string; name: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -23,21 +23,23 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
     }
   }
 
+  if (copied) {
+    return (
+      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
+        ✓ Link copied!
+      </span>
+    );
+  }
+
   return (
-    <div className="flex items-center gap-2">
+    <span className="flex items-center gap-1.5">
       <button
         onClick={copy}
         title="Tap to copy the invite link"
         aria-label="Copy invite link"
-        className="min-w-0 flex-1 truncate rounded-xl bg-zinc-100 px-3 py-2.5 text-left text-sm text-zinc-600 shadow-sm transition hover:bg-zinc-200 active:scale-[0.98] dark:bg-zinc-100"
+        className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-500 transition hover:bg-zinc-200 active:scale-95 dark:bg-zinc-100"
       >
-        {copied ? (
-          <span className="font-semibold text-green-700">✓ Link copied — send it to your housemates!</span>
-        ) : (
-          <span>
-            🔗 <span className="font-medium">{link}</span>
-          </span>
-        )}
+        🔗 Copy link
       </button>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(message)}`}
@@ -45,10 +47,10 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
         rel="noopener noreferrer"
         aria-label="Share on WhatsApp"
         title="Share on WhatsApp"
-        className="shrink-0 rounded-xl bg-green-100 px-3.5 py-2.5 text-sm font-semibold text-green-900 shadow-sm transition hover:bg-green-200 active:scale-95"
+        className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-900 transition hover:bg-green-200 active:scale-95"
       >
-        💬 Share
+        💬
       </a>
-    </div>
+    </span>
   );
 }

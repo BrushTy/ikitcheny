@@ -51,14 +51,14 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           <span aria-hidden="true" className="text-base leading-none">←</span> All houses
         </a>
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="text-2xl font-bold">{household.name}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold">{household.name}</h1>
+          <ShareHouse code={code} name={household.name} />
+        </div>
         <p className="mt-1 text-sm text-zinc-600">
           {items.length} {items.length === 1 ? "item" : "items"} in the kitchen · {counts.used} eaten ·{" "}
           {counts.wasted} thrown away
         </p>
-        <div className="mt-2">
-          <ShareHouse code={code} name={household.name} />
-        </div>
       </header>
       <RememberVisit code={code} name={household.name} />
 
