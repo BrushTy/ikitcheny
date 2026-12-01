@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# iKitcheny
 
-## Getting Started
+A shared kitchen tracker for housemates: what's in the fridge, what's about to expire, and who bought it.
 
-First, run the development server:
+Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## What works so far
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Create a household and get a private link to share with housemates
+- Add items with quantity, location (fridge, freezer, pantry), expiry date and who added them
+- Items sorted by expiry, with "Use these first" for anything expiring within two days
+- Mark items as eaten or thrown away, with running counts of each
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run it locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In Supabase, open **SQL Editor**, paste the contents of `supabase/migrations/0001_init.sql`, and run it.
+3. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API** in Supabase.
+4. Install and start:
 
-## Learn More
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+5. Open <http://localhost:3000>.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Next.js (App Router, Server Actions) with Tailwind CSS
+- Supabase (PostgreSQL), accessed only from the server
+- Deployed on Vercel
 
-## Deploy on Vercel
+## Privacy note
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Anyone with a household's link can see and edit its list, so share it only with your housemates.
