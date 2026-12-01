@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 
-/** Share button for the kitchen page: copies the household link (or opens
- * WhatsApp with it) so housemates can be invited any time, not just on
- * creation. Uses the production domain when running there. */
+/** Share row for the kitchen page header: a click-to-copy box showing the
+ * actual household link, next to the house name, plus a WhatsApp invite. */
 export default function ShareHouse({ code, name }: { code: string; name: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -25,20 +24,30 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex items-center gap-2">
       <button
         onClick={copy}
-        className="flex-1 rounded-xl bg-zinc-100 px-3 py-3 text-center text-sm font-semibold text-zinc-700 transition hover:bg-zinc-200 active:scale-95 dark:bg-zinc-100"
+        title="Tap to copy the invite link"
+        aria-label="Copy invite link"
+        className="min-w-0 flex-1 truncate rounded-xl bg-zinc-100 px-3 py-2.5 text-left text-sm text-zinc-600 shadow-sm transition hover:bg-zinc-200 active:scale-[0.98] dark:bg-zinc-100"
       >
-        {copied ? "✓ Link copied!" : "🔗 Copy invite link"}
+        {copied ? (
+          <span className="font-semibold text-green-700">✓ Link copied — send it to your housemates!</span>
+        ) : (
+          <span>
+            🔗 <span className="font-medium">{link}</span>
+          </span>
+        )}
       </button>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(message)}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex-1 rounded-xl bg-green-100 px-3 py-3 text-center text-sm font-semibold text-green-900 transition hover:bg-green-200 active:scale-95"
+        aria-label="Share on WhatsApp"
+        title="Share on WhatsApp"
+        className="shrink-0 rounded-xl bg-green-100 px-3.5 py-2.5 text-sm font-semibold text-green-900 shadow-sm transition hover:bg-green-200 active:scale-95"
       >
-        💬 Share on WhatsApp
+        💬 Share
       </a>
     </div>
   );

@@ -56,6 +56,9 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           {items.length} {items.length === 1 ? "item" : "items"} in the kitchen · {counts.used} eaten ·{" "}
           {counts.wasted} thrown away
         </p>
+        <div className="mt-2">
+          <ShareHouse code={code} name={household.name} />
+        </div>
       </header>
       <RememberVisit code={code} name={household.name} />
 
@@ -66,8 +69,6 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           <RemindHouse code={code} items={useSoon} today={today} />
         </section>
       )}
-
-      <ShareHouse code={code} name={household.name} />
 
       <AddItemForm code={code} defaultExpiry={addDays(today, 5)} />
 
