@@ -7,7 +7,7 @@ import { DAY_NAMES, MEAL_EMOJI } from "@/lib/routine";
 
 export default function RoutinePage({ params }: PageProps<"/h/[code]/routine">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
       <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your routine…</p>}>
         {params.then(({ code }) => <Routine code={code} />)}
       </Suspense>
@@ -50,7 +50,8 @@ async function Routine({ code }: { code: string }) {
         </p>
       )}
 
-      {DAYS.map((dayName, day) => {
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
+        {DAYS.map((dayName, day) => {
         const entries = MEAL_ORDER.map((meal) => planned.get(`${day}-${meal}`)).filter(Boolean);
         return (
           <section key={dayName} className="rounded-2xl bg-white p-4 shadow-sm">
@@ -89,6 +90,7 @@ async function Routine({ code }: { code: string }) {
           </section>
         );
       })}
+      </div>
     </div>
   );
 }

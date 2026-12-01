@@ -17,7 +17,7 @@ export default function KitchenPage({
   searchParams,
 }: PageProps<"/h/[code]">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
       <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your kitchen…</p>}>
         {Promise.all([params, searchParams]).then(([{ code }, sp]) => (
           <Kitchen code={code} justScanned={sp.new === "1"} />

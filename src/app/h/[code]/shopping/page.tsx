@@ -6,7 +6,7 @@ import { getHousehold, getShoppingList } from "@/lib/data";
 
 export default function ShoppingPage({ params }: PageProps<"/h/[code]/shopping">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-2xl">
       <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your list…</p>}>
         {params.then(({ code }) => (
           <ShoppingList code={code} />

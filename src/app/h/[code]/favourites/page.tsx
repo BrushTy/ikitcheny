@@ -8,7 +8,7 @@ import { getFavourites } from "@/app/actions";
 
 export default function FavouritesPage({ params }: PageProps<"/h/[code]/favourites">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
       <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your favourites…</p>}>
         {params.then(({ code }) => <Favourites code={code} />)}
       </Suspense>
@@ -43,7 +43,7 @@ async function Favourites({ code }: { code: string }) {
         </p>
       )}
 
-      <ul className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
         {favourites.map((meal) => {
           const lines: Line[] = meal.resolved.map((ingredient) => ({
             ingredient,
