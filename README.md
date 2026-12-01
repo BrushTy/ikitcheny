@@ -10,6 +10,8 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 - Add items with quantity, location (fridge, freezer, pantry), expiry date and who added them
 - Items sorted by expiry, with "Use these first" for anything expiring within two days
 - Mark items as eaten or thrown away, with running counts of each
+- "What should I cook tonight?" — dinner ideas from the ILMU API that use up what expires soonest first
+- A shared shopping list with bought/unbought ticks
 
 ## Run it locally
 
@@ -34,3 +36,7 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 ## Privacy note
 
 Anyone with a household's link can see and edit its list, so share it only with your housemates.
+
+## Cooking suggestions
+
+The "What should I cook tonight?" button calls the ILMU API (Anthropic-compatible, `https://api.ilmu.ai/anthropic`). Add `ILMU_API_KEY=...` to `.env.local` — get one at <https://console.ilmu.ai/dashboard>. Without a key the rest of the app still works; the button explains that it's missing.

@@ -1,9 +1,10 @@
 import "server-only";
 import { db } from "./supabase";
 
-export type Location = "fridge" | "freezer" | "pantry";
-export const LOCATIONS: Location[] = ["fridge", "freezer", "pantry"];
+import { LOCATIONS, type Location } from "./locations";
 
+export { LOCATIONS };
+export type { Location };
 export type Household = { id: string; name: string; invite_code: string };
 
 export type Item = {
@@ -60,4 +61,23 @@ export async function getFinishedCounts(householdId: string): Promise<{ used: nu
   };
   const [used, wasted] = await Promise.all([count("used"), count("wasted")]);
   return { used, wasted };
+}
+
+export type ShoppingEntry = {
+  id: string;
+  name: string;
+  added_by: string | null;
+  bought: boolean;
+};
+
+/** The household's shopping list, to-buy first, oldest first. */
+export async function getShoppingList(householdId: string): Promise<ShoppingEntry[]> {
+  const { data, error } = await db()
+    .from("shopping_list")
+    .select("id, name, added_by, bought")
+    .eq("household_id", householdId)
+    .order("bought", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Could not load shopping list: ${error.message}`);
+  return data ?? [];
 }

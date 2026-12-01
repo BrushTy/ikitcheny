@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { addItem, finishItem } from "@/app/actions";
+import { finishItem } from "@/app/actions";
+import AddItemForm from "./AddItemForm";
+import CookTonight from "./CookTonight";
 import { getActiveItems, getFinishedCounts, getHousehold, LOCATIONS, type Item } from "@/lib/data";
 import { addDays, freshness, freshnessLabel, todayISO, type Freshness } from "@/lib/dates";
 
@@ -23,6 +25,10 @@ async function Kitchen({ code }: { code: string }) {
   const [items, counts] = await Promise.all([getActiveItems(household.id), getFinishedCounts(household.id)]);
   const today = todayISO();
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
+  const expiringFirst = useSoon.map((item) => `${item.name} (${freshnessLabel(item.expires_on, today).toLowerCase()})`);
+  const otherItems = items
+    .filter((item) => !useSoon.includes(item))
+    .map((item) => `${item.name} (${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""})`);
 
   return (
     <div className="flex flex-col gap-6">
@@ -43,6 +49,14 @@ async function Kitchen({ code }: { code: string }) {
       )}
 
       <AddItemForm code={code} defaultExpiry={addDays(today, 5)} />
+
+      <CookTonight expiringFirst={expiringFirst} otherItems={otherItems} />
+
+      <p className="text-center">
+        <a href={`/h/${code}/shopping`} className="text-sm font-semibold text-green-700 underline">
+          Shopping list →
+        </a>
+      </p>
 
       {LOCATIONS.map((location) => {
         const here = items.filter((item) => item.location === location);
@@ -65,30 +79,6 @@ async function Kitchen({ code }: { code: string }) {
         </p>
       )}
     </div>
-  );
-}
-
-function AddItemForm({ code, defaultExpiry }: { code: string; defaultExpiry: string }) {
-  const field = "rounded-lg border border-zinc-300 bg-white px-3 py-2.5";
-  return (
-    <form action={addItem} className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-4 shadow-sm">
-      <input type="hidden" name="code" value={code} />
-      <input name="name" required maxLength={80} placeholder="Item, e.g. Spinach" className={`${field} col-span-2`} />
-      <input name="quantity" type="number" min="0.1" step="any" defaultValue="1" aria-label="Quantity" className={field} />
-      <input name="unit" maxLength={20} placeholder="Unit, e.g. pack" className={field} />
-      <select name="location" defaultValue="fridge" aria-label="Where it's kept" className={field}>
-        {LOCATIONS.map((location) => (
-          <option key={location} value={location}>
-            {location[0].toUpperCase() + location.slice(1)}
-          </option>
-        ))}
-      </select>
-      <input name="expires_on" type="date" defaultValue={defaultExpiry} aria-label="Expiry date" className={field} />
-      <input name="added_by" maxLength={40} placeholder="Your name" className={`${field} col-span-2`} />
-      <button className="col-span-2 rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
-        Add to kitchen
-      </button>
-    </form>
   );
 }
 
