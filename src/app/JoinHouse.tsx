@@ -110,37 +110,7 @@ export default function JoinHouse() {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
-      <div className="flex items-center gap-2.5">
-        {/* Theme-aware QR mark: white square tiles flip color with the theme */}
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 1200 1200"
-          fill="currentColor"
-          aria-hidden="true"
-          className="shrink-0 text-sky-700 dark:text-zinc-200"
-        >
-          {/* top-left tile: broken square with inner dot */}
-          <path d="M300 120 C 200 120 120 200 120 300 v100 a40 40 0 0 0 80 0 v-100 a100 100 0 0 1 100-100 h100 a40 40 0 0 0 0-80 z" />
-          <path d="M400 120 a40 40 0 0 0 0 80 h100 a100 100 0 0 1 100 100 v100 a40 40 0 0 0 80 0 v-100 c0-100-80-180-180-180 z" transform="translate(-80 0)" />
-          <rect x="380" y="380" width="120" height="120" rx="28" />
-          {/* top-right tile: broken square opposite corner with inner dot */}
-          <path d="M900 120 c100 0 180 80 180 180 v100 a40 40 0 0 1-80 0 v-100 a100 100 0 0 0-100-100 h-100 a40 40 0 0 0 0 80 z" transform="translate(60 0)" />
-          <path d="M700 120 a40 40 0 0 0 0 80 h100 a100 100 0 0 1 100 100 v100 a40 40 0 0 0 80 0 v-100 c0-100-80-180-180-180 z" transform="translate(80 0)" />
-          <rect x="860" y="380" width="120" height="120" rx="28" />
-          {/* bottom-left tile */}
-          <path d="M120 900 c0 100 80 180 180 180 h100 a40 40 0 0 0 0-80 h-100 a100 100 0 0 1-100-100 v-100 a40 40 0 0 0-80 0 z" />
-          <path d="M300 1080 a40 40 0 0 0 0-80 h100 a100 100 0 0 0 100-100 v-100 a40 40 0 0 0-80 0 v100 a100 100 0 0 1-120 80 z" transform="translate(-80 0)" />
-          <rect x="380" y="760" width="120" height="120" rx="28" />
-          {/* bottom-right tile: five dots */}
-          <rect x="720" y="720" width="120" height="120" rx="28" />
-          <rect x="1000" y="720" width="120" height="120" rx="28" />
-          <rect x="860" y="860" width="120" height="120" rx="28" />
-          <rect x="720" y="1000" width="120" height="120" rx="28" />
-          <rect x="1000" y="1000" width="120" height="120" rx="28" />
-        </svg>
-        <p className="text-sm font-semibold uppercase tracking-wider text-sky-700">Join your housemates</p>
-      </div>
+      <p className="text-sm font-semibold uppercase tracking-wider text-sky-700">Join your housemates</p>
       <div className="flex items-stretch gap-2">
         <div className="min-w-0 flex-1">
           <label htmlFor="join-code" className="text-sm font-medium">
