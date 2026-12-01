@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Html5Qrcode } from "html5-qrcode";
 
@@ -20,6 +20,7 @@ export default function JoinHouse() {
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const regionId = "join-house-qr-region";
 
   function join(code: string) {
@@ -35,6 +36,20 @@ export default function JoinHouse() {
     }
     setError(null);
     join(code);
+  }
+
+  async function stopScan() {
+    const scanner = scannerRef.current;
+    scannerRef.current = null;
+    setScanning(false);
+    if (scanner) {
+      try {
+        await scanner.stop();
+        scanner.clear();
+      } catch {
+        /* already stopped */
+      }
+    }
   }
 
   async function startScan() {
@@ -58,28 +73,33 @@ export default function JoinHouse() {
         },
       );
     } catch {
-      setScanning(false);
+      await stopScan();
       setError("Couldn't open the camera. Paste the link or code instead.");
     }
   }
 
-  async function stopScan() {
-    const scanner = scannerRef.current;
-    scannerRef.current = null;
-    setScanning(false);
-    if (scanner) {
-      try {
-        await scanner.stop();
-        scanner.clear();
-      } catch {
-        /* already stopped */
+  /** Decodes a QR from an uploaded screenshot (e.g. saved from WhatsApp). */
+  async function handleUpload(file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    try {
+      const scanner = new Html5Qrcode(regionId, { verbose: false });
+      const result = await scanner.scanFileV2(file, false);
+      scanner.clear();
+      const code = extractCode(String(result?.decodedText ?? result));
+      if (code) {
+        join(code);
+      } else {
+        setError("That image doesn't contain a house QR code.");
       }
+    } catch {
+      setError("Couldn't find a QR code in that image. Try the full screenshot.");
     }
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm">
-      <p className="text-sm font-semibold uppercase tracking-wider text-sky-700">Join your housemates</p>
+    <form onSubmit={submit} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
+      <p className="text-sm font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-700">Join your housemates</p>
       <div className="flex items-stretch gap-2">
         <div className="min-w-0 flex-1">
           <label htmlFor="join-code" className="text-sm font-medium">
@@ -90,7 +110,7 @@ export default function JoinHouse() {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder="e.g. ceqodx0QUUME"
-            className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2.5"
+            className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2.5 dark:bg-transparent"
             autoComplete="off"
           />
         </div>
@@ -103,21 +123,44 @@ export default function JoinHouse() {
             Stop
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={startScan}
-            aria-label="Scan a house QR code"
-            title="Scan QR"
-            className="mt-6 shrink-0 rounded-lg border border-zinc-300 px-4 text-xl hover:bg-zinc-50"
-          >
-            📷
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={startScan}
+              aria-label="Scan a house QR code with camera"
+              title="Scan QR with camera"
+              className="mt-6 shrink-0 rounded-lg border border-zinc-300 px-3 py-2.5 text-xl hover:bg-zinc-50"
+            >
+              📷
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="Scan a QR code from a picture in your gallery"
+              title="Scan QR from gallery"
+              className="mt-6 shrink-0 rounded-lg border border-zinc-300 px-3 py-2.5 text-xl hover:bg-zinc-50"
+            >
+              🖼️
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                handleUpload(e.target.files?.[0]);
+                e.target.value = ""; // allow re-choosing the same image
+              }}
+            />
+          </>
         )}
       </div>
 
-      {scanning && <div id={regionId} className="overflow-hidden rounded-xl" />}
+      {/* Always-mounted container: file-based QR decoding needs an element
+          in the DOM even when the camera scanner isn't running. */}
+      <div id={regionId} className={scanning ? "overflow-hidden rounded-xl" : "hidden"} />
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-50">{error}</p>}
 
       <button className="w-full rounded-lg bg-sky-700 px-4 py-3 font-semibold text-white hover:bg-sky-800">
         Join house
