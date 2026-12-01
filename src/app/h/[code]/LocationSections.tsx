@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useOptimistic, useState } from "react";
 import { LOCATIONS } from "@/lib/locations";
 import type { Item } from "@/lib/data";
 import { changeQuantity, deleteItem, finishItem } from "@/app/actions";
@@ -14,9 +14,29 @@ const LABELS: Record<string, string> = {
 };
 
 /** Dropdown filter + the fridge/freezer/pantry item lists it controls.
- * Filtering is pure client state — instant, no server round trip. */
+ * Uses optimistic state: quantity/status changes and deletes appear
+ * instantly while the server action runs in the background. */
 export default function LocationSections({ items, code, today }: { items: Item[]; code: string; today: string }) {
   const [selected, setSelected] = useState("all");
+
+  type Action =
+    | { kind: "quantity"; id: string; quantity: number }
+    | { kind: "finish"; id: string; status: "used" | "wasted" }
+    | { kind: "delete"; id: string };
+
+  const [optimisticItems, applyOptimistic] = useOptimistic(
+    items,
+    (current: Item[], action: Action): Item[] =>
+      current
+        .filter((item) => !(action.kind === "delete" && item.id === action.id))
+        .map((item) => {
+          if (item.id !== action.id) return item;
+          if (action.kind === "quantity") return { ...item, quantity: Math.max(0.1, Number(item.quantity) + action.quantity) };
+          // finish: the item leaves the active list entirely
+          return item;
+        })
+        .filter((item) => !(action.kind === "finish" && item.id === action.id)),
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -37,13 +57,13 @@ export default function LocationSections({ items, code, today }: { items: Item[]
         </select>
       </label>
 
-      {items.length === 0 ? (
+      {optimisticItems.length === 0 ? (
         <p className="rounded-2xl bg-white p-6 text-center text-zinc-500 dark:bg-zinc-100">
           Nothing here yet. Add what&apos;s in your fridge above.
         </p>
       ) : (
         LOCATIONS.filter((location) => selected === "all" || selected === location).map((location) => {
-          const here = items.filter((item) => item.location === location);
+          const here = optimisticItems.filter((item) => item.location === location);
           if (here.length === 0) {
             if (selected !== "all") {
               return (
@@ -63,7 +83,7 @@ export default function LocationSections({ items, code, today }: { items: Item[]
           column per spot — narrow cards were unreadable. */}
       <ul className="flex flex-col gap-2">
         {here.map((item) => (
-          <ItemRow key={item.id} item={item} code={code} today={today} />
+          <ItemRow key={item.id} item={item} code={code} today={today} onAction={applyOptimistic} />
         ))}
       </ul>
             </section>
@@ -94,12 +114,40 @@ function badgeLabel(expiresOn: string | null, today: string): string {
   return `${days} days left`;
 }
 
-function ItemRow({ item, code, today }: { item: Item; code: string; today: string }) {
+type OptimisticAction =
+  | { kind: "quantity"; id: string; quantity: number }
+  | { kind: "finish"; id: string; status: "used" | "wasted" }
+  | { kind: "delete"; id: string };
+
+function ItemRow({
+  item,
+  code,
+  today,
+  onAction,
+}: {
+  item: Item;
+  code: string;
+  today: string;
+  onAction: (action: OptimisticAction) => void;
+}) {
   const days = item.expires_on
     ? Math.round((Date.parse(`${item.expires_on}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
     : null;
   const state = days === null ? "unknown" : days < 0 ? "expired" : days === 0 ? "today" : days <= 2 ? "soon" : "ok";
   const amount = `${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""}`;
+
+  // Optimistic wrapper: update the list instantly, then let the server
+  // action + re-render reconcile with the database.
+  function run(action: OptimisticAction, serverAction: (formData: FormData) => Promise<void>) {
+    onAction(action);
+    const fd = new FormData();
+    fd.set("code", code);
+    fd.set("id", item.id);
+    if (action.kind === "quantity") fd.set("delta", String(action.quantity));
+    if (action.kind === "finish") fd.set("status", action.status);
+    void serverAction(fd);
+  }
+
   return (
     <li className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm dark:bg-zinc-100">
       <div className="min-w-0">
@@ -112,7 +160,10 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
         </div>
       </div>
       <div className="flex items-center gap-1.5">
-        <form action={changeQuantity} className="flex items-center gap-0.5">
+        <form
+          action={(formData) => run({ kind: "quantity", id: item.id, quantity: Number(formData.get("delta")) }, changeQuantity)}
+          className="flex items-center gap-0.5"
+        >
           <input type="hidden" name="code" value={code} />
           <input type="hidden" name="id" value={item.id} />
           <PendingButtons
@@ -122,7 +173,10 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
             ]}
           />
         </form>
-        <form action={finishItem} className="flex items-center gap-1">
+        <form
+          action={(formData) => run({ kind: "finish", id: item.id, status: formData.get("status") as "used" | "wasted" }, finishItem)}
+          className="flex items-center gap-1"
+        >
           <input type="hidden" name="code" value={code} />
           <input type="hidden" name="id" value={item.id} />
           <PendingButtons
@@ -134,7 +188,12 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
         </form>
         <div className="ml-auto flex items-center gap-0.5">
           <EditItemForm code={code} item={item} />
-          <form action={deleteItem}>
+          <form
+            action={(formData) => {
+              onAction({ kind: "delete", id: item.id });
+              void deleteItem(formData);
+            }}
+          >
             <input type="hidden" name="code" value={code} />
             <input type="hidden" name="id" value={item.id} />
             <button
