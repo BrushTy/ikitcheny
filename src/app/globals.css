@@ -96,7 +96,7 @@ body {
 /* share popup on dark: link box, title and chips need explicit light text */
 .dark .share-link-box { background-color: transparent; color: #e6e8eb; border-color: #414750; }
 .dark .share-link-box:hover { background-color: #2a2e33; }
-.dark .share-chip { background-color: #2a2e33; color: #e6e8eb; border-color: #414750; }
-.dark .share-chip:hover { background-color: #33383e; }
+.dark .share-chip { background-color: #33383e; color: #ffffff; border-color: #4a5158; font-weight: 600; }
+.dark .share-chip:hover { background-color: #3d444b; }
 
 
