@@ -2,6 +2,8 @@
 
 A shared kitchen tracker for housemates: what's in the fridge, what's about to expire, and who bought it.
 
+**Try it live:** <https://ikitcheny.vercel.app>
+
 Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 
 ## What works so far
