@@ -51,7 +51,6 @@ export default function YourHouses() {
   const router = useRouter();
   const [houses, setHouses] = useState<SavedHouse[]>([]);
   const [ready, setReady] = useState(false);
-  const [confirming, setConfirming] = useState<string | null>(null);
 
   useEffect(() => {
     setHouses(read());
@@ -60,10 +59,15 @@ export default function YourHouses() {
 
   if (!ready || houses.length === 0) return null;
 
-  function remove(code: string) {
-    forgetHouse(code);
-    setConfirming(null);
-    setHouses(read());
+  function askRemove(house: SavedHouse) {
+    // Native confirm dialog: loud, familiar, impossible to miss.
+    const ok = window.confirm(
+      `Remove ${house.name} from this device?\n\nThe house itself and its items stay safe — you can always add it back with its link or code.`,
+    );
+    if (ok) {
+      forgetHouse(house.code);
+      setHouses(read());
+    }
   }
 
   return (
@@ -79,31 +83,14 @@ export default function YourHouses() {
               <span className="truncate font-medium">🏠 {house.name}</span>
               <span className="ml-2 shrink-0 text-xs text-zinc-400">open →</span>
             </button>
-            {confirming === house.code ? (
-              <div className="flex shrink-0 items-center gap-1">
-                <button
-                  onClick={() => remove(house.code)}
-                  className="rounded-xl bg-red-600 px-3 py-2.5 text-sm font-semibold text-white"
-                >
-                  Remove
-                </button>
-                <button
-                  onClick={() => setConfirming(null)}
-                  className="rounded-xl bg-zinc-100 px-3 py-2.5 text-sm font-semibold text-zinc-600"
-                >
-                  Keep
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => setConfirming(house.code)}
-                aria-label={`Remove ${house.name} from this device`}
-                title="Remove from this device (the house itself is not deleted)"
-                className="shrink-0 rounded-xl border border-zinc-200 px-3 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50"
-              >
-                ✕
-              </button>
-            )}
+            <button
+              onClick={() => askRemove(house)}
+              aria-label={`Remove ${house.name} from this device`}
+              title="Remove from this device (the house itself is not deleted)"
+              className="shrink-0 rounded-xl border border-zinc-200 px-3 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50"
+            >
+              ✕
+            </button>
           </li>
         ))}
       </ul>
