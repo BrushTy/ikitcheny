@@ -57,7 +57,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
           onClick={() => setOpen(true)}
           title="Show invite link and QR code"
           aria-label="Show invite link and QR code"
-          className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-500 transition hover:bg-zinc-200 active:scale-95 dark:bg-zinc-100"
+          className="share-chip rounded-full border border-zinc-300 bg-white px-3 py-1 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95"
         >
           🔗 Copy link
         </button>
@@ -67,7 +67,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
           rel="noopener noreferrer"
           aria-label="Share on WhatsApp"
           title="Share on WhatsApp"
-          className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-900 transition hover:bg-green-200 active:scale-95"
+          className="rounded-full border border-green-600 bg-green-600 px-3 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-green-700 active:scale-95"
         >
           💬
         </a>
@@ -84,12 +84,12 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
             className="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-xl dark:bg-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-base font-bold text-zinc-900 dark:text-white">Share “{name}”</p>
+            <p className="text-base font-bold text-black dark:text-white">Share “{name}”</p>
 
             {/* Tap-to-copy invite link */}
             <button
               onClick={copy}
-              className="mt-3 w-full break-all rounded-lg bg-zinc-100 px-2 py-2.5 text-xs text-zinc-600 transition hover:bg-zinc-200"
+              className="share-link-box mt-3 w-full break-all rounded-lg border border-zinc-300 bg-zinc-50 px-2 py-2.5 text-xs text-zinc-800 transition hover:bg-zinc-200"
               title="Tap to copy"
             >
               {copied ? (
@@ -113,7 +113,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
 
             <button
               onClick={close}
-              className="mt-4 w-full rounded-xl bg-zinc-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-600 active:scale-95"
+              className="mt-4 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95"
             >
               Close
             </button>
