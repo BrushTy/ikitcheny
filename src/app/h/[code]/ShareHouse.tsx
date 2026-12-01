@@ -84,7 +84,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
             className="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-xl dark:bg-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-sm font-semibold text-zinc-800">Share “{name}”</p>
+            <p className="text-base font-bold text-zinc-900 dark:text-white">Share “{name}”</p>
 
             {/* Tap-to-copy invite link */}
             <button
