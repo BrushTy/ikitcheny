@@ -19,6 +19,7 @@ export default function JoinHouse() {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [showScanChoice, setShowScanChoice] = useState(false);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const regionId = "join-house-qr-region";
@@ -52,7 +53,9 @@ export default function JoinHouse() {
     }
   }
 
+  /** Camera path: the browser itself asks for camera permission. */
   async function startScan() {
+    setShowScanChoice(false);
     setError(null);
     setScanning(true);
     try {
@@ -74,8 +77,16 @@ export default function JoinHouse() {
       );
     } catch {
       await stopScan();
-      setError("Couldn't open the camera. Paste the link or code instead.");
+      setError("Camera access was blocked. Allow the camera, or scan the QR from your library instead.");
     }
+  }
+
+  /** Library path: file picker (the browser asks nothing; picking the image
+   * IS the permission). Decodes the QR from the chosen screenshot. */
+  function chooseFromLibrary() {
+    setShowScanChoice(false);
+    setError(null);
+    fileInputRef.current?.click();
   }
 
   /** Decodes a QR from an uploaded screenshot (e.g. saved from WhatsApp). */
@@ -99,7 +110,7 @@ export default function JoinHouse() {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
-      <p className="text-sm font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-700">Join your housemates</p>
+      <p className="text-sm font-semibold uppercase tracking-wider text-sky-700">Join your housemates</p>
       <div className="flex items-stretch gap-2">
         <div className="min-w-0 flex-1">
           <label htmlFor="join-code" className="text-sm font-medium">
@@ -110,7 +121,7 @@ export default function JoinHouse() {
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder="e.g. ceqodx0QUUME"
-            className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2.5 dark:bg-transparent"
+            className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2.5"
             autoComplete="off"
           />
         </div>
@@ -123,44 +134,84 @@ export default function JoinHouse() {
             Stop
           </button>
         ) : (
-          <>
-            <button
-              type="button"
-              onClick={startScan}
-              aria-label="Scan a house QR code with camera"
-              title="Scan QR with camera"
-              className="mt-6 shrink-0 rounded-lg border border-zinc-300 px-3 py-2.5 text-xl hover:bg-zinc-50"
-            >
-              📷
-            </button>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              aria-label="Scan a QR code from a picture in your gallery"
-              title="Scan QR from gallery"
-              className="mt-6 shrink-0 rounded-lg border border-zinc-300 px-3 py-2.5 text-xl hover:bg-zinc-50"
-            >
-              🖼️
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                handleUpload(e.target.files?.[0]);
-                e.target.value = ""; // allow re-choosing the same image
-              }}
-            />
-          </>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setShowScanChoice(true);
+            }}
+            aria-label="Scan a house QR code"
+            title="Scan QR"
+            className="mt-6 shrink-0 rounded-lg border border-zinc-300 px-3 py-2.5 text-xl hover:bg-zinc-50"
+          >
+            📷
+          </button>
         )}
+        {/* Hidden file input for the library path */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            handleUpload(e.target.files?.[0]);
+            e.target.value = ""; // allow re-choosing the same image
+          }}
+        />
       </div>
 
       {/* Always-mounted container: file-based QR decoding needs an element
           in the DOM even when the camera scanner isn't running. */}
       <div id={regionId} className={scanning ? "overflow-hidden rounded-xl" : "hidden"} />
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-50">{error}</p>}
+      {/* Choice popup: explains WHY each permission is needed before asking */}
+      {showScanChoice && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
+          onClick={() => setShowScanChoice(false)}
+          role="dialog"
+          aria-label="Scan QR code"
+        >
+          <div
+            className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl dark:bg-zinc-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="text-base font-bold text-black dark:text-white">Scan a house QR code</p>
+
+            <button
+              type="button"
+              onClick={startScan}
+              className="mt-3 w-full rounded-xl border border-zinc-300 bg-white p-3 text-left transition hover:bg-zinc-50 active:scale-[0.98]"
+            >
+              <span className="block text-sm font-semibold text-zinc-900">📷 Use camera</span>
+              <span className="mt-0.5 block text-xs text-zinc-500">
+                Scan a live QR code. We&apos;ll ask for camera access — only used for scanning.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={chooseFromLibrary}
+              className="mt-2 w-full rounded-xl border border-zinc-300 bg-white p-3 text-left transition hover:bg-zinc-50 active:scale-[0.98]"
+            >
+              <span className="block text-sm font-semibold text-zinc-900">🖼️ Choose from library</span>
+              <span className="mt-0.5 block text-xs text-zinc-500">
+                Scan a QR screenshot someone sent you. We&apos;ll ask you to pick the image.
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowScanChoice(false)}
+              className="mt-2 w-full rounded-xl bg-zinc-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-600 active:scale-95"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
       <button className="w-full rounded-lg bg-sky-700 px-4 py-3 font-semibold text-white hover:bg-sky-800">
         Join house
