@@ -1,35 +1,152 @@
 "use client";
 
-import { useActionState } from "react";
-import { suggestMeals } from "@/app/actions";
+import { useActionState, useEffect, useState } from "react";
+import { cookRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/app/actions";
 
-// useActionState's action receives the previous state as its first argument.
-export default function CookTonight({
-  expiringFirst,
-  otherItems,
-}: {
+type Props = {
+  code: string;
   expiringFirst: string[];
   otherItems: string[];
-}) {
-  const [idea, formAction, pending] = useActionState(async () => {
-    return suggestMeals({ expiringFirst, otherItems });
-  }, null);
+  autoRun: boolean;
+};
+
+export default function CookTonight({ code, expiringFirst, otherItems, autoRun }: Props) {
+  const [ideas, formAction, pending] = useActionState<RecipesResult | null, FormData>(
+    async () => suggestMeals({ expiringFirst, otherItems }),
+    null,
+  );
+
+  // After "New stock" is saved the page comes back with autoRun, so dinner
+  // ideas are fetched without another button press. Dispatching in an effect
+  // callback keeps React's cascading-render lint happy.
+  useEffect(() => {
+    if (!autoRun) return;
+    const timer = setTimeout(() => formAction(new FormData()), 0);
+    return () => clearTimeout(timer);
+  }, [autoRun, formAction]);
 
   if (expiringFirst.length === 0 && otherItems.length === 0) return null;
+
+  const error = ideas && "error" in ideas ? ideas.error : null;
+  const recipes = ideas && "recipes" in ideas ? ideas.recipes : null;
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm">
       <h2 className="font-semibold">What should I cook tonight?</h2>
-      <p className="mt-0.5 text-sm text-zinc-600">Ideas that use up what expires soonest first.</p>
-      <form action={formAction}>
+      <p className="mt-0.5 text-sm text-zinc-600">Recipes that use up what expires soonest first.</p>
+      <form action={() => formAction(new FormData())}>
         <button
           disabled={pending}
           className="mt-3 w-full rounded-lg bg-orange-600 px-4 py-2.5 font-semibold text-white hover:bg-orange-700 disabled:opacity-60"
         >
-          {pending ? "Thinking…" : "Give me dinner ideas"}
+          {pending ? "Thinking…" : ideas ? "New ideas" : "Give me dinner ideas"}
         </button>
       </form>
-      {idea && <div className="mt-3 whitespace-pre-wrap rounded-xl bg-orange-50 p-3 text-sm text-zinc-800">{idea}</div>}
+
+      {error && <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+
+      {recipes && recipes.length > 0 && (
+        <ul className="mt-3 flex flex-col gap-3">
+          {recipes.map((recipe, index) => (
+            <RecipeCard key={`${recipe.name}-${index}`} code={code} recipe={recipe} />
+          ))}
+        </ul>
+      )}
     </section>
+  );
+}
+
+function RecipeCard({ code, recipe }: { code: string; recipe: Recipe }) {
+  const [missing, setMissing] = useState<{ name: string; quantity: number; unit: string }[] | null>(null);
+  const [cooked, setCooked] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function markCooked() {
+    setBusy(true);
+    try {
+      const deductions = recipe.ingredients
+        .filter((ing) => ing.itemId !== null)
+        .map((ing) => ({ itemId: ing.itemId as string, quantity: ing.quantity, name: ing.name, unit: ing.unit }));
+      const result = await cookRecipe({ code, deductions });
+      setMissing(result.missing);
+      setCooked(true);
+    } catch (err) {
+      setMissing([{ name: err instanceof Error ? err.message : "Something went wrong.", quantity: 0, unit: "" }]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className="rounded-xl bg-orange-50 p-3">
+      <h3 className="font-semibold text-zinc-900">{recipe.name}</h3>
+      {recipe.steps.length > 0 && (
+        <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm text-zinc-700">
+          {recipe.steps.map((step, i) => (
+            <li key={i}>{step}</li>
+          ))}
+        </ol>
+      )}
+      {recipe.ingredients.length > 0 && (
+        <p className="mt-2 text-xs text-zinc-600">
+          Uses: {recipe.ingredients.map((ing) => `${ing.name} (${ing.quantity}${ing.unit ? ` ${ing.unit}` : ""})`).join(", ")}
+        </p>
+      )}
+
+      {!cooked ? (
+        <button
+          onClick={markCooked}
+          disabled={busy}
+          className="mt-2 rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+        >
+          {busy ? "Updating kitchen…" : "I cooked this"}
+        </button>
+      ) : (
+        <div className="mt-2 rounded-lg bg-white p-2 text-xs">
+          <p className="font-semibold text-green-800">Kitchen updated 🍽️</p>
+          {missing && missing.length > 0 ? (
+            <>
+              <p className="mt-1 text-zinc-700">
+                You were short on: {missing.map((m) => `${m.name}${m.quantity > 0 ? ` (${m.quantity}${m.unit ? ` ${m.unit}` : ""})` : ""}`).join(", ")}.
+              </p>
+              <AddMissingToList code={code} missing={missing} />
+            </>
+          ) : (
+            <p className="mt-1 text-zinc-600">All ingredients were in stock.</p>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function AddMissingToList({
+  code,
+  missing,
+}: {
+  code: string;
+  missing: { name: string; quantity: number; unit: string }[];
+}) {
+  const [added, setAdded] = useState(false);
+  // addToList is a form action; post each missing item as its own entry.
+  return added ? (
+    <p className="mt-1 text-green-800">Added to your shopping list.</p>
+  ) : (
+    <button
+      onClick={async () => {
+        const { addToList } = await import("@/app/actions");
+        for (const m of missing) {
+          if (!m.name || m.quantity <= 0) continue;
+          const fd = new FormData();
+          fd.set("code", code);
+          fd.set("name", `${m.name}${m.quantity ? ` ${m.quantity}${m.unit ? ` ${m.unit}` : ""}` : ""}`.slice(0, 80));
+          await addToList(fd);
+        }
+        setAdded(true);
+      }}
+      className="mt-1 font-semibold text-green-700 underline"
+    >
+      Add these to the shopping list
+    </button>
   );
 }

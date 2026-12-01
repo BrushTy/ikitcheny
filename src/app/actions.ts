@@ -71,14 +71,35 @@ export async function finishItem(formData: FormData) {
   refresh();
 }
 
-/** Asks the ILMU API for dinner ideas built around the items that expire soonest. */
+export type RecipeIngredient = {
+  /** id of the inventory item this uses, or null for a staple to buy */
+  itemId: string | null;
+  name: string;
+  quantity: number;
+  unit: string;
+};
+
+export type Recipe = {
+  name: string;
+  steps: string[];
+  ingredients: RecipeIngredient[];
+};
+
+export type RecipesResult = { recipes: Recipe[] } | { error: string };
+
+/** Asks the ILMU API for dinner recipes built around the items that expire
+ * soonest. Returns structured recipes so "I cooked this" can deduct exactly
+ * what was used. */
 export async function suggestMeals(input: {
   expiringFirst: string[];
   otherItems: string[];
-}): Promise<string> {
+}): Promise<RecipesResult> {
   const key = process.env.ILMU_API_KEY ?? process.env.ILMU_API_TOKEN;
   if (!key) {
-    return "Cook suggestions need an ILMU API key. Ask the hackathon team for one and put it in .env.local as ILMU_API_KEY.";
+    return {
+      error:
+        "Cook suggestions need an ILMU API key. Ask the hackathon team for one and put it in .env.local as ILMU_API_KEY.",
+    };
   }
 
   const soonest = input.expiringFirst.length
@@ -91,7 +112,10 @@ export async function suggestMeals(input: {
   const prompt = `You are helping housemates in Malaysia cook dinner tonight so food doesn't get wasted.
 ${soonest}
 ${others}
-Suggest 3 simple dinner ideas (malaysian-style home cooking where it fits). For each idea: a name, one sentence on how to cook it, and which expiring items it uses up. Keep it under 180 words total. Plain text, numbered list, no markdown headings.`;
+The items above have ids like "a1b2". Suggest 3 simple dinner recipes (Malaysian-style home cooking where it fits).
+Reply with JSON ONLY, no markdown fences, in exactly this shape:
+{"recipes":[{"name":"short recipe name","steps":["step 1","step 2"],"ingredients":[{"itemId":"the id of an inventory item listed above, or null if it is a staple not in the kitchen","name":"ingredient name","quantity":number,"unit":"short unit or empty string"}]}]}
+Use realistic quantities that one cooking session would consume. Keep steps short (6 steps max each).`;
 
   const response = await fetch(`${process.env.ILMU_API_BASE_URL ?? "https://api.ilmu.ai/anthropic"}/v1/messages`, {
     method: "POST",
@@ -102,21 +126,160 @@ Suggest 3 simple dinner ideas (malaysian-style home cooking where it fits). For 
     },
     body: JSON.stringify({
       model: process.env.ILMU_API_MODEL ?? "ilmu-glm-5.3-flash",
-      max_tokens: 600,
+      max_tokens: 1500,
       messages: [{ role: "user", content: prompt }],
     }),
   });
   if (!response.ok) {
-    throw new Error(`Cook suggestions failed: ILMU API returned ${response.status}.`);
+    return { error: `Cook suggestions failed (service returned ${response.status}). Try again in a moment.` };
   }
-  const data = (await response.json()) as { content?: { type: string; text?: string }[] };
-  const text = (data.content ?? [])
+  const data = (await response.json().catch(() => null)) as { content?: { type: string; text?: string }[] } | null;
+  const raw = (data?.content ?? [])
     .filter((part) => part.type === "text")
     .map((part) => part.text ?? "")
     .join("")
     .trim();
-  if (!text) throw new Error("Cook suggestions failed: empty response from the ILMU API.");
-  return text;
+  if (!raw) return { error: "The recipe service returned nothing readable. Try again." };
+
+  // The model may wrap the JSON in ``` fences or stray prose; pull out the first {...} block.
+  const jsonStart = raw.indexOf("{");
+  const jsonEnd = raw.lastIndexOf("}");
+  if (jsonStart === -1 || jsonEnd <= jsonStart) return { error: "The recipes came back in an unexpected format. Try again." };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw.slice(jsonStart, jsonEnd + 1));
+  } catch {
+    return { error: "The recipes came back in an unexpected format. Try again." };
+  }
+  const rawRecipes = (parsed as { recipes?: unknown }).recipes;
+  if (!Array.isArray(rawRecipes) || rawRecipes.length === 0) {
+    return { error: "No recipes came back. Try again." };
+  }
+
+  const recipes: Recipe[] = [];
+  for (const entry of rawRecipes.slice(0, 3)) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const e = entry as Record<string, unknown>;
+    const name = typeof e.name === "string" ? e.name.trim().slice(0, 80) : "";
+    if (!name) continue;
+
+    const steps = Array.isArray(e.steps)
+      ? e.steps.filter((st): st is string => typeof st === "string" && st.trim().length > 0).map((st) => st.trim().slice(0, 300)).slice(0, 12)
+      : [];
+
+    const ingredients: RecipeIngredient[] = [];
+    if (Array.isArray(e.ingredients)) {
+      for (const ing of e.ingredients.slice(0, 20)) {
+        if (typeof ing !== "object" || ing === null) continue;
+        const i = ing as Record<string, unknown>;
+        const ingName = typeof i.name === "string" ? i.name.trim().slice(0, 80) : "";
+        if (!ingName) continue;
+        const qty = Number(i.quantity);
+        ingredients.push({
+          itemId: typeof i.itemId === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(i.itemId) ? i.itemId : null,
+          name: ingName,
+          quantity: Number.isFinite(qty) && qty > 0 ? Math.min(qty, 9999) : 1,
+          unit: typeof i.unit === "string" ? i.unit.trim().slice(0, 20) : "",
+        });
+      }
+    }
+
+    recipes.push({ name, steps, ingredients });
+  }
+
+  if (recipes.length === 0) return { error: "The recipes came back empty. Try again." };
+  return { recipes };
+}
+
+/** Adjusts an item's quantity by a delta (e.g. -0.5 or +1). Reaching zero
+ * marks the item as used, like the Eaten button does. */
+export async function changeQuantity(formData: FormData) {
+  const household = await requireHousehold(formData);
+
+  const delta = Number(text(formData, "delta", 10));
+  if (!Number.isFinite(delta) || delta === 0) throw new Error("Bad quantity change.");
+
+  const { data: current, error: fetchError } = await db()
+    .from("items")
+    .select("id, quantity")
+    .eq("id", text(formData, "id", 40))
+    .eq("household_id", household.id) // never touch another household's items
+    .eq("status", "active")
+    .maybeSingle();
+  if (fetchError) throw new Error(`Could not read item: ${fetchError.message}`);
+  if (!current) throw new Error("That item is no longer in the kitchen.");
+
+  const next = Math.max(0, Number(current.quantity) + delta);
+  // At zero the food is gone from the kitchen — count it as eaten, not wasted.
+  const finished = next === 0;
+
+  const { error } = await db()
+    .from("items")
+    .update({
+      quantity: next,
+      ...(finished ? { status: "used", finished_at: new Date().toISOString() } : {}),
+    })
+    .eq("id", current.id)
+    .eq("household_id", household.id)
+    .eq("status", "active");
+  if (error) throw new Error(`Could not update item: ${error.message}`);
+  refresh();
+}
+
+/** Deducts the ingredients a cooked recipe used from the inventory; anything
+ * the kitchen doesn't have enough of is returned so it can go on the
+ * shopping list. */
+export async function cookRecipe(input: {
+  code: string;
+  deductions: { itemId: string; quantity: number; name: string; unit: string }[];
+}): Promise<{ missing: { name: string; quantity: number; unit: string }[] }> {
+  const household = await getHousehold(input.code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+
+  const missing: { name: string; quantity: number; unit: string }[] = [];
+  for (const d of input.deductions.slice(0, 30)) {
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(d.itemId)) continue;
+    const amount = Number(d.quantity);
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+
+    const { data: current, error: fetchError } = await db()
+      .from("items")
+      .select("id, quantity, unit")
+      .eq("id", d.itemId)
+      .eq("household_id", household.id) // never touch another household's items
+      .eq("status", "active")
+      .maybeSingle();
+    if (fetchError) throw new Error(`Could not read item: ${fetchError.message}`);
+    if (!current) {
+      missing.push({ name: d.name, quantity: amount, unit: d.unit });
+      continue;
+    }
+
+    const left = Number(current.quantity) - amount;
+    if (left > 0) {
+      const { error } = await db()
+        .from("items")
+        .update({ quantity: left })
+        .eq("id", current.id)
+        .eq("household_id", household.id)
+        .eq("status", "active");
+      if (error) throw new Error(`Could not update item: ${error.message}`);
+    } else {
+      const { error } = await db()
+        .from("items")
+        .update({ status: "used", quantity: 0, finished_at: new Date().toISOString() })
+        .eq("id", current.id)
+        .eq("household_id", household.id)
+        .eq("status", "active");
+      if (error) throw new Error(`Could not update item: ${error.message}`);
+      const shortfall = Math.abs(left);
+      if (shortfall > 0) {
+        missing.push({ name: d.name, quantity: shortfall, unit: current.unit ?? d.unit });
+      }
+    }
+  }
+  refresh();
+  return { missing };
 }
 
 export async function addToList(formData: FormData) {
@@ -298,5 +461,6 @@ export async function addScannedItems(formData: FormData) {
   const { error } = await db().from("items").insert(rows);
   if (error) throw new Error(`Could not add items: ${error.message}`);
   refresh();
-  redirect(`/h/${text(formData, "code", 20)}`);
+  // ?new=1 makes the kitchen page fetch dinner recipes straight away.
+  redirect(`/h/${text(formData, "code", 20)}?new=1`);
 }

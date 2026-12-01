@@ -80,9 +80,9 @@ export default function ScanGroceries({ code }: { code: string }) {
 
   return (
     <section ref={sectionRef} className="rounded-2xl bg-white p-4 shadow-sm">
-      <h2 className="font-semibold">Scan groceries</h2>
+      <h2 className="font-semibold">New stock</h2>
       <p className="mt-0.5 text-sm text-zinc-600">
-        Point the camera at your groceries or fridge — we&apos;ll guess what&apos;s there.
+        Just bought groceries? Photograph them and we&apos;ll add them for you.
       </p>
 
       <input

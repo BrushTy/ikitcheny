@@ -1,35 +1,40 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { finishItem } from "@/app/actions";
+import { changeQuantity, finishItem } from "@/app/actions";
 import AddItemForm from "./AddItemForm";
 import CookTonight from "./CookTonight";
 import ScanGroceries from "./ScanGroceries";
 import { getActiveItems, getFinishedCounts, getHousehold, LOCATIONS, type Item } from "@/lib/data";
 import { addDays, freshness, freshnessLabel, todayISO, type Freshness } from "@/lib/dates";
 
-export default function KitchenPage({ params }: PageProps<"/h/[code]">) {
+export default function KitchenPage({
+  params,
+  searchParams,
+}: PageProps<"/h/[code]">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
       <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your kitchen…</p>}>
-        {params.then(({ code }) => (
-          <Kitchen code={code} />
+        {Promise.all([params, searchParams]).then(([{ code }, sp]) => (
+          <Kitchen code={code} justScanned={sp.new === "1"} />
         ))}
       </Suspense>
     </main>
   );
 }
 
-async function Kitchen({ code }: { code: string }) {
+async function Kitchen({ code, justScanned }: { code: string; justScanned: boolean }) {
   const household = await getHousehold(code);
   if (!household) notFound();
 
   const [items, counts] = await Promise.all([getActiveItems(household.id), getFinishedCounts(household.id)]);
   const today = todayISO();
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
-  const expiringFirst = useSoon.map((item) => `${item.name} (${freshnessLabel(item.expires_on, today).toLowerCase()})`);
+  const expiringFirst = useSoon.map(
+    (item) => `${item.id.slice(0, 8)} ${item.name} (${freshnessLabel(item.expires_on, today).toLowerCase()})`,
+  );
   const otherItems = items
     .filter((item) => !useSoon.includes(item))
-    .map((item) => `${item.name} (${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""})`);
+    .map((item) => `${item.id.slice(0, 8)} ${item.name} (${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""})`);
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,7 +56,12 @@ async function Kitchen({ code }: { code: string }) {
 
       <AddItemForm code={code} defaultExpiry={addDays(today, 5)} />
 
-      <CookTonight expiringFirst={expiringFirst} otherItems={otherItems} />
+      <CookTonight
+        code={code}
+        expiringFirst={expiringFirst}
+        otherItems={otherItems}
+        autoRun={justScanned}
+      />
 
       <ScanGroceries code={code} />
 
@@ -109,16 +119,38 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
           {item.added_by && <span className="text-zinc-500">by {item.added_by}</span>}
         </div>
       </div>
-      <form action={finishItem} className="flex gap-1">
-        <input type="hidden" name="code" value={code} />
-        <input type="hidden" name="id" value={item.id} />
-        <button name="status" value="used" className="rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800">
-          Eaten
-        </button>
-        <button name="status" value="wasted" className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600">
-          Thrown
-        </button>
-      </form>
+      <div className="flex flex-col items-end gap-1">
+        <form action={changeQuantity} className="flex items-center gap-1">
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="id" value={item.id} />
+          <button
+            name="delta"
+            value="-1"
+            aria-label={`Use one ${item.name}`}
+            className="h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200"
+          >
+            −
+          </button>
+          <button
+            name="delta"
+            value="1"
+            aria-label={`Add one ${item.name}`}
+            className="h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100"
+          >
+            +
+          </button>
+        </form>
+        <form action={finishItem} className="flex gap-1">
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="id" value={item.id} />
+          <button name="status" value="used" className="rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800">
+            Eaten
+          </button>
+          <button name="status" value="wasted" className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600">
+            Thrown
+          </button>
+        </form>
+      </div>
     </li>
   );
 }
