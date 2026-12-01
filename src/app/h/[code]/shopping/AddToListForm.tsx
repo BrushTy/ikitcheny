@@ -50,7 +50,7 @@ export default function AddToListForm({ code }: { code: string }) {
 
   return (
     <>
-      <form onSubmit={onSubmit} className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+      <form onSubmit={onSubmit} className="flex flex-col gap-2 rounded-2xl border border-sky-200 bg-sky-50 p-4 shadow-sm">
         <input type="hidden" name="code" value={code} />
         <input name="name" required maxLength={80} placeholder="What to buy, e.g. Eggs" className="rounded-lg border border-zinc-300 px-3 py-2.5" />
         <input name="added_by" maxLength={40} placeholder="Your name (optional)" className="rounded-lg border border-zinc-300 px-3 py-2.5" />

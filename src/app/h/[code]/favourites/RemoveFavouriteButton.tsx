@@ -12,7 +12,7 @@ export default function RemoveFavouriteButton({ code, id, name }: { code: string
       <button
         onClick={() => setConfirming(true)}
         aria-label={`Remove ${name} from favourites`}
-        className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+        className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-zinc-400 hover:bg-amber-100 hover:text-zinc-600"
         title="Remove from favourites"
       >
         Remove

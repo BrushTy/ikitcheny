@@ -41,7 +41,7 @@ async function ShoppingList({ code }: { code: string }) {
       </a>
 
       {toBuy.length === 0 && bought.length === 0 && (
-        <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">Nothing on the list yet.</p>
+        <p className="rounded-2xl border border-sky-200 bg-sky-50 p-6 text-center text-zinc-500">Nothing on the list yet.</p>
       )}
 
       {toBuy.length > 0 && (
@@ -83,7 +83,7 @@ function ListRow({
   bought: boolean;
 }) {
   return (
-    <li className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
+    <li className={`flex items-center gap-3 rounded-xl border p-3 shadow-sm ${bought ? "border-zinc-200 bg-white" : "border-sky-200 bg-sky-50"}`}>
       <div className="min-w-0 flex-1">
         <p className={`truncate font-medium ${bought ? "text-zinc-400 line-through" : ""}`}>{name}</p>
         {addedBy && <p className="text-xs text-zinc-500">added by {addedBy}</p>}

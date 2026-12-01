@@ -38,7 +38,7 @@ async function Favourites({ code }: { code: string }) {
       </a>
 
       {favourites.length === 0 && (
-        <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
+        <p className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-zinc-500">
           No favourites yet. Tap the ☆ on any recipe idea to save it here.
         </p>
       )}
@@ -60,7 +60,7 @@ async function Favourites({ code }: { code: string }) {
               unit: line.ingredient.unit,
             }));
           return (
-            <li key={meal.id} className="rounded-2xl bg-white p-4 shadow-sm">
+            <li key={meal.id} className="rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-semibold">{meal.name}</h2>
                 <RemoveFavouriteButton code={code} id={meal.id} name={meal.name} />
