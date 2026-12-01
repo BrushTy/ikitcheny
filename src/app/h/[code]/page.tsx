@@ -6,6 +6,7 @@ import WhatToCook from "./WhatToCook";
 import PendingButtons from "./ItemActionButtons";
 import TodaysPlan from "./TodaysPlan";
 import RememberVisit from "./RememberVisit";
+import ShareHouse from "./ShareHouse";
 import EditItemForm from "./EditItemForm";
 import RemindHouse from "./RemindHouse";
 import ScanGroceries from "./ScanGroceries";
@@ -94,6 +95,8 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           🛒 Shopping list
         </a>
       </div>
+
+      <ShareHouse code={code} name={household.name} />
 
       {LOCATIONS.map((location) => {
         const here = items.filter((item) => item.location === location);
