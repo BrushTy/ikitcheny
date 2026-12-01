@@ -100,38 +100,36 @@ function ItemRow({ item, code, today }: { item: Item; code: string; today: strin
   const amount = `${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""}`;
   return (
     <li className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm dark:bg-zinc-100">
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">
-            {item.name} <span className="font-normal text-zinc-500 dark:text-zinc-400">· {amount}</span>
-          </p>
-          <div className="mt-1 flex items-center gap-2 text-xs">
-            <span className={`rounded-full px-2 py-0.5 font-medium ${BADGE[state]}`}>{badgeLabel(item.expires_on, today)}</span>
-            {item.added_by && <span className="text-zinc-500 dark:text-zinc-400">by {item.added_by}</span>}
-          </div>
+      <div className="min-w-0">
+        <p className="truncate font-medium">
+          {item.name} <span className="font-normal text-zinc-500 dark:text-zinc-400">· {amount}</span>
+        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+          <span className={`rounded-full px-2 py-0.5 font-medium ${BADGE[state]}`}>{badgeLabel(item.expires_on, today)}</span>
+          {item.added_by && <span className="text-zinc-500 dark:text-zinc-400">by {item.added_by}</span>}
         </div>
-          <div className="flex flex-col items-end gap-1">
-            <form action={changeQuantity} className="flex items-center gap-1">
-              <input type="hidden" name="code" value={code} />
-              <input type="hidden" name="id" value={item.id} />
-              <PendingButtons
-                buttons={[
-                  { name: "delta", value: "-1", text: "−", ariaLabel: `Use one ${item.name}`, className: "h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200" },
-                  { name: "delta", value: "1", text: "+", ariaLabel: `Add one ${item.name}`, className: "h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100" },
-                ]}
-              />
-            </form>
-            <form action={finishItem} className="flex gap-1">
-              <input type="hidden" name="code" value={code} />
-              <input type="hidden" name="id" value={item.id} />
-              <PendingButtons
-                buttons={[
-                  { name: "status", value: "used", text: "Eaten", className: "rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800" },
-                  { name: "status", value: "wasted", text: "Thrown / Expired", className: "rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600" },
-                ]}
-              />
-            </form>
-          </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <form action={changeQuantity} className="flex items-center gap-1">
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="id" value={item.id} />
+          <PendingButtons
+            buttons={[
+              { name: "delta", value: "-1", text: "−", ariaLabel: `Use one ${item.name}`, className: "h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200" },
+              { name: "delta", value: "1", text: "+", ariaLabel: `Add one ${item.name}`, className: "h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100" },
+            ]}
+          />
+        </form>
+        <form action={finishItem} className="flex gap-1">
+          <input type="hidden" name="code" value={code} />
+          <input type="hidden" name="id" value={item.id} />
+          <PendingButtons
+            buttons={[
+              { name: "status", value: "used", text: "Eaten", className: "rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800" },
+              { name: "status", value: "wasted", text: "Thrown / Expired", className: "rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600" },
+            ]}
+          />
+        </form>
       </div>
       <div className="flex items-center gap-2 border-t border-zinc-100 pt-2 dark:border-zinc-300">
         <EditItemForm code={code} item={item} />
