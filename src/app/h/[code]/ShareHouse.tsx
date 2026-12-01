@@ -9,6 +9,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [shareState, setShareState] = useState<"idle" | "shared" | "unsupported" | "error">("idle");
 
   const origin = typeof window !== "undefined" && !window.location.hostname.startsWith("localhost")
     ? window.location.origin
@@ -36,6 +37,41 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
   function close() {
     setOpen(false);
     setCopied(false);
+    setShareState("idle");
+  }
+
+  /** Shares the QR image via the native share sheet (WhatsApp etc.) when the
+   * browser supports file sharing; otherwise downloads the image instead. */
+  async function shareQrImage() {
+    if (!qrDataUrl) return;
+    try {
+      // data URL -> File
+      const blob = await (await fetch(qrDataUrl)).blob();
+      const file = new File([blob], `${name.replace(/\s+/g, "-").toLowerCase()}-join-qr.png`, { type: "image/png" });
+      const shareData = {
+        files: [file],
+        title: `Join our kitchen: ${name}`,
+        text: `Scan this QR to open our kitchen on iKitcheny!`,
+      };
+      if (navigator.canShare?.({ files: shareData.files })) {
+        await navigator.share(shareData);
+        setShareState("shared");
+        setTimeout(() => setShareState("idle"), 2000);
+      } else {
+        // Fallback: download the image so the user can send it manually
+        const a = document.createElement("a");
+        a.href = qrDataUrl;
+        a.download = file.name;
+        a.click();
+        setShareState("unsupported");
+        setTimeout(() => setShareState("idle"), 3000);
+      }
+    } catch (err) {
+      // User cancelled the share sheet is AbortError — ignore it.
+      if ((err as Error)?.name === "AbortError") return;
+      setShareState("error");
+      setTimeout(() => setShareState("idle"), 3000);
+    }
   }
 
   if (copied) {
@@ -98,6 +134,22 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
               <img src={qrDataUrl} alt={`QR code joining ${name}`} className="mx-auto mt-2 w-44" />
             ) : (
               <p className="mt-2 text-sm text-zinc-500">Generating QR…</p>
+            )}
+
+            {/* Share the QR image itself (native share sheet on phones) */}
+            {qrDataUrl && (
+              <button
+                onClick={shareQrImage}
+                className="mt-3 w-full rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-95"
+              >
+                {shareState === "unsupported"
+                  ? "⬇️ Save QR image"
+                  : shareState === "shared"
+                    ? "✓ QR image shared!"
+                    : shareState === "error"
+                      ? "Couldn't share — try Save instead"
+                      : "📤 Share QR image"}
+              </button>
             )}
 
             <button
