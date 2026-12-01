@@ -2,7 +2,13 @@
 
 import { useFormStatus } from "react-dom";
 
-type Btn = { name: string; value: string; label: string; className: string };
+type Btn = {
+  name: string;
+  value: string;
+  text: string;
+  ariaLabel?: string;
+  className: string;
+};
 
 /** The per-item quick actions (±, Eaten/Thrown). Lives inside the form it
  * serves; buttons disable themselves while that form is submitting, so
@@ -17,11 +23,11 @@ export default function PendingButtons({ buttons }: { buttons: Btn[] }) {
           key={b.value}
           name={b.name}
           value={b.value}
-          aria-label={b.label}
+          aria-label={b.ariaLabel ?? b.text}
           disabled={pending}
           className={`${b.className} disabled:opacity-50`}
         >
-          {b.label}
+          {b.text}
         </button>
       ))}
     </>
