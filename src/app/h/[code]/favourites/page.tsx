@@ -60,7 +60,7 @@ async function Favourites({ code }: { code: string }) {
         </div>
       )}
 
-      <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
+      <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
         {favourites.map((meal) => {
           const lines: Line[] = meal.resolved.map((ingredient) => ({
             ingredient,
@@ -77,7 +77,7 @@ async function Favourites({ code }: { code: string }) {
               unit: line.ingredient.unit,
             }));
           return (
-            <li key={meal.id} className="rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm">
+            <li key={meal.id} className="flex flex-col rounded-2xl border border-amber-200 bg-amber-50 p-4 shadow-sm">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="font-semibold">{meal.name}</h2>
                 <RemoveFavouriteButton code={code} id={meal.id} name={meal.name} />
