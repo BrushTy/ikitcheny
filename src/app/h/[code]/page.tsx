@@ -1,18 +1,16 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { changeQuantity, deleteItem, finishItem } from "@/app/actions";
 import AddItemForm from "./AddItemForm";
 import WhatToCook from "./WhatToCook";
-import PendingButtons from "./ItemActionButtons";
 import TodaysPlan from "./TodaysPlan";
 import RememberVisit from "./RememberVisit";
 import ShareHouse from "./ShareHouse";
 import ButtonsHelp from "./ButtonsHelp";
-import EditItemForm from "./EditItemForm";
+import LocationSections from "./LocationSections";
 import RemindHouse from "./RemindHouse";
 import ScanGroceries from "./ScanGroceries";
-import { getActiveItems, getFinishedCounts, getHousehold, LOCATIONS, type Item } from "@/lib/data";
-import { addDays, daysUntil, freshness, freshnessLabel, todayISO, type Freshness } from "@/lib/dates";
+import { getActiveItems, getFinishedCounts, getHousehold } from "@/lib/data";
+import { addDays, freshness, freshnessLabel, todayISO } from "@/lib/dates";
 
 export default function KitchenPage({
   params,
@@ -82,6 +80,16 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
 
       <ScanGroceries code={code} />
 
+      {items.length > 0 && <ButtonsHelp />}
+
+      {items.length > 0 ? (
+        <LocationSections items={items} code={code} today={today} />
+      ) : (
+        <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
+          Nothing here yet. Add what&apos;s in your fridge above.
+        </p>
+      )}
+
       <div className="grid grid-cols-2 gap-2">
         <a
           href={`/h/${code}/favourites`}
@@ -98,122 +106,6 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       </div>
 
       <ShareHouse code={code} name={household.name} />
-
-      {items.length > 0 && <ButtonsHelp />}
-
-      {LOCATIONS.map((location) => {
-        const here = items.filter((item) => item.location === location);
-        if (here.length === 0) return null;
-        return (
-          <section key={location}>
-            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-zinc-500">{location}</h2>
-            <ul className="flex flex-col gap-2">
-              {here.map((item) => (
-                <ItemRow key={item.id} item={item} code={code} today={today} />
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-
-      {items.length === 0 && (
-        <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
-          Nothing here yet. Add what&apos;s in your fridge above.
-        </p>
-      )}
-    </div>
-  );
-}
-
-const BADGE: Record<Freshness, string> = {
-  expired: "bg-red-100 text-red-800",
-  today: "bg-orange-100 text-orange-800",
-  soon: "bg-amber-100 text-amber-800",
-  ok: "bg-green-100 text-green-800",
-  unknown: "bg-zinc-100 text-zinc-600",
-};
-
-function ItemRow({ item, code, today }: { item: Item; code: string; today: string }) {
-  const state = freshness(item.expires_on, today);
-  const amount = `${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""}`;
-  return (
-    <li className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm">
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">
-            {item.name} <span className="font-normal text-zinc-500">· {amount}</span>
-          </p>
-          <div className="mt-1 flex items-center gap-2 text-xs">
-            <span className={`rounded-full px-2 py-0.5 font-medium ${BADGE[state]}`}>
-              {freshnessLabel(item.expires_on, today)}
-            </span>
-            {item.added_by && <span className="text-zinc-500">by {item.added_by}</span>}
-          </div>
-        </div>
-        <div className="flex flex-col items-end gap-1">
-          <form action={changeQuantity} className="flex items-center gap-1">
-            <input type="hidden" name="code" value={code} />
-            <input type="hidden" name="id" value={item.id} />
-            <PendingButtons
-              buttons={[
-                {
-                  name: "delta",
-                  value: "-1",
-                  text: "−",
-                  ariaLabel: `Use one ${item.name}`,
-                  className: "h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200",
-                },
-                {
-                  name: "delta",
-                  value: "1",
-                  text: "+",
-                  ariaLabel: `Add one ${item.name}`,
-                  className: "h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100",
-                },
-              ]}
-            />
-          </form>
-          <form action={finishItem} className="flex gap-1">
-            <input type="hidden" name="code" value={code} />
-            <input type="hidden" name="id" value={item.id} />
-            <PendingButtons
-              buttons={[
-                {
-                  name: "status",
-                  value: "used",
-                  text: "Eaten",
-                  className: "rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800",
-                },
-                {
-                  name: "status",
-                  value: "wasted",
-                  text: "Thrown / Expired",
-                  className: "rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600",
-                },
-              ]}
-            />
-          </form>
-        </div>
-      </div>
-      <EditDeleteRow code={code} item={item} />
-    </li>
-  );
-}
-
-function EditDeleteRow({ code, item }: { code: string; item: Item }) {
-  return (
-    <div className="flex items-center gap-2 border-t border-zinc-100 pt-2">
-      <EditItemForm code={code} item={item} />
-      <form action={deleteItem}>
-        <input type="hidden" name="code" value={code} />
-        <input type="hidden" name="id" value={item.id} />
-        <button
-          aria-label={`Delete ${item.name}`}
-          className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
-        >
-          Delete
-        </button>
-      </form>
     </div>
   );
 }
