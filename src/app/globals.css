@@ -90,5 +90,7 @@ body {
 }
 .dark input, .dark select, .dark textarea { color: #e6e8eb; }
 .dark input.border-zinc-300, .dark select.border-zinc-300 { border-color: #414750; }
+/* placeholder text stays muted but readable */
+.dark input::placeholder, .dark textarea::placeholder { color: #8b919a; }
 
 
