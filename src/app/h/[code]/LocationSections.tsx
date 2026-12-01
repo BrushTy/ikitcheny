@@ -59,7 +59,7 @@ export default function LocationSections({ items, code, today }: { items: Item[]
               <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {LABELS[location]}
               </h2>
-              <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:items-start">
+              <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:items-start xl:grid-cols-3">
                 {here.map((item) => (
                   <ItemRow key={item.id} item={item} code={code} today={today} />
                 ))}

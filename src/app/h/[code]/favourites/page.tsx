@@ -60,7 +60,7 @@ async function Favourites({ code }: { code: string }) {
         </div>
       )}
 
-      <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2">
+      <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3">
         {favourites.map((meal) => {
           const lines: Line[] = meal.resolved.map((ingredient) => ({
             ingredient,
