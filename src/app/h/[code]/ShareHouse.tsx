@@ -14,7 +14,6 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
     ? window.location.origin
     : "https://ikitcheny.vercel.app";
   const link = `${origin}/h/${code}`;
-  const message = `Join our kitchen "${name}" on iKitcheny! 🏠\n${link}`;
 
   // Generate the QR image whenever the popup opens.
   useEffect(() => {
@@ -61,16 +60,6 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
         >
           🔗 Copy link
         </button>
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(message)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Share on WhatsApp"
-          title="Share on WhatsApp"
-          className="rounded-full border border-green-600 bg-green-600 px-3 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-green-700 active:scale-95"
-        >
-          💬
-        </a>
       </span>
 
       {open && (
