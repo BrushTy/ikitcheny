@@ -67,6 +67,8 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
         </section>
       )}
 
+      <ShareHouse code={code} name={household.name} />
+
       <AddItemForm code={code} defaultExpiry={addDays(today, 5)} />
 
       <TodaysPlan code={code} items={items} />
@@ -104,8 +106,6 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           Nothing here yet. Add what&apos;s in your fridge above.
         </p>
       )}
-
-      <ShareHouse code={code} name={household.name} />
     </div>
   );
 }
