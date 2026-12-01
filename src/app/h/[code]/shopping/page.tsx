@@ -28,7 +28,8 @@ async function ShoppingList({ code }: { code: string }) {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
+        <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
+        <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <h1 className="text-2xl font-bold">Shopping list</h1>
         <p className="mt-1 text-sm text-zinc-600">
           {toBuy.length} to buy · {bought.length} in the trolley
@@ -36,8 +37,6 @@ async function ShoppingList({ code }: { code: string }) {
       </header>
 
       <AddToListForm code={code} />
-
-      <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
 
       {toBuy.length === 0 && bought.length === 0 && (
         <p className="rounded-2xl border border-sky-200 bg-sky-50 p-6 text-center text-zinc-500">Nothing on the list yet.</p>

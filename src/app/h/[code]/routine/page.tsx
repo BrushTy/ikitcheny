@@ -29,17 +29,16 @@ async function Routine({ code }: { code: string }) {
   return (
     <div className="flex flex-col gap-4">
       <header>
-        <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
+        <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
+        <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <h1 className="text-2xl font-bold">Weekly routine</h1>
         <p className="mt-1 text-sm text-zinc-600">
           Plan your favourite meals for each day. Tap a slot to pick, again to change.
         </p>
+        <div className="mt-3 flex gap-2">
+          <NavPill href={`/h/${code}/favourites`}>★ Favourites</NavPill>
+        </div>
       </header>
-
-      <div className="grid grid-cols-2 gap-2">
-        <NavPill href={`/h/${code}/favourites`}>★ Favourites</NavPill>
-        <NavPill href={`/h/${code}`}>← Kitchen</NavPill>
-      </div>
 
       {favourites.length === 0 && (
         <p className="rounded-2xl bg-white p-6 text-center text-sm text-zinc-500">

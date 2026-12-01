@@ -28,16 +28,14 @@ async function Favourites({ code }: { code: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-          <h1 className="text-2xl font-bold">Favourite meals</h1>
-          <p className="mt-1 text-sm text-zinc-600">Saved by the whole house, ready to cook again.</p>
-        </div>
-        <div className="flex gap-2">
+      <header>
+        <div className="flex flex-wrap items-center gap-2">
           <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
           <NavPill href={`/h/${code}/routine`}>📅 Weekly routine</NavPill>
         </div>
+        <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
+        <h1 className="text-2xl font-bold">Favourite meals</h1>
+        <p className="mt-1 text-sm text-zinc-600">Saved by the whole house, ready to cook again.</p>
       </header>
 
       {favourites.length === 0 && (
