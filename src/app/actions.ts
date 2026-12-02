@@ -2,7 +2,7 @@
 
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { db } from "@/lib/supabase";
 import { getHousehold, LOCATIONS, type Location } from "@/lib/data";
 import type { ScannedItem, ScanResponse } from "@/lib/scan";
@@ -307,6 +307,7 @@ export async function changeQuantityById(code: string, id: string, delta: number
     .eq("household_id", household.id)
     .eq("status", "active");
   if (error) throw new Error(`Could not update item: ${error.message}`);
+  revalidatePath(`/h/${code.slice(0, 20)}`);
 }
 
 /** Marks an item as eaten/wasted by id directly (optimistic UI path). */
@@ -322,6 +323,7 @@ export async function finishItemById(code: string, id: string, status: "used" | 
     .eq("household_id", household.id) // never touch another household's items
     .eq("status", "active");
   if (error) throw new Error(`Could not update item: ${error.message}`);
+  revalidatePath(`/h/${code.slice(0, 20)}`);
 }
 
 /** Deletes an item by id directly (optimistic UI path). */
@@ -335,6 +337,7 @@ export async function deleteItemById(code: string, id: string): Promise<void> {
     .eq("id", id.slice(0, 40))
     .eq("household_id", household.id); // never touch another household's items
   if (error) throw new Error(`Could not delete item: ${error.message}`);
+  revalidatePath(`/h/${code.slice(0, 20)}`);
 }
 
 /** Adjusts an item's quantity by a delta (e.g. -0.5 or +1). Reaching zero
