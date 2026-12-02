@@ -184,6 +184,7 @@ function ItemRow({
   onBatchSent: (id: string, batch: number) => void;
 }) {
   const router = useRouter();
+  const [editing, setEditing] = useState(false);
   const days = item.expires_on
     ? Math.round((Date.parse(`${item.expires_on}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
     : null;
@@ -223,88 +224,111 @@ function ItemRow({
           {item.added_by && <span className="text-zinc-500 dark:text-zinc-400">by {item.added_by}</span>}
         </div>
       </div>
-      <div className="flex items-center gap-1.5">
-        {/* Each button is its own form so the submitter is never ambiguous. */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            queueQuantity(-1);
+
+      {editing ? (
+        /* Full-width edit form replaces the whole button row while editing,
+           so nothing squeezes and stale quantities can't be mixed in. */
+        <EditItemForm
+          key={`${item.id}-${item.quantity}`}
+          code={code}
+          item={item}
+          onDone={() => {
+            setEditing(false);
+            router.refresh();
           }}
-        >
-          <button
-            type="submit"
-            aria-label={`Use one ${item.name}`}
-            className="h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200"
-          >
-            −
-          </button>
-        </form>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            queueQuantity(1);
-          }}
-        >
-          <button
-            type="submit"
-            aria-label={`Add one ${item.name}`}
-            className="h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100"
-          >
-            +
-          </button>
-        </form>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onRemove();
-            void finishItemById(code, item.id, "used")
-              .then(() => router.refresh())
-              .catch(() => router.refresh());
-          }}
-        >
-          <button
-            type="submit"
-            className="rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-800"
-          >
-            Eaten
-          </button>
-        </form>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onRemove();
-            void finishItemById(code, item.id, "wasted")
-              .then(() => router.refresh())
-              .catch(() => router.refresh());
-          }}
-        >
-          <button
-            type="submit"
-            className="rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600"
-          >
-            Thrown
-          </button>
-        </form>
-        <div className="ml-auto flex items-center gap-0.5">
-          <EditItemForm code={code} item={item} />
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              onRemove();
-              void deleteItemById(code, item.id)
-                .then(() => router.refresh())
-                .catch(() => router.refresh());
-            }}
-          >
-            <button
-              aria-label={`Delete ${item.name}`}
-              className="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+        />
+      ) : (
+        <>
+          <div className="flex items-center gap-1.5">
+            {/* Each button is its own form so the submitter is never ambiguous. */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                queueQuantity(-1);
+              }}
             >
-              Delete
-            </button>
-          </form>
-        </div>
-      </div>
+              <button
+                type="submit"
+                aria-label={`Use one ${item.name}`}
+                className="h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200"
+              >
+                −
+              </button>
+            </form>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                queueQuantity(1);
+              }}
+            >
+              <button
+                type="submit"
+                aria-label={`Add one ${item.name}`}
+                className="h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100"
+              >
+                +
+              </button>
+            </form>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onRemove();
+                void finishItemById(code, item.id, "used")
+                  .then(() => router.refresh())
+                  .catch(() => router.refresh());
+              }}
+            >
+              <button
+                type="submit"
+                className="rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-800"
+              >
+                Eaten
+              </button>
+            </form>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                onRemove();
+                void finishItemById(code, item.id, "wasted")
+                  .then(() => router.refresh())
+                  .catch(() => router.refresh());
+              }}
+            >
+              <button
+                type="submit"
+                className="rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600"
+              >
+                Thrown
+              </button>
+            </form>
+            <div className="ml-auto flex items-center gap-0.5">
+              <button
+                onClick={() => setEditing(true)}
+                aria-label={`Edit ${item.name}`}
+                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400"
+              >
+                Edit
+              </button>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  onRemove();
+                  void deleteItemById(code, item.id)
+                    .then(() => router.refresh())
+                    .catch(() => router.refresh());
+                }}
+              >
+                <button
+                  aria-label={`Delete ${item.name}`}
+                  className="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                >
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+        </>
+      )}
     </li>
   );
 }

@@ -41,12 +41,7 @@ export default async function TodaysPlan({ code, items }: { code: string; items:
       </div>
 
       {todays.length === 0 ? (
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          Nothing planned for today ·{" "}
-          <a href={`/h/${code}/routine`} className="font-semibold text-green-700 underline">
-            Edit routine
-          </a>
-        </p>
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Nothing planned for today.</p>
       ) : (
         <div className="mt-2 flex flex-col gap-2">
         {todays.map((entry) => {
