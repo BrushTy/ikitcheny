@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LOCATIONS } from "@/lib/locations";
 import type { Item } from "@/lib/data";
 import { useRouter } from "next/navigation";
@@ -15,8 +15,8 @@ const LABELS: Record<string, string> = {
 };
 
 /** Dropdown filter + the fridge/freezer/pantry item lists it controls.
- * Uses optimistic state: quantity/status changes and deletes appear
- * instantly while the server action runs in the background. */
+ * Quantity taps are urgent: the number changes instantly and server saves
+ * are debounced (one batched call per item after taps settle). */
 export default function LocationSections({ items, code, today }: { items: Item[]; code: string; today: string }) {
   const [selected, setSelected] = useState("all");
 
@@ -101,13 +101,11 @@ export default function LocationSections({ items, code, today }: { items: Item[]
               <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {LABELS[location]}
               </h2>
-      {/* Desktop: inventory column is wider than forms, so cards stay single
-          column per spot — narrow cards were unreadable. */}
-      <ul className="flex flex-col gap-2">
-        {here.map((item) => (
-          <ItemRow key={item.id} item={item} code={code} today={today} onAction={applyOverride} />
-        ))}
-      </ul>
+              <ul className="flex flex-col gap-2">
+                {here.map((item) => (
+                  <ItemRow key={item.id} item={item} code={code} today={today} onQuantityDelta={(id, delta) => applyOverride({ kind: "quantity", id, quantity: delta })} onRemove={() => applyOverride({ kind: "delete", id: item.id })} />
+                ))}
+              </ul>
             </section>
           );
         })
@@ -136,23 +134,21 @@ function badgeLabel(expiresOn: string | null, today: string): string {
   return `${days} days left`;
 }
 
-type OptimisticAction =
-  | { kind: "quantity"; id: string; quantity: number }
-  | { kind: "finish"; id: string; status: "used" | "wasted" }
-  | { kind: "delete"; id: string };
+const SAVE_DEBOUNCE_MS = 600;
 
 function ItemRow({
   item,
   code,
   today,
-  onAction,
+  onQuantityDelta,
+  onRemove,
 }: {
   item: Item;
   code: string;
   today: string;
-  onAction: (action: { kind: "quantity"; id: string; quantity: number } | { kind: "delete"; id: string }) => void;
+  onQuantityDelta: (id: string, delta: number) => void;
+  onRemove: () => void;
 }) {
-  const [, startTransition] = useTransition();
   const router = useRouter();
   const days = item.expires_on
     ? Math.round((Date.parse(`${item.expires_on}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
@@ -160,19 +156,24 @@ function ItemRow({
   const state = days === null ? "unknown" : days < 0 ? "expired" : days === 0 ? "today" : days <= 2 ? "soon" : "ok";
   const amount = `${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""}`;
 
-  function run(
-    action: { kind: "quantity"; id: string; quantity: number } | { kind: "delete"; id: string },
-    serverAction: () => Promise<void>,
-  ) {
-    startTransition(() => {
-      onAction(action);
-      void serverAction()
+  // Accumulates unsent quantity taps for this item; flushed as ONE batched
+  // changeQuantityById call 600ms after the last tap.
+  const pendingDelta = useRef(0);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function queueQuantity(delta: number) {
+    // Urgent: number changes instantly (plain state update).
+    onQuantityDelta(item.id, delta);
+    pendingDelta.current += delta;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      const batch = pendingDelta.current;
+      pendingDelta.current = 0;
+      if (batch === 0) return;
+      changeQuantityById(code, item.id, batch)
         .then(() => router.refresh())
-        .catch(() => {
-          // Failure: refresh pulls real DB data, reconciling overrides away.
-          router.refresh();
-        });
-    });
+        .catch(() => router.refresh());
+    }, SAVE_DEBOUNCE_MS);
   }
 
   return (
@@ -187,62 +188,76 @@ function ItemRow({
         </div>
       </div>
       <div className="flex items-center gap-1.5">
-        {/* Each button is its own form so the submitter is never ambiguous
-            when one action is still pending and the user taps the other. */}
+        {/* Each button is its own form so the submitter is never ambiguous. */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            run({ kind: "quantity", id: item.id, quantity: -1 }, () => changeQuantityById(code, item.id, -1));
+            queueQuantity(-1);
           }}
         >
-          <PendingButtons
-            buttons={[
-              { name: "delta", value: "-1", text: "−", ariaLabel: `Use one ${item.name}`, className: "h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200" },
-            ]}
-          />
+          <button
+            type="submit"
+            aria-label={`Use one ${item.name}`}
+            className="h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200"
+          >
+            −
+          </button>
         </form>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            run({ kind: "quantity", id: item.id, quantity: 1 }, () => changeQuantityById(code, item.id, 1));
+            queueQuantity(1);
           }}
         >
-          <PendingButtons
-            buttons={[
-              { name: "delta", value: "1", text: "+", ariaLabel: `Add one ${item.name}`, className: "h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100" },
-            ]}
-          />
+          <button
+            type="submit"
+            aria-label={`Add one ${item.name}`}
+            className="h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100"
+          >
+            +
+          </button>
         </form>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void finishItemById(code, item.id, "used");
+            onRemove();
+            void finishItemById(code, item.id, "used")
+              .then(() => router.refresh())
+              .catch(() => router.refresh());
           }}
         >
-          <PendingButtons
-            buttons={[
-              { name: "status", value: "used", text: "Eaten", className: "rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-800" },
-            ]}
-          />
+          <button
+            type="submit"
+            className="rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-800"
+          >
+            Eaten
+          </button>
         </form>
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            void finishItemById(code, item.id, "wasted");
+            onRemove();
+            void finishItemById(code, item.id, "wasted")
+              .then(() => router.refresh())
+              .catch(() => router.refresh());
           }}
         >
-          <PendingButtons
-            buttons={[
-              { name: "status", value: "wasted", text: "Thrown", className: "rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600" },
-            ]}
-          />
+          <button
+            type="submit"
+            className="rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600"
+          >
+            Thrown
+          </button>
         </form>
         <div className="ml-auto flex items-center gap-0.5">
           <EditItemForm code={code} item={item} />
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              run({ kind: "delete", id: item.id }, () => deleteItemById(code, item.id));
+              onRemove();
+              void deleteItemById(code, item.id)
+                .then(() => router.refresh())
+                .catch(() => router.refresh());
             }}
           >
             <button

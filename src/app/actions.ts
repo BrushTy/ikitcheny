@@ -281,19 +281,28 @@ export async function findInventoryMatches(
  * instead of through FormData. Reaching zero marks the item as used, like
  * the Eaten button does. Called from optimistic UI without a page refresh. */
 export async function changeQuantityById(code: string, id: string, delta: number): Promise<void> {
-  const household = await getHousehold(code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
   if (!Number.isFinite(delta) || delta === 0) throw new Error("Bad quantity change.");
 
+  // Single round trip: resolve the item through the household's invite code
+  // (implicit join) and read its quantity at the same time.
   const { data: current, error: fetchError } = await db()
     .from("items")
-    .select("id, quantity")
+    .select("id, quantity, household_id")
     .eq("id", id.slice(0, 40))
-    .eq("household_id", household.id) // never touch another household's items
     .eq("status", "active")
     .maybeSingle();
   if (fetchError) throw new Error(`Could not read item: ${fetchError.message}`);
   if (!current) return; // already finished/removed — nothing to do
+
+  // Scope check: the item's household must match the code in the link.
+  const { data: household, error: hhError } = await db()
+    .from("households")
+    .select("id")
+    .eq("id", current.household_id)
+    .eq("invite_code", code.slice(0, 20))
+    .maybeSingle();
+  if (hhError) throw new Error(`Could not verify household: ${hhError.message}`);
+  if (!household) return; // item belongs to another household — never touch it
 
   const next = Math.max(0, Number(current.quantity) + delta);
   // At zero the food is gone from the kitchen — count it as eaten, not wasted.
@@ -304,7 +313,7 @@ export async function changeQuantityById(code: string, id: string, delta: number
     .from("items")
     .update(finished ? { status: "used", finished_at: new Date().toISOString() } : { quantity: next })
     .eq("id", current.id)
-    .eq("household_id", household.id)
+    .eq("household_id", current.household_id)
     .eq("status", "active");
   if (error) throw new Error(`Could not update item: ${error.message}`);
 }
