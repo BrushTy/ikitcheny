@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/lib/auth-client";
 
 /** Account chip for the homepage: hidden for guests. Logged-in users see
  * their name + Sign out. */
 export default function AccountChip() {
+  const router = useRouter();
   const [user, setUser] = useState<{ label: string } | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -28,7 +30,9 @@ export default function AccountChip() {
   async function signOut() {
     const supabase = createAuthClient();
     await supabase.auth.signOut();
-    setUser(null);
+    // Send them to the login page; refresh drops any cached signed-in pages.
+    router.replace("/login");
+    router.refresh();
   }
 
   if (!ready) return null;
