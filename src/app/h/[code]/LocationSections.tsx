@@ -1,9 +1,9 @@
 "use client";
 
-import { useOptimistic, useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { LOCATIONS } from "@/lib/locations";
 import type { Item } from "@/lib/data";
-import { changeQuantity, deleteItem, finishItem } from "@/app/actions";
+import { changeQuantityById, deleteItemById, finishItemById } from "@/app/actions";
 import PendingButtons from "./ItemActionButtons";
 import EditItemForm from "./EditItemForm";
 
@@ -130,22 +130,20 @@ function ItemRow({
   today: string;
   onAction: (action: OptimisticAction) => void;
 }) {
+  const [, startTransition] = useTransition();
   const days = item.expires_on
     ? Math.round((Date.parse(`${item.expires_on}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
     : null;
   const state = days === null ? "unknown" : days < 0 ? "expired" : days === 0 ? "today" : days <= 2 ? "soon" : "ok";
   const amount = `${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""}`;
 
-  // Optimistic wrapper: update the list instantly, then let the server
-  // action + re-render reconcile with the database.
-  function run(action: OptimisticAction, serverAction: (formData: FormData) => Promise<void>) {
-    onAction(action);
-    const fd = new FormData();
-    fd.set("code", code);
-    fd.set("id", item.id);
-    if (action.kind === "quantity") fd.set("delta", String(action.quantity));
-    if (action.kind === "finish") fd.set("status", action.status);
-    void serverAction(fd);
+  function run(action: OptimisticAction, serverAction: () => Promise<void>) {
+    startTransition(() => {
+      onAction(action);
+      void serverAction().catch(() => {
+        // Failure: the next server render reconciles with real DB data.
+      });
+    });
   }
 
   return (
@@ -161,11 +159,13 @@ function ItemRow({
       </div>
       <div className="flex items-center gap-1.5">
         <form
-          action={(formData) => run({ kind: "quantity", id: item.id, quantity: Number(formData.get("delta")) }, changeQuantity)}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const delta = Number(new FormData(e.currentTarget).get("delta"));
+            run({ kind: "quantity", id: item.id, quantity: delta }, () => changeQuantityById(code, item.id, delta));
+          }}
           className="flex items-center gap-0.5"
         >
-          <input type="hidden" name="code" value={code} />
-          <input type="hidden" name="id" value={item.id} />
           <PendingButtons
             buttons={[
               { name: "delta", value: "-1", text: "−", ariaLabel: `Use one ${item.name}`, className: "h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200" },
@@ -174,11 +174,13 @@ function ItemRow({
           />
         </form>
         <form
-          action={(formData) => run({ kind: "finish", id: item.id, status: formData.get("status") as "used" | "wasted" }, finishItem)}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const status = new FormData(e.currentTarget).get("status") as "used" | "wasted";
+            run({ kind: "finish", id: item.id, status }, () => finishItemById(code, item.id, status));
+          }}
           className="flex items-center gap-1"
         >
-          <input type="hidden" name="code" value={code} />
-          <input type="hidden" name="id" value={item.id} />
           <PendingButtons
             buttons={[
               { name: "status", value: "used", text: "Eaten", className: "rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-800" },
@@ -189,13 +191,11 @@ function ItemRow({
         <div className="ml-auto flex items-center gap-0.5">
           <EditItemForm code={code} item={item} />
           <form
-            action={(formData) => {
-              onAction({ kind: "delete", id: item.id });
-              void deleteItem(formData);
+            onSubmit={(e) => {
+              e.preventDefault();
+              run({ kind: "delete", id: item.id }, () => deleteItemById(code, item.id));
             }}
           >
-            <input type="hidden" name="code" value={code} />
-            <input type="hidden" name="id" value={item.id} />
             <button
               aria-label={`Delete ${item.name}`}
               className="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"

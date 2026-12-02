@@ -277,6 +277,66 @@ export async function findInventoryMatches(
   return data ?? [];
 }
 
+/** Adjusts an item's quantity by a delta (e.g. -0.5 or +1), given directly
+ * instead of through FormData. Reaching zero marks the item as used, like
+ * the Eaten button does. Called from optimistic UI without a page refresh. */
+export async function changeQuantityById(code: string, id: string, delta: number): Promise<void> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+  if (!Number.isFinite(delta) || delta === 0) throw new Error("Bad quantity change.");
+
+  const { data: current, error: fetchError } = await db()
+    .from("items")
+    .select("id, quantity")
+    .eq("id", id.slice(0, 40))
+    .eq("household_id", household.id) // never touch another household's items
+    .eq("status", "active")
+    .maybeSingle();
+  if (fetchError) throw new Error(`Could not read item: ${fetchError.message}`);
+  if (!current) return; // already finished/removed — nothing to do
+
+  const next = Math.max(0, Number(current.quantity) + delta);
+  // At zero the food is gone from the kitchen — count it as eaten, not wasted.
+  // The items table requires quantity > 0, so finishing only changes status.
+  const finished = next === 0;
+
+  const { error } = await db()
+    .from("items")
+    .update(finished ? { status: "used", finished_at: new Date().toISOString() } : { quantity: next })
+    .eq("id", current.id)
+    .eq("household_id", household.id)
+    .eq("status", "active");
+  if (error) throw new Error(`Could not update item: ${error.message}`);
+}
+
+/** Marks an item as eaten/wasted by id directly (optimistic UI path). */
+export async function finishItemById(code: string, id: string, status: "used" | "wasted"): Promise<void> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+  if (status !== "used" && status !== "wasted") throw new Error("Unknown status.");
+
+  const { error } = await db()
+    .from("items")
+    .update({ status, finished_at: new Date().toISOString() })
+    .eq("id", id.slice(0, 40))
+    .eq("household_id", household.id) // never touch another household's items
+    .eq("status", "active");
+  if (error) throw new Error(`Could not update item: ${error.message}`);
+}
+
+/** Deletes an item by id directly (optimistic UI path). */
+export async function deleteItemById(code: string, id: string): Promise<void> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+
+  const { error } = await db()
+    .from("items")
+    .delete()
+    .eq("id", id.slice(0, 40))
+    .eq("household_id", household.id); // never touch another household's items
+  if (error) throw new Error(`Could not delete item: ${error.message}`);
+}
+
 /** Adjusts an item's quantity by a delta (e.g. -0.5 or +1). Reaching zero
  * marks the item as used, like the Eaten button does. */
 export async function changeQuantity(formData: FormData) {
