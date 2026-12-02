@@ -31,11 +31,11 @@ export async function createHousehold(formData: FormData) {
 
 /** Called via useActionState, so it receives the previous form state and
  * returns the "Your name" value the form keeps for the next item. */
-export async function addItem(_prev: { addedBy: string } | null, formData: FormData): Promise<{ addedBy: string }> {
+export async function addItem(_prev: { addedBy: string; error?: string } | null, formData: FormData): Promise<{ addedBy: string; error?: string }> {
   const household = await requireHousehold(formData);
 
   const name = text(formData, "name", 80);
-  if (!name) throw new Error("Give the item a name.");
+  if (!name) return { addedBy: text(formData, "added_by", 40), error: "Give the item a name — spaces only don't count." };
 
   const quantity = Number(text(formData, "quantity", 10) || "1");
   const location = text(formData, "location", 10) as Location;
@@ -52,7 +52,7 @@ export async function addItem(_prev: { addedBy: string } | null, formData: FormD
       expires_on: /^\d{4}-\d{2}-\d{2}$/.test(expiresOn) ? expiresOn : null,
       added_by: text(formData, "added_by", 40) || null,
     });
-  if (error) throw new Error(`Could not add item: ${error.message}`);
+  if (error) return { addedBy: text(formData, "added_by", 40), error: `Could not add item: ${error.message}` };
   refresh();
   return { addedBy: text(formData, "added_by", 40) };
 }

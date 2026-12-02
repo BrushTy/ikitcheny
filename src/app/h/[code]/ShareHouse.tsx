@@ -156,7 +156,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
 
             <button
               onClick={close}
-              className="mt-2 w-full rounded-xl bg-zinc-200 px-4 py-2.5 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-300 active:scale-95"
+              className="mt-2 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95"
             >
               Close
             </button>

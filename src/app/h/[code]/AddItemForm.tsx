@@ -4,9 +4,10 @@ import { useActionState, useEffect, useRef } from "react";
 import { addItem } from "@/app/actions";
 import { LOCATIONS } from "@/lib/locations";
 
-// State carried between submissions: the last used "Your name" value, so
-// housemates adding several items don't have to retype it each time.
-export type AddItemState = { addedBy: string };
+// State carried between submissions: the last used "Your name" value so
+// housemates adding several items don't have to retype it, plus an error
+// message shown under the form instead of crashing the page.
+export type AddItemState = { addedBy: string; error?: string };
 
 export default function AddItemForm({
   code,
@@ -30,7 +31,16 @@ export default function AddItemForm({
   return (
     <form action={formAction} className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-4 shadow-sm" key={state?.addedBy ?? "first"}>
       <input type="hidden" name="code" value={code} />
-      <input name="name" required maxLength={80} placeholder="Item, e.g. Spinach" className={`${field} col-span-2`} ref={nameRef} />
+      <input
+        name="name"
+        required
+        maxLength={80}
+        pattern=".*\S.*"
+        title="Item name can't be blank"
+        placeholder="Item, e.g. Spinach"
+        className={`${field} col-span-2`}
+        ref={nameRef}
+      />
       <input name="quantity" type="number" min="0.1" step="any" defaultValue="1" aria-label="Quantity" className={field} />
       <input name="unit" maxLength={20} placeholder="Unit, e.g. pack" className={field} />
       <select name="location" defaultValue="fridge" aria-label="Where it's kept" className={field}>
@@ -54,6 +64,7 @@ export default function AddItemForm({
       >
         {pending ? "Adding…" : "Add to kitchen"}
       </button>
+      {state?.error && <p className="col-span-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p>}
     </form>
   );
 }
