@@ -242,6 +242,24 @@ export async function editItem(formData: FormData) {
   refresh();
 }
 
+/** Regenerates a household's invite code (rotate link). The old link dies
+ * immediately; items, favourites and routine are untouched. The caller must
+ * already know the current code (the page passes it), which is itself the
+ * authorization: only someone holding the live link can rotate it. */
+export async function resetInviteCode(code: string): Promise<{ inviteCode: string }> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+
+  const inviteCode = randomBytes(9).toString("base64url"); // 12 chars, same as createHousehold
+  const { error } = await db()
+    .from("households")
+    .update({ invite_code: inviteCode })
+    .eq("id", household.id)
+    .eq("invite_code", household.invite_code); // race-safe: dies if someone else rotated first
+  if (error) throw new Error(`Could not reset the invite link: ${error.message}`);
+  return { inviteCode };
+}
+
 /** "Got it" on the shopping list: marks the entry bought and adds the item
  * to the kitchen (quantity 1, same buyer). */
 export async function buyListEntry(formData: FormData): Promise<void> {

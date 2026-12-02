@@ -5,6 +5,7 @@ import WhatToCook from "./WhatToCook";
 import TodaysPlan from "./TodaysPlan";
 import RememberVisit from "./RememberVisit";
 import ShareHouse from "./ShareHouse";
+import ResetLinkCard from "./ResetLinkCard";
 import ButtonsHelp from "./ButtonsHelp";
 import LocationSections from "./LocationSections";
 import NavPill from "@/app/NavPill";
@@ -57,6 +58,8 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
         </p>
       </header>
       <RememberVisit code={code} name={household.name} />
+
+      <ResetLinkCard code={code} />
 
       {/* Desktop dashboard: forms and actions on the left, live inventory on
           the right. Phone keeps the simple single-column flow. */}
