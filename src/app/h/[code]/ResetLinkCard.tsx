@@ -4,28 +4,34 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { resetInviteCode } from "@/app/actions";
 
+type Stage = "confirm" | "done";
+
 /** Security card on the kitchen page: explains link access and offers a
  * "rotate link" reset with a before/after confirmation popup. */
 export default function ResetLinkCard({ code }: { code: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<Stage>("confirm");
+  const [newCode, setNewCode] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
+
   // Same origin logic as ShareHouse: production domain on the live site,
   // vercel fallback on localhost so shared links always point to production.
   const origin = typeof window !== "undefined" && !window.location.hostname.startsWith("localhost")
     ? window.location.origin
     : "https://ikitcheny.vercel.app";
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [newCode, setNewCode] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-
   const oldLink = `${origin}/h/${code}`;
   const newLink = newCode ? `${origin}/h/${newCode}` : null;
 
   async function reset() {
     setBusy(true);
+    setFailed(false);
     try {
       const result = await resetInviteCode(code);
       setNewCode(result.inviteCode);
+      setStage("done");
       try {
         await navigator.clipboard.writeText(`${origin}/h/${result.inviteCode}`);
         setCopied(true);
@@ -33,17 +39,18 @@ export default function ResetLinkCard({ code }: { code: string }) {
         setCopied(false);
       }
     } catch {
-      setErrorBanner();
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   }
 
-  function setErrorBanner() {
-    setBanner(true);
+  function close() {
+    setOpen(false);
+    if (stage === "done") router.refresh();
+    setBusy(false);
+    setFailed(false);
   }
-
-  const [banner, setBanner] = useState(false);
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-100">
@@ -53,24 +60,30 @@ export default function ResetLinkCard({ code }: { code: string }) {
         immediately. Your items, favourites and routine stay.
       </p>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+          setStage("confirm");
+          setNewCode(null);
+          setCopied(false);
+          setFailed(false);
+        }}
         disabled={busy}
         className="mt-3 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-60"
       >
         {busy ? "Resetting…" : "🔄 Reset invite link"}
       </button>
 
-      {banner && (
+      {failed && (
         <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-zinc-100">
           Couldn&apos;t reset right now. Try again in a moment.
         </p>
       )}
 
-      {/* Before/after confirmation popup */}
-      {open && !newCode && (
+      {/* Confirmation popup: shows old (dying) link before the reset */}
+      {open && stage === "confirm" && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
-          onClick={() => setOpen(false)}
+          onClick={close}
           role="dialog"
           aria-label="Reset invite link"
         >
@@ -91,7 +104,7 @@ export default function ResetLinkCard({ code }: { code: string }) {
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={close}
                 className="rounded-lg bg-zinc-200 px-3 py-2 text-sm font-semibold text-zinc-700"
               >
                 Cancel
@@ -109,11 +122,11 @@ export default function ResetLinkCard({ code }: { code: string }) {
         </div>
       )}
 
-      {/* Success popup with old (dead) vs new (copied) links */}
-      {open && newCode && (
+      {/* Success popup: old link crossed out, new link live and copied */}
+      {open && stage === "done" && newCode && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
-          onClick={() => setOpen(false)}
+          onClick={close}
           role="dialog"
           aria-label="New invite link"
         >
@@ -132,12 +145,7 @@ export default function ResetLinkCard({ code }: { code: string }) {
               {copied ? "New link copied — share it in your house group 👍" : "Share the new link in your house group."}
             </p>
             <button
-              onClick={() => {
-                setOpen(false);
-                setNewCode(null);
-                setCopied(false);
-                router.refresh();
-              }}
+              onClick={close}
               className="mt-3 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95"
             >
               Done
