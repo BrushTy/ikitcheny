@@ -3,17 +3,19 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { resetInviteCode } from "@/app/actions";
+import { rememberHouse } from "@/app/YourHouses";
 
 type Stage = "confirm" | "done";
 
 /** Security card on the kitchen page: explains link access and offers a
  * "rotate link" reset with a before/after confirmation popup. */
-export default function ResetLinkCard({ code }: { code: string }) {
+export default function ResetLinkCard({ code, houseName }: { code: string; houseName: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<Stage>("confirm");
   const [newCode, setNewCode] = useState<string | null>(null);
+  const [recoveryCode, setRecoveryCode] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -31,6 +33,11 @@ export default function ResetLinkCard({ code }: { code: string }) {
     try {
       const result = await resetInviteCode(code);
       setNewCode(result.inviteCode);
+      setRecoveryCode(result.recoveryCode);
+      // Auto-save the NEW code into "Your houses" on this device, replacing
+      // the old shortcut — so the owner never loses the house even if the
+      // browser closes before they share the new link.
+      rememberHouse(result.inviteCode, houseName);
       setStage("done");
       try {
         await navigator.clipboard.writeText(`${origin}/h/${result.inviteCode}`);
@@ -140,6 +147,13 @@ export default function ResetLinkCard({ code }: { code: string }) {
               <p className="break-all text-xs text-zinc-600 line-through dark:text-zinc-300">{oldLink}</p>
               <p className="mt-2 text-xs font-semibold text-green-700">✅ NEW (works):</p>
               <p className="break-all text-xs font-semibold text-zinc-800 dark:text-zinc-200">{newLink}</p>
+            </div>
+            <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-left dark:border-zinc-300 dark:bg-transparent">
+              <p className="text-xs font-semibold text-amber-900">🔑 RECOVERY CODE (save it!):</p>
+              <p className="mt-1 text-lg font-bold tracking-widest text-zinc-900 dark:text-white">{recoveryCode}</p>
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-300">
+                If you ever lose the link, enter this code on the homepage to get back in. Keep it in your Notes.
+              </p>
             </div>
             <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
               {copied ? "New link copied — share it in your house group 👍" : "Share the new link in your house group."}

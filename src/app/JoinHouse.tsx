@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Html5Qrcode } from "html5-qrcode";
+import { lookupByRecoveryCode } from "@/app/actions";
 
 const CODE_PATTERN = /^[A-Za-z0-9_-]{12}$/;
 
@@ -28,15 +29,26 @@ export default function JoinHouse() {
     router.push(`/h/${code}`);
   }
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError(null);
     const code = extractCode(value);
-    if (!code) {
-      setError("That doesn't look like a house link or code. Ask a housemate for theirs.");
+    if (code) {
+      join(code);
       return;
     }
-    setError(null);
-    join(code);
+    // Not an invite code — try a 8-character recovery code instead.
+    const recovery = value.trim();
+    if (/^[A-Za-z0-9_-]{8}$/.test(recovery)) {
+      const found = await lookupByRecoveryCode(recovery);
+      if (found) {
+        join(found.inviteCode);
+        return;
+      }
+      setError("No house found for that recovery code.");
+      return;
+    }
+    setError("That doesn't look like a house link, code, or recovery code.");
   }
 
   async function stopScan() {
@@ -120,7 +132,7 @@ export default function JoinHouse() {
             id="join-code"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="e.g. ceqodx0QUUME"
+            placeholder="e.g. ceqodx0QUUME or recovery code"
             className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2.5"
             autoComplete="off"
           />
@@ -239,7 +251,7 @@ export default function JoinHouse() {
         Join house
       </button>
       <p className="text-xs text-zinc-500">
-        Ask a housemate for their kitchen link — anyone with it can see and edit the list.
+        Ask a housemate for their kitchen link or recovery code — anyone with it can see and edit the list.
       </p>
     </form>
   );

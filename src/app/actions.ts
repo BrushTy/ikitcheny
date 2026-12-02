@@ -246,18 +246,39 @@ export async function editItem(formData: FormData) {
  * immediately; items, favourites and routine are untouched. The caller must
  * already know the current code (the page passes it), which is itself the
  * authorization: only someone holding the live link can rotate it. */
-export async function resetInviteCode(code: string): Promise<{ inviteCode: string }> {
+export async function resetInviteCode(
+  code: string,
+): Promise<{ inviteCode: string; recoveryCode: string }> {
   const household = await getHousehold(code.slice(0, 20));
   if (!household) throw new Error("Household not found. Check your link.");
 
   const inviteCode = randomBytes(9).toString("base64url"); // 12 chars, same as createHousehold
+  const recoveryCode = randomBytes(6).toString("base64url"); // 8 chars, shown once to the owner
   const { error } = await db()
     .from("households")
-    .update({ invite_code: inviteCode })
+    .update({ invite_code: inviteCode, recovery_code: recoveryCode })
     .eq("id", household.id)
     .eq("invite_code", household.invite_code); // race-safe: dies if someone else rotated first
   if (error) throw new Error(`Could not reset the invite link: ${error.message}`);
-  return { inviteCode };
+  return { inviteCode, recoveryCode };
+}
+
+/** Recovery path: exchanging a recovery code for the current invite code.
+ * The recovery code is single-use per reset — it rotates too, so a leaked
+ * recovery code dies the next time the owner resets. */
+export async function lookupByRecoveryCode(
+  recoveryCode: string,
+): Promise<{ inviteCode: string; name: string } | null> {
+  const clean = recoveryCode.trim();
+  if (!/^[A-Za-z0-9_-]{8}$/.test(clean)) return null;
+
+  const { data, error } = await db()
+    .from("households")
+    .select("invite_code, name")
+    .eq("recovery_code", clean)
+    .maybeSingle();
+  if (error || !data) return null;
+  return { inviteCode: data.invite_code, name: data.name };
 }
 
 /** "Got it" on the shopping list: marks the entry bought and adds the item

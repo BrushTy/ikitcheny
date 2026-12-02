@@ -59,7 +59,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       </header>
       <RememberVisit code={code} name={household.name} />
 
-      <ResetLinkCard code={code} />
+      <ResetLinkCard code={code} houseName={household.name} />
 
       {/* Desktop dashboard: forms and actions on the left, live inventory on
           the right. Phone keeps the simple single-column flow. */}
