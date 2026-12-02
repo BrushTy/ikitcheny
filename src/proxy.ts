@@ -11,7 +11,7 @@ export async function proxy(request: NextRequest) {
   // Pages that don't need a session
   if (
     pathname === "/login" ||
-    pathname.startsWith("/auth/callback") ||
+    pathname.startsWith("/auth/") || // callback and confirm both work without a session
     pathname.startsWith("/h/") // house links remain the open path for housemates
   ) {
     return NextResponse.next();

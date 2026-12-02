@@ -83,6 +83,10 @@ export default function LoginPage() {
           setError(
             "This link was already used or has expired. If you already confirmed your email, just sign in with your password. Otherwise, sign up again to get a new link.",
           );
+        } else if (query.get("reason") === "confirm") {
+          setError(
+            "This confirmation link has expired or was already used. If you already confirmed, sign in with your password. Otherwise, sign up again to get a new link.",
+          );
         } else if (query.get("error")) {
           setError(
             "That sign-in link didn't work. It may have expired or been opened in a different browser. If you confirmed your email, sign in with your password below.",
