@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { createAuthClient } from "@/lib/auth-client";
+import { getMyHouseholds } from "@/app/actions";
 
 const STORAGE_KEY = "ikitcheny:houses";
 const MAX_HOUSES = 5;
@@ -47,16 +49,59 @@ export function forgetHouse(code: string) {
   }
 }
 
-/** "Your houses" — one-tap shortcuts for houses visited on this device. */
+/** "Your houses" — one-tap shortcuts for houses visited on this device.
+ * For signed-in users, account memberships are merged in (no duplicates by
+ * code) with an "Owner" badge on houses they own. Guests keep the
+ * device-saved list. */
 export default function YourHouses() {
   const router = useRouter();
   // true only in the browser after hydration (false during SSR).
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
   // null = not changed on this page yet, so read straight from storage.
   const [changed, setHouses] = useState<SavedHouse[] | null>(null);
-  const houses = changed ?? (ready ? read() : []);
+  const [accountHouses, setAccountHouses] = useState<SavedHouse[] | null>(null);
+  const [ownedCodes, setOwnedCodes] = useState<Set<string>>(new Set());
+  const [userLabel, setUserLabel] = useState<string | null>(null);
 
-  if (!ready || houses.length === 0) return null;
+  useEffect(() => {
+    const supabase = createAuthClient();
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) {
+        setUserLabel(
+          data.user.user_metadata?.full_name ??
+            data.user.user_metadata?.username ??
+            data.user.email ??
+            "account",
+        );
+        getMyHouseholds()
+          .then((mine) => {
+            setAccountHouses(mine.map((h) => ({ code: h.code, name: h.name })));
+            setOwnedCodes(new Set(mine.filter((h) => h.role === "owner").map((h) => h.code)));
+          })
+          .catch(() => setAccountHouses([]));
+      }
+    });
+  }, []);
+
+  const deviceHouses = changed ?? (ready ? read() : []);
+
+  // Merge: account houses first, then device-only ones (no duplicates by code).
+  const merged: (SavedHouse & { owned?: boolean })[] = [];
+  const seen = new Set<string>();
+  for (const h of accountHouses ?? []) {
+    if (!seen.has(h.code)) {
+      seen.add(h.code);
+      merged.push({ ...h, owned: ownedCodes.has(h.code) });
+    }
+  }
+  for (const h of deviceHouses) {
+    if (!seen.has(h.code)) {
+      seen.add(h.code);
+      merged.push(h);
+    }
+  }
+
+  if (!ready || merged.length === 0) return null;
 
   function askRemove(house: SavedHouse) {
     // Native confirm dialog: loud, familiar, impossible to miss.
@@ -71,15 +116,24 @@ export default function YourHouses() {
 
   return (
     <div className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm">
-      <p className="text-sm font-semibold uppercase tracking-wider text-green-700">Your houses</p>
+      <p className="text-sm font-semibold uppercase tracking-wider text-green-700">
+        {userLabel ? `${userLabel}'s houses` : "Your houses"}
+      </p>
       <ul className="flex flex-col gap-2">
-        {houses.map((house) => (
+        {merged.map((house) => (
           <li key={house.code} className="flex items-center gap-2">
             <button
               onClick={() => router.push(`/h/${house.code}`)}
               className="flex min-w-0 flex-1 items-center justify-between rounded-xl border border-zinc-200 px-3 py-2.5 text-left hover:border-green-600"
             >
-              <span className="truncate font-medium">🏠 {house.name}</span>
+              <span className="truncate font-medium">
+                🏠 {house.name}
+                {house.owned && (
+                  <span className="ml-1.5 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-zinc-100">
+                    Owner
+                  </span>
+                )}
+              </span>
               <span className="ml-2 shrink-0 text-xs text-zinc-400">open →</span>
             </button>
             <button

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/lib/auth-client";
 
 type Mode = "signin" | "signup";
@@ -47,6 +48,7 @@ const field =
  * link) plus Google OAuth. Sessions are cookie-based via @supabase/ssr.
  * The confirmation link lands on /auth/callback, which signs the user in. */
 export default function LoginPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("signin");
   const [stage, setStage] = useState<Stage>("form");
   const [busy, setBusy] = useState(false);
@@ -135,13 +137,19 @@ export default function LoginPage() {
     return () => subscription.unsubscribe();
   }, []);
 
+  // Safe-next: "/foo" is fine, "//evil.com" or "/\..." or full URLs are not.
+  function safeNext(): string {
+    const raw = new URLSearchParams(window.location.search).get("next") ?? "/";
+    return raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/\\") ? raw : "/";
+  }
+
   async function signInWithGoogle() {
     setError(null);
     setBusy(true);
     const supabase = createAuthClient();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=/` },
+      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext())}` },
     });
     if (error) {
       setError(error.message);
@@ -236,15 +244,10 @@ export default function LoginPage() {
       setError(error.message);
       return;
     }
-    setLoggedIn(true);
-    const supabase2 = createAuthClient();
-    const { data } = await supabase2.auth.getUser();
-    setName(
-      data.user?.user_metadata?.full_name ??
-        data.user?.user_metadata?.username ??
-        data.user?.email ??
-        "you",
-    );
+    // Send them to their original destination (e.g. a house page that asked
+    // for sign-in), falling back to the homepage.
+    router.replace(safeNext());
+    router.refresh();
   }
 
   async function sendResetLink(event: React.FormEvent<HTMLFormElement>) {

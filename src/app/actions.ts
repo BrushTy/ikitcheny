@@ -6,6 +6,7 @@ import { refresh } from "next/cache";
 import { db } from "@/lib/supabase";
 import { getHousehold, LOCATIONS, type Location } from "@/lib/data";
 import { addDays, todayISO } from "@/lib/dates";
+import { getSignedInUser, getMembership, requireMember, requireOwner, type MemberRole } from "@/lib/auth-server";
 import type { ScannedItem, ScanResponse } from "@/lib/scan";
 import { ROUTINE_MEALS, type RoutineMeal } from "@/lib/routine";
 
@@ -24,8 +25,21 @@ async function requireHousehold(formData: FormData) {
 export async function createHousehold(formData: FormData) {
   const name = text(formData, "name", 80) || "Our house";
   const inviteCode = randomBytes(9).toString("base64url"); // 12 characters
-  const { error } = await db().from("households").insert({ name, invite_code: inviteCode });
+  const { data: house, error } = await db().from("households").insert({ name, invite_code: inviteCode }).select("id").single();
   if (error) throw new Error(`Could not create household: ${error.message}`);
+
+  // Signed-in creators become the owner; guests create unowned houses that
+  // can be claimed later.
+  const user = await getSignedInUser();
+  if (user) {
+    const { error: memberError } = await db().from("household_members").insert({
+      household_id: house.id,
+      user_id: user.id,
+      role: "owner",
+    });
+    if (memberError) throw new Error(`Could not set up ownership: ${memberError.message}`);
+  }
+
   redirect(`/h/${inviteCode}`);
 }
 
@@ -405,6 +419,7 @@ export async function finishItemById(code: string, id: string, status: "used" | 
 export async function deleteItemById(code: string, id: string): Promise<void> {
   const household = await getHousehold(code.slice(0, 20));
   if (!household) throw new Error("Household not found. Check your link.");
+  await requireMember(household);
 
   const { error } = await db()
     .from("items")
@@ -932,4 +947,159 @@ export async function addScannedItems(formData: FormData) {
   refresh();
   // ?new=1 makes the kitchen page fetch recipe ideas straight away.
   redirect(`/h/${text(formData, "code", 20)}?new=1`);
+}
+
+/** Membership actions: joining, claiming, leaving, listing and removing
+ * house members. All are scoped by the house code and require a signed-in
+ * account where noted. */
+
+/** Joins a house as a regular member. Already being a member is fine. */
+export async function joinHousehold(code: string): Promise<void> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+  const user = await getSignedInUser();
+  if (!user) throw new Error("Sign in to manage this house.");
+
+  const role = await getMembership(household.id, user.id);
+  if (role) return; // already a member/owner — nothing to do
+
+  const { error } = await db().from("household_members").insert({
+    household_id: household.id,
+    user_id: user.id,
+    role: "member",
+  });
+  if (error) throw new Error(`Could not join the house: ${error.message}`);
+}
+
+/** Claims ownership of a house that has no owner yet (e.g. created by a
+ * guest). Throws if the house already has one. */
+export async function claimHousehold(code: string): Promise<void> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+  const user = await getSignedInUser();
+  if (!user) throw new Error("Sign in to manage this house.");
+
+  const role = await getMembership(household.id, user.id);
+  if (role === "owner") return; // already the owner
+
+  // Only claimable when the house has no owner.
+  const { data: existingOwner, error: ownerError } = await db()
+    .from("household_members")
+    .select("user_id")
+    .eq("household_id", household.id)
+    .eq("role", "owner")
+    .maybeSingle();
+  if (ownerError) throw new Error(`Could not check ownership: ${ownerError.message}`);
+  if (existingOwner) throw new Error("This house already has an owner.");
+
+  if (role === "member") {
+    // Upgrade the existing membership to owner.
+    const { error } = await db()
+      .from("household_members")
+      .update({ role: "owner" })
+      .eq("household_id", household.id)
+      .eq("user_id", user.id);
+    if (error) throw new Error(`Could not claim the house: ${error.message}`);
+    return;
+  }
+
+  const { error } = await db().from("household_members").insert({
+    household_id: household.id,
+    user_id: user.id,
+    role: "owner",
+  });
+  if (error) throw new Error(`Could not claim the house: ${error.message}`);
+}
+
+/** Leaves a house. The owner can't leave their own house. */
+export async function leaveHousehold(code: string): Promise<void> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+  const user = await getSignedInUser();
+  if (!user) throw new Error("Sign in to manage this house.");
+
+  const role = await getMembership(household.id, user.id);
+  if (role === "owner") throw new Error("The owner can't leave their own house.");
+  if (!role) return; // not a member — nothing to do
+
+  const { error } = await db()
+    .from("household_members")
+    .delete()
+    .eq("household_id", household.id)
+    .eq("user_id", user.id);
+  if (error) throw new Error(`Could not leave the house: ${error.message}`);
+}
+
+export type HouseMember = { userId: string; name: string; role: MemberRole };
+
+/** Lists the members of a house. Members and the owner only — the service
+ * role resolves display names from the auth admin API. */
+export async function getHouseMembers(code: string): Promise<HouseMember[]> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+  const user = await getSignedInUser();
+  if (!user) throw new Error("Sign in to manage this house.");
+  const role = await getMembership(household.id, user.id);
+  if (!role) throw new Error("Join this house to see its members.");
+
+  const { data, error } = await db()
+    .from("household_members")
+    .select("user_id, role")
+    .eq("household_id", household.id)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Could not load members: ${error.message}`);
+
+  const members: HouseMember[] = [];
+  for (const row of data ?? []) {
+    const { data: userData } = await db().auth.admin.getUserById(row.user_id);
+    const name =
+      userData?.user?.user_metadata?.full_name ??
+      userData?.user?.user_metadata?.username ??
+      userData?.user?.email ??
+      "member";
+    members.push({ userId: row.user_id, name, role: row.role as MemberRole });
+  }
+  return members;
+}
+
+/** Removes a member from a house. Owner only, and the owner can't remove
+ * themselves. */
+export async function removeMember(code: string, userId: string): Promise<void> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+  await requireOwner(household);
+
+  const user = await getSignedInUser();
+  if (!user) throw new Error("Sign in to manage this house.");
+  if (user.id === userId) throw new Error("The owner can't remove themselves.");
+
+  const { error } = await db()
+    .from("household_members")
+    .delete()
+    .eq("household_id", household.id)
+    .eq("user_id", userId);
+  if (error) throw new Error(`Could not remove the member: ${error.message}`);
+}
+
+export type MyHousehold = { code: string; name: string; role: MemberRole };
+
+/** Every house the signed-in user belongs to, with their role in each. */
+export async function getMyHouseholds(): Promise<MyHousehold[]> {
+  const user = await getSignedInUser();
+  if (!user) return [];
+
+  const { data, error } = await db()
+    .from("household_members")
+    .select("role, households (invite_code, name)")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Could not load your houses: ${error.message}`);
+
+  const out: MyHousehold[] = [];
+  for (const row of data ?? []) {
+    const hh = row.households as unknown as { invite_code: string; name: string } | null;
+    if (!hh) continue;
+    out.push({ code: hh.invite_code, name: hh.name, role: row.role as MemberRole });
+  }
+  return out;
 }

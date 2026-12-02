@@ -11,8 +11,12 @@ import LocationSections from "./LocationSections";
 import NavPill from "@/app/NavPill";
 import RemindHouse from "./RemindHouse";
 import ScanGroceries from "./ScanGroceries";
+import { db } from "@/lib/supabase";
 import { getActiveItems, getFinishedCounts, getHousehold } from "@/lib/data";
 import { addDays, freshness, freshnessLabel, todayISO } from "@/lib/dates";
+import { getSignedInUser, getMembership } from "@/lib/auth-server";
+import StatusStrip from "./StatusStrip";
+import MembersCard from "./MembersCard";
 
 export default function KitchenPage({
   params,
@@ -33,7 +37,22 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
   const household = await getHousehold(code);
   if (!household) notFound();
 
-  const [items, counts] = await Promise.all([getActiveItems(household.id), getFinishedCounts(household.id)]);
+  const [items, counts, user] = await Promise.all([
+    getActiveItems(household.id),
+    getFinishedCounts(household.id),
+    getSignedInUser(),
+  ]);
+  const membership = user ? await getMembership(household.id, user.id) : null;
+  const role: "guest" | "member" | "owner" | "outsider" =
+    membership === "owner" ? "owner" : membership === "member" ? "member" : user ? "outsider" : "guest";
+  // Does this house have an owner? (For the "Claim this house" strip.)
+  const { data: ownerRow } = await db()
+    .from("household_members")
+    .select("user_id")
+    .eq("household_id", household.id)
+    .eq("role", "owner")
+    .maybeSingle();
+  const hasOwner = !!ownerRow;
   const today = todayISO();
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
   const expiringFirst = useSoon.map(
@@ -59,7 +78,13 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       </header>
       <RememberVisit code={code} name={household.name} />
 
-      <ResetLinkCard code={code} houseName={household.name} />
+      <StatusStrip code={code} role={role} hasOwner={hasOwner} houseName={household.name} />
+
+      <ResetLinkCard code={code} houseName={household.name} canReset={role === "owner"} />
+
+      <MembersCard code={code} role={role} />
+
+      {/* Members section sits with the inventory column on desktop */}
 
       {/* Desktop dashboard: forms and actions on the left, live inventory on
           the right. Phone keeps the simple single-column flow. */}
@@ -112,7 +137,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           {items.length > 0 && <ButtonsHelp />}
 
           {items.length > 0 ? (
-            <LocationSections items={items} code={code} today={today} />
+            <LocationSections items={items} code={code} today={today} role={role} />
           ) : (
             <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
               Nothing here yet. Add what&apos;s in your fridge above.

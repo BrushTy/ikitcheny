@@ -16,7 +16,18 @@ const LABELS: Record<string, string> = {
 /** Dropdown filter + the fridge/freezer/pantry item lists it controls.
  * Quantity taps are urgent: the number changes instantly and server saves
  * are debounced (one batched call per item after taps settle). */
-export default function LocationSections({ items, code, today }: { items: Item[]; code: string; today: string }) {
+export default function LocationSections({
+  items,
+  code,
+  today,
+  role,
+}: {
+  items: Item[];
+  code: string;
+  today: string;
+  role: "guest" | "member" | "owner" | "outsider";
+}) {
+  const canManage = role === "member" || role === "owner";
   const [selected, setSelected] = useState("all");
 
   // Per-item optimistic state, split into "sent" (saved to the DB, waiting
@@ -131,6 +142,7 @@ export default function LocationSections({ items, code, today }: { items: Item[]
                     item={item}
                     code={code}
                     today={today}
+                    canManage={canManage}
                     onQuantityDelta={(id, delta) => applyOverride({ kind: "quantity", id, quantity: delta })}
                     onRemove={() => applyOverride({ kind: "delete", id: item.id })}
                     onBatchSent={(id, batch) => markSent(id, batch)}
@@ -171,6 +183,7 @@ function ItemRow({
   item,
   code,
   today,
+  canManage,
   onQuantityDelta,
   onRemove,
   onBatchSent,
@@ -178,6 +191,7 @@ function ItemRow({
   item: Item;
   code: string;
   today: string;
+  canManage: boolean;
   onQuantityDelta: (id: string, delta: number) => void;
   onRemove: () => void;
   onBatchSent: (id: string, batch: number) => void;
@@ -279,7 +293,9 @@ function ItemRow({
             >
               <button
                 type="submit"
-                className="rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-800"
+                title={canManage ? undefined : "Sign in and join this house to mark items eaten"}
+                className="rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!canManage}
               >
                 Eaten
               </button>
@@ -295,35 +311,48 @@ function ItemRow({
             >
               <button
                 type="submit"
-                className="rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600"
+                title={canManage ? undefined : "Sign in and join this house to mark items thrown"}
+                className="rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!canManage}
               >
                 Thrown
               </button>
             </form>
             <div className="ml-auto flex items-center gap-0.5">
-              <button
-                onClick={() => setEditing(true)}
-                aria-label={`Edit ${item.name}`}
-                className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400"
-              >
-                Edit
-              </button>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  onRemove();
-                  void deleteItemById(code, item.id)
-                    .then(() => router.refresh())
-                    .catch(() => router.refresh());
-                }}
-              >
-                <button
-                  aria-label={`Delete ${item.name}`}
-                  className="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+              {canManage ? (
+                <>
+                  <button
+                    onClick={() => setEditing(true)}
+                    aria-label={`Edit ${item.name}`}
+                    className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400"
+                  >
+                    Edit
+                  </button>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      onRemove();
+                      void deleteItemById(code, item.id)
+                        .then(() => router.refresh())
+                        .catch(() => router.refresh());
+                    }}
+                  >
+                    <button
+                      aria-label={`Delete ${item.name}`}
+                      className="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <span
+                  title="Sign in and join this house to edit or delete items"
+                  className="px-1.5 text-xs text-zinc-400 dark:text-zinc-500"
                 >
-                  Delete
-                </button>
-              </form>
+                  🔒
+                </span>
+              )}
             </div>
           </div>
         </>

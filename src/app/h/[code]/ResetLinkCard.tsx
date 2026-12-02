@@ -9,7 +9,15 @@ type Stage = "confirm" | "done";
 
 /** Security card on the kitchen page: explains link access and offers a
  * "rotate link" reset with a before/after confirmation popup. */
-export default function ResetLinkCard({ code, houseName }: { code: string; houseName: string }) {
+export default function ResetLinkCard({
+  code,
+  houseName,
+  canReset,
+}: {
+  code: string;
+  houseName: string;
+  canReset: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -66,19 +74,25 @@ export default function ResetLinkCard({ code, houseName }: { code: string; house
         Anyone with your house link can see and edit this kitchen. If it leaked, reset it — old links stop working
         immediately. Your items, favourites and routine stay.
       </p>
-      <button
-        onClick={() => {
-          setOpen(true);
-          setStage("confirm");
-          setNewCode(null);
-          setCopied(false);
-          setFailed(false);
-        }}
-        disabled={busy}
-        className="mt-3 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-60"
-      >
-        {busy ? "Resetting…" : "🔄 Reset invite link"}
-      </button>
+      {canReset ? (
+        <button
+          onClick={() => {
+            setOpen(true);
+            setStage("confirm");
+            setNewCode(null);
+            setCopied(false);
+            setFailed(false);
+          }}
+          disabled={busy}
+          className="mt-3 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-60"
+        >
+          {busy ? "Resetting…" : "🔄 Reset invite link"}
+        </button>
+      ) : (
+        <p className="mt-3 text-sm text-zinc-500 dark:text-zinc-400">
+          Only the house owner can reset the link.
+        </p>
+      )}
 
       {failed && (
         <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-zinc-100">
