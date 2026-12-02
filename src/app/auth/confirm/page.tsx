@@ -1,19 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const errorText =
   "This confirmation link has expired or was already used. If you already confirmed, sign in with your password. Otherwise, sign up again to get a new link.";
 
-/** Read the confirmation params from the URL. This component is client-only
- * ("use client" is inherited from the app root), so window is available at
- * first render and no effect is needed. */
-function readParams() {
-  // During build-time prerender there is no window; use safe defaults so the
-  // page exports cleanly and the client render reads the real params.
-  if (typeof window === "undefined") {
-    return { tokenHash: null, type: null, next: "/", invalid: false };
-  }
+type Params = { tokenHash: string | null; type: string | null; next: string; invalid: boolean };
+
+/** Reads the confirmation params from the URL. Called after mount so the
+ * server render and the client's first render match (no hydration mismatch). */
+function readParams(): Params {
   const params = new URLSearchParams(window.location.search);
   const tokenHash = params.get("token_hash");
   const type = params.get("type");
@@ -32,7 +29,18 @@ function readParams() {
  * immediately, so email-client link prefetching can't use up the one-time
  * token before the user clicks. */
 export default function ConfirmEmailPage() {
-  const { tokenHash, type, next, invalid } = readParams();
+  const [params, setParams] = useState<Params | null>(null);
+
+  useEffect(() => {
+    setParams(readParams());
+  }, []);
+
+  if (!params) {
+    // Brief placeholder during hydration; real content appears right after.
+    return <main className="mx-auto flex w-full max-w-md flex-1 px-5 py-12" />;
+  }
+
+  const { tokenHash, type, next, invalid } = params;
 
   if (invalid) {
     return (
