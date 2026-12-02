@@ -40,6 +40,11 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 
 Anyone with a household's link can see and edit its list, so share it only with your housemates.
 
+- The app stores only what you type: item names, quantities, an optional first name, and the household name. No emails, phone numbers or accounts.
+- Grocery photos are analysed in your browser, sent to the AI service for identification, and never stored.
+- Household creators are responsible for what their members add — please don't store personal details about other people in item names or notes.
+- If a link leaks, use "Reset invite link" on the kitchen page to instantly disable it.
+
 ## Cooking suggestions
 
 The "What can I cook?" button calls the ILMU API (Anthropic-compatible, `https://api.ilmu.ai/anthropic`). Add `ILMU_API_KEY=...` to `.env.local` — get one at <https://console.ilmu.ai/dashboard>. Without a key the rest of the app still works; the buttons explain that it's missing.
