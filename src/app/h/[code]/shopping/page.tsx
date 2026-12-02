@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { removeListEntry, toggleBought } from "@/app/actions";
 import AddToListForm from "./AddToListForm";
 import ListRow from "./ListRow";
 import NavPill from "@/app/NavPill";

@@ -4,9 +4,12 @@ import { useState } from "react";
 import { buyListEntry, removeListEntry, toggleBought } from "@/app/actions";
 import { useRouter } from "next/navigation";
 
+type Status = "idle" | "busy" | "done" | "error";
+
 /** One shopping list row. "Got it" opens an inline prompt asking where the
  * bought item should go in the kitchen; picking a spot adds it (quantity 1,
- * same buyer) and marks the entry bought. */
+ * same buyer) and marks the entry bought. Buttons disable while saving and
+ * a short toast confirms the add. */
 export default function ListRow({
   code,
   id,
@@ -22,8 +25,40 @@ export default function ListRow({
 }) {
   const router = useRouter();
   const [prompting, setPrompting] = useState(false);
-  const [added, setAdded] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
+  const [addedSpot, setAddedSpot] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const busy = status === "busy";
+
+  function toggle(boughtNow: boolean) {
+    const fd = new FormData();
+    fd.set("code", code);
+    fd.set("id", id);
+    fd.set("bought", String(boughtNow));
+    setStatus("busy");
+    void toggleBought(fd)
+      .then(() => router.refresh())
+      .catch(() => {
+        setErrorMsg("Couldn't update. Try again.");
+        setStatus("error");
+      });
+  }
+
+  function remove() {
+    const fd = new FormData();
+    fd.set("code", code);
+    fd.set("id", id);
+    setStatus("busy");
+    void removeListEntry(fd)
+      .then(() => router.refresh())
+      .catch(() => {
+        setErrorMsg("Couldn't remove. Try again.");
+        setStatus("error");
+      });
+  }
+
+  /** "Got it" with a chosen spot: add to kitchen + mark bought. */
   function buy(location: string) {
     const fd = new FormData();
     fd.set("code", code);
@@ -31,35 +66,18 @@ export default function ListRow({
     fd.set("name", name);
     fd.set("location", location);
     fd.set("added_by", addedBy ?? "");
-    void buyListEntry(fd).then(() => router.refresh());
-    setAdded(true);
-    setPrompting(false);
-  }
-
-  /** Unbuy: put the entry back on the to-buy list. */
-  function unbuy() {
-    const fd = new FormData();
-    fd.set("code", code);
-    fd.set("id", id);
-    fd.set("bought", "false");
-    void toggleBought(fd).then(() => router.refresh());
-  }
-
-  /** Marks the entry bought without adding anything to the kitchen. */
-  function markBought() {
-    const fd = new FormData();
-    fd.set("code", code);
-    fd.set("id", id);
-    fd.set("bought", "true");
-    void toggleBought(fd).then(() => router.refresh());
-  }
-
-  /** Removes the entry entirely. */
-  function remove() {
-    const fd = new FormData();
-    fd.set("code", code);
-    fd.set("id", id);
-    void removeListEntry(fd).then(() => router.refresh());
+    setStatus("busy");
+    void buyListEntry(fd)
+      .then(() => {
+        setAddedSpot(location);
+        setStatus("done");
+        router.refresh();
+        setTimeout(() => setStatus("idle"), 3000);
+      })
+      .catch(() => {
+        setErrorMsg("Couldn't add to the kitchen. Try again.");
+        setStatus("error");
+      });
   }
 
   return (
@@ -73,40 +91,30 @@ export default function ListRow({
           <p className={`truncate font-medium ${bought ? "text-zinc-400 line-through" : ""}`}>{name}</p>
           {addedBy && <p className="text-xs text-zinc-500 dark:text-zinc-400">added by {addedBy}</p>}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          {bought ? (
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+          {status === "busy" ? (
+            <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Adding…</span>
+          ) : status === "error" ? (
             <>
-              {added && <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-800 dark:bg-zinc-100">✓ In kitchen</span>}
-              <button onClick={unbuy} className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-100">
+              <span className="rounded-lg bg-red-50 px-2 py-1.5 text-xs text-red-800 dark:bg-zinc-100">{errorMsg}</span>
+              <button onClick={() => setStatus("idle")} className="rounded-lg px-2 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100">
+                Retry
+              </button>
+            </>
+          ) : status === "done" ? (
+            <span className="rounded-full bg-green-100 px-2.5 py-1.5 text-xs font-semibold text-green-800 dark:bg-zinc-100">
+              {name} added to {addedSpot} ✓
+            </span>
+          ) : bought ? (
+            <>
+              <button onClick={() => toggle(false)} className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-100">
                 Unbuy
               </button>
               <button onClick={remove} className="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">
                 Remove
               </button>
             </>
-          ) : prompting ? (
-            <div className="flex flex-wrap items-center justify-end gap-1">
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">Add to kitchen?</span>
-              <button onClick={() => buy("fridge")} className="rounded-lg bg-sky-100 px-2 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-200 dark:bg-zinc-100">
-                Fridge
-              </button>
-              <button onClick={() => buy("freezer")} className="rounded-lg bg-sky-100 px-2 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-200 dark:bg-zinc-100">
-                Freezer
-              </button>
-              <button onClick={() => buy("pantry")} className="rounded-lg bg-sky-100 px-2 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-200 dark:bg-zinc-100">
-                Pantry
-              </button>
-              <button
-                onClick={() => {
-                  setPrompting(false);
-                  markBought();
-                }}
-                className="rounded-lg px-2 py-1.5 text-xs font-semibold text-zinc-500 hover:bg-zinc-100"
-              >
-                No thanks
-              </button>
-            </div>
-          ) : (
+          ) : prompting ? null : (
             <>
               <button onClick={() => setPrompting(true)} className="rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-100">
                 Got it
@@ -118,6 +126,34 @@ export default function ListRow({
           )}
         </div>
       </div>
+
+      {/* "Add to kitchen?" prompt on its own full-width line below the name,
+          so long names don't squeeze the spot buttons. */}
+      {!bought && prompting && (
+        <div className="flex flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-end lg:gap-1">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">Add to kitchen?</span>
+          <div className="flex flex-wrap gap-1">
+            <button onClick={() => buy("fridge")} className="rounded-lg bg-sky-100 px-2.5 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-200 dark:bg-zinc-100">
+              Fridge
+            </button>
+            <button onClick={() => buy("freezer")} className="rounded-lg bg-sky-100 px-2.5 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-200 dark:bg-zinc-100">
+              Freezer
+            </button>
+            <button onClick={() => buy("pantry")} className="rounded-lg bg-sky-100 px-2.5 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-200 dark:bg-zinc-100">
+              Pantry
+            </button>
+            <button
+              onClick={() => {
+                setPrompting(false);
+                toggle(true);
+              }}
+              className="rounded-lg px-2 py-1.5 text-xs font-semibold text-zinc-500 hover:bg-zinc-100"
+            >
+              No thanks
+            </button>
+          </div>
+        </div>
+      )}
     </li>
   );
 }

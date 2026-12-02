@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { db } from "@/lib/supabase";
 import { getHousehold, LOCATIONS, type Location } from "@/lib/data";
+import { addDays, todayISO } from "@/lib/dates";
 import type { ScannedItem, ScanResponse } from "@/lib/scan";
 import { ROUTINE_MEALS, type RoutineMeal } from "@/lib/routine";
 
@@ -255,6 +256,7 @@ export async function buyListEntry(formData: FormData): Promise<void> {
     name,
     quantity: 1,
     location: LOCATIONS.includes(location) ? location : "fridge",
+    expires_on: addDays(todayISO(), 5), // same default as AddItemForm
     added_by: text(formData, "added_by", 40) || null,
   });
   if (itemError) throw new Error(`Could not add to kitchen: ${itemError.message}`);
