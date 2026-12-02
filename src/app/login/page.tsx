@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createAuthClient } from "@/lib/auth-client";
 
 type Mode = "signin" | "signup";
-type Stage = "form" | "verify";
+type Stage = "form" | "verify" | "forgot";
 
 function EyeIcon() {
   return (
@@ -55,6 +55,7 @@ export default function LoginPage() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState("");
+  const [forgotEmail, setForgotEmail] = useState("");
   // Password visibility is tracked per form and reset to hidden when
   // switching between sign-in and sign-up.
   const [showPwSignin, setShowPwSignin] = useState(false);
@@ -246,6 +247,26 @@ export default function LoginPage() {
     );
   }
 
+  async function sendResetLink(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setInfo(null);
+    setBusy(true);
+    const fd = new FormData(event.currentTarget);
+    const email = String(fd.get("email") ?? "").trim();
+
+    const supabase = createAuthClient();
+    // No redirectTo: the reset email template builds its own link to
+    // /auth/confirm (type=recovery). The same message shows whether or not
+    // the email exists, so we don't reveal which emails have accounts.
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    setBusy(false);
+    setInfo(
+      "If an account exists for that email, we've sent a link to reset your password.",
+    );
+    if (error) setError(error.message);
+  }
+
   async function signOut() {
     const supabase = createAuthClient();
     await supabase.auth.signOut();
@@ -268,6 +289,44 @@ export default function LoginPage() {
             Sign out
           </button>
         </div>
+      </main>
+    );
+  }
+
+  /* ---------- Forgot-password stage ---------- */
+  if (stage === "forgot") {
+    return (
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
+        <div className="text-center">
+          <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
+          <h1 className="mt-2 text-3xl font-bold">Reset your password</h1>
+        </div>
+        <form onSubmit={sendResetLink} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
+          <label className="text-sm font-medium">Email</label>
+          <input
+            name="email"
+            type="email"
+            required
+            defaultValue={forgotEmail}
+            placeholder="you@gmail.com"
+            className={field}
+          />
+          <button
+            disabled={busy}
+            className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+          >
+            {busy ? "Sending…" : "Send reset link"}
+          </button>
+          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+          {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
+          <button
+            type="button"
+            onClick={() => { setStage("form"); setMode("signin"); setError(null); setInfo(null); }}
+            className="text-sm font-semibold text-zinc-500 underline"
+          >
+            Back to sign in
+          </button>
+        </form>
       </main>
     );
   }
@@ -377,6 +436,20 @@ export default function LoginPage() {
               />
               <PasswordToggle show={showPwSignin} onToggle={() => setShowPwSignin(!showPwSignin)} />
             </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                // Pre-fill the reset email from the sign-in email box.
+                const input = (e.currentTarget.closest("form") as HTMLFormElement | null)?.elements.namedItem("email") as HTMLInputElement | null;
+                setForgotEmail(input?.value.trim() ?? "");
+                setStage("forgot");
+                setError(null);
+                setInfo(null);
+              }}
+              className="self-start text-xs font-semibold text-green-700 underline"
+            >
+              Forgot password?
+            </button>
             <button
               disabled={busy}
               className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"

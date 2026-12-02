@@ -43,6 +43,7 @@ async function ConfirmContent({ searchParams }: Props) {
     rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\") ? rawNext : "/";
 
   const invalid = !tokenHash || !type;
+  const isRecovery = type === "recovery";
 
   if (invalid) {
     return (
@@ -61,15 +62,19 @@ async function ConfirmContent({ searchParams }: Props) {
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-5 py-12">
       <div className="text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="mt-2 text-3xl font-bold">Confirm your email</h1>
-        <p className="mt-2 text-sm text-zinc-600">Click the button to finish signing up.</p>
+        <h1 className="mt-2 text-3xl font-bold">
+          {isRecovery ? "Reset your password" : "Confirm your email"}
+        </h1>
+        <p className="mt-2 text-sm text-zinc-600">
+          {isRecovery ? "Click the button to choose a new password." : "Click the button to finish signing up."}
+        </p>
       </div>
       <form action="/auth/confirm/verify" method="POST" className="rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
         <input type="hidden" name="token_hash" value={tokenHash} />
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="next" value={next} />
         <button className="w-full rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60">
-          Confirm my email
+          {isRecovery ? "Continue" : "Confirm my email"}
         </button>
       </form>
     </main>
