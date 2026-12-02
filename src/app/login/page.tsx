@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { createAuthClient } from "@/lib/auth-client";
 
 type Mode = "signin" | "signup";
@@ -156,9 +157,9 @@ export default function LoginPage() {
           <p className="text-sm text-zinc-700">
             Signed in as <span className="font-semibold">{name}</span>
           </p>
-          <a href="/" className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
+          <Link href="/" className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
             Go to your kitchens
-          </a>
+          </Link>
           <button onClick={signOut} className="text-sm font-semibold text-zinc-500 underline">
             Sign out
           </button>

@@ -3,13 +3,21 @@ import type { NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
 /** OAuth callback: exchanges the Google code for a session (cookies set by
- * @supabase/ssr) and redirects to the requested page. */
+ * @supabase/ssr) and redirects to the requested page. The session cookies
+ * are attached to the redirect response so the browser keeps them. */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/";
+  // Only allow same-site paths: "/foo" is fine, but "//evil.com", "@evil.com"
+  // or "https://..." would turn this into an open redirect.
+  const rawNext = searchParams.get("next") ?? "/";
+  const next =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\") ? rawNext : "/";
 
-  const response = NextResponse.next({ request });
+  // The redirect response carries the session cookies set by the client
+  // below — otherwise the browser would follow the redirect without a
+  // session and bounce back to /login.
+  const redirectUrl = NextResponse.redirect(`${origin}${next}`);
 
   if (code) {
     const supabase = createServerClient(
@@ -21,8 +29,8 @@ export async function GET(request: NextRequest) {
             return request.cookies.getAll();
           },
           setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              response.cookies.set(name, value, options),
+            cookiesToSet.forEach(({ name, value, options }: { name: string; value: string; options: CookieOptions }) =>
+              redirectUrl.cookies.set(name, value, options),
             );
           },
         },
@@ -30,7 +38,7 @@ export async function GET(request: NextRequest) {
     );
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      return redirectUrl;
     }
   }
 

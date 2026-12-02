@@ -40,7 +40,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
+  if (!user && pathname !== "/login") {
     // Not signed in: send visitors to the login page (keep their destination
     // so we can redirect back after login if we want to later).
     const url = request.nextUrl.clone();

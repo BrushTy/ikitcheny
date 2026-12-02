@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 
 const STORAGE_KEY = "ikitcheny:houses";
 const MAX_HOUSES = 5;
+const noopSubscribe = () => () => {};
 
 export type SavedHouse = { code: string; name: string };
 
@@ -49,13 +50,11 @@ export function forgetHouse(code: string) {
 /** "Your houses" — one-tap shortcuts for houses visited on this device. */
 export default function YourHouses() {
   const router = useRouter();
-  const [houses, setHouses] = useState<SavedHouse[]>([]);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setHouses(read());
-    setReady(true);
-  }, []);
+  // true only in the browser after hydration (false during SSR).
+  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  // null = not changed on this page yet, so read straight from storage.
+  const [changed, setHouses] = useState<SavedHouse[] | null>(null);
+  const houses = changed ?? (ready ? read() : []);
 
   if (!ready || houses.length === 0) return null;
 

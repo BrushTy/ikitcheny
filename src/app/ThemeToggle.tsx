@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 const KEY = "ikitcheny:theme";
+const noopSubscribe = () => () => {};
 
 /** Light/dark toggle. Writes .dark on <html> and persists the choice. */
 export default function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-    setReady(true);
-  }, []);
+  // true only in the browser after hydration (false during SSR), without a
+  // setState-in-effect round trip.
+  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  // null = user hasn't toggled yet, so read the class set before hydration.
+  const [choice, setDark] = useState<boolean | null>(null);
+  const dark = choice ?? (ready && document.documentElement.classList.contains("dark"));
 
   function toggle() {
     const next = !dark;
