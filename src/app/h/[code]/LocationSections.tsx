@@ -161,7 +161,7 @@ function ItemRow({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const delta = Number(new FormData(e.currentTarget).get("delta"));
+            const delta = Number(((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)?.value ?? 1);
             run({ kind: "quantity", id: item.id, quantity: delta }, () => changeQuantityById(code, item.id, delta));
           }}
           className="flex items-center gap-0.5"
@@ -176,7 +176,7 @@ function ItemRow({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const status = new FormData(e.currentTarget).get("status") as "used" | "wasted";
+            const status = (((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)?.value ?? "used") as "used" | "wasted";
             run({ kind: "finish", id: item.id, status }, () => finishItemById(code, item.id, status));
           }}
           className="flex items-center gap-1"
