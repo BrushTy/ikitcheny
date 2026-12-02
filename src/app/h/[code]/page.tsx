@@ -83,18 +83,24 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
 
           <ScanGroceries code={code} />
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <a
               href={`/h/${code}/favourites`}
-              className="rounded-xl bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-900 hover:bg-amber-200"
+              className="rounded-xl bg-amber-100 px-1 py-3 text-center text-sm font-semibold text-amber-900 hover:bg-amber-200"
             >
-              ★ Favourites
+              <span aria-hidden="true">★</span> Favourites
             </a>
             <a
               href={`/h/${code}/shopping`}
-              className="rounded-xl bg-sky-100 px-4 py-3 text-center text-sm font-semibold text-sky-900 hover:bg-sky-200"
+              className="rounded-xl bg-sky-100 px-1 py-3 text-center text-sm font-semibold text-sky-900 hover:bg-sky-200"
             >
-              🛒 Shopping list
+              <span aria-hidden="true">🛒</span> Shopping
+            </a>
+            <a
+              href={`/h/${code}/routine`}
+              className="rounded-xl bg-green-100 px-1 py-3 text-center text-sm font-semibold text-green-900 hover:bg-green-200"
+            >
+              <span aria-hidden="true">📅</span> Routine
             </a>
           </div>
         </div>

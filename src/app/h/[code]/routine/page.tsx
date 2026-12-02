@@ -18,6 +18,9 @@ export default function RoutinePage({ params }: PageProps<"/h/[code]/routine">) 
 
 export const DAYS = DAY_NAMES;
 const MEAL_ORDER = ["breakfast", "lunch", "dinner", "snack"] as const;
+// Week starts Monday for display; stored day numbers stay 0 = Sunday so
+// existing plans are untouched.
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 async function Routine({ code }: { code: string }) {
   const household = await getHousehold(code);
@@ -41,13 +44,20 @@ async function Routine({ code }: { code: string }) {
       </header>
 
       {favourites.length === 0 && (
-        <p className="rounded-2xl bg-white p-6 text-center text-sm text-zinc-500">
-          Save some favourite meals first — star a recipe idea on the kitchen page.
-        </p>
+        <div className="rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
+          <p className="text-4xl">⭐</p>
+          <p className="mt-3 text-lg font-semibold">Save a favourite meal first — tap ☆ on any recipe idea</p>
+          <p className="mt-1 text-sm text-zinc-500">Then plan them here for each day of the week.</p>
+          <div className="mt-4">
+            <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
+          </div>
+        </div>
       )}
 
+      {favourites.length > 0 && (
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
-        {DAYS.map((dayName, day) => {
+        {WEEK_ORDER.map((day) => {
+        const dayName = DAYS[day];
         const entries = MEAL_ORDER.map((meal) => planned.get(`${day}-${meal}`)).filter(Boolean);
         return (
           <section key={dayName} className="rounded-2xl bg-white p-4 shadow-sm">
@@ -87,6 +97,7 @@ async function Routine({ code }: { code: string }) {
         );
       })}
       </div>
+      )}
     </div>
   );
 }

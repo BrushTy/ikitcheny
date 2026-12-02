@@ -46,6 +46,12 @@ async function Favourites({ code }: { code: string }) {
         </div>
       )}
 
+      {favourites.length > 0 && (
+        <div>
+          <NavPill href={`/h/${code}/routine`}>📅 Plan these in your weekly routine</NavPill>
+        </div>
+      )}
+
       <ul className="flex flex-col gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3">
         {favourites.map((meal) => {
           const lines: Line[] = meal.resolved.map((ingredient) => ({

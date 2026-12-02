@@ -16,7 +16,8 @@ function todayDowMY(): number {
 
 /** "Today's plan": the routine slots for today (Malaysia time), each marked
  * ✓ when every ingredient is in the kitchen, with a button to add the
- * missing ones to the shopping list. Hidden entirely when nothing is planned. */
+ * missing ones to the shopping list. When the routine has plans on other
+ * days but nothing today, shows a small "Nothing planned for today" line. */
 export default async function TodaysPlan({ code, items }: { code: string; items: Item[] }) {
   const [routine, favourites] = await Promise.all([getRoutine(code), getFavourites(code)]);
   const dow = todayDowMY();
@@ -24,7 +25,8 @@ export default async function TodaysPlan({ code, items }: { code: string; items:
     .filter((entry) => entry.dayOfWeek === dow)
     .sort((a, b) => MEAL_ORDER.indexOf(a.meal) - MEAL_ORDER.indexOf(b.meal));
 
-  if (todays.length === 0) return null;
+  // Routine completely empty: show nothing (no plans anywhere yet).
+  if (routine.length === 0) return null;
 
   const byFavId = new Map(favourites.map((f) => [f.id, f]));
   const byItemId = new Map(items.map((item) => [item.id, item]));
@@ -37,7 +39,16 @@ export default async function TodaysPlan({ code, items }: { code: string; items:
           Edit routine
         </a>
       </div>
-      <div className="mt-2 flex flex-col gap-2">
+
+      {todays.length === 0 ? (
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+          Nothing planned for today ·{" "}
+          <a href={`/h/${code}/routine`} className="font-semibold text-green-700 underline">
+            Edit routine
+          </a>
+        </p>
+      ) : (
+        <div className="mt-2 flex flex-col gap-2">
         {todays.map((entry) => {
           const fav = byFavId.get(entry.favouriteId);
           const lines = (fav?.resolved ?? []).map((ingredient) => ({
@@ -69,7 +80,8 @@ export default async function TodaysPlan({ code, items }: { code: string; items:
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </section>
   );
 }
