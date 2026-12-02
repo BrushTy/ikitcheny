@@ -7,11 +7,45 @@ import { createAuthClient } from "@/lib/auth-client";
 type Mode = "signin" | "signup";
 type Stage = "form" | "verify";
 
+function EyeIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function EyeOffIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M17.94 17.94A10.5 10.5 0 0 1 12 19c-6.5 0-10-7-10-7a19 19 0 0 1 5.06-5.94M9.9 4.24A9.5 9.5 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-2.16 3.19" />
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+      <path d="M1 1l22 22" />
+    </svg>
+  );
+}
+
+function PasswordToggle({ show, onToggle }: { show: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={show ? "Hide password" : "Show password"}
+      title={show ? "Hide password" : "Show password"}
+      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300"
+    >
+      {show ? <EyeOffIcon /> : <EyeIcon />}
+    </button>
+  );
+}
+
 const field =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 dark:bg-transparent";
 
-/** Login page: email+password (sign in / sign up with email verification
- * code) plus Google OAuth. Sessions are cookie-based via @supabase/ssr. */
+/** Login page: email+password (sign in / sign up with an email confirmation
+ * link) plus Google OAuth. Sessions are cookie-based via @supabase/ssr.
+ * The confirmation link lands on /auth/callback, which signs the user in. */
 export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("signin");
   const [stage, setStage] = useState<Stage>("form");
@@ -21,12 +55,28 @@ export default function LoginPage() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState("");
-  const [code, setCode] = useState("");
+  // Password visibility is tracked per form and reset to hidden when
+  // switching between sign-in and sign-up.
+  const [showPwSignin, setShowPwSignin] = useState(false);
+  const [showPwSignup, setShowPwSignup] = useState(false);
+
+  function switchMode(next: Mode) {
+    setMode(next);
+    setShowPwSignin(false);
+    setShowPwSignup(false);
+    setError(null);
+  }
 
   // Detect an already-established session (e.g. user pressed back after login)
   useEffect(() => {
     const supabase = createAuthClient();
     supabase.auth.getUser().then(({ data }) => {
+      // /auth/callback sends failed Google or email-link sign-ins here.
+      if (!data.user && new URLSearchParams(window.location.search).get("error")) {
+        setError(
+          "That sign-in link didn't work. It may have expired or been opened in a different browser. If you confirmed your email, sign in with your password below.",
+        );
+      }
       if (data.user) {
         setLoggedIn(true);
         setName(
@@ -67,12 +117,24 @@ export default function LoginPage() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { username, full_name: username } },
+      options: {
+        data: { username, full_name: username },
+        // The confirmation email links here; the callback signs them in.
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+      },
     });
     setBusy(false);
 
     if (error) {
       setError(error.message);
+      return;
+    }
+    // Supabase returns a user with no identities (and sends no email) when the
+    // address already belongs to a confirmed account.
+    if (data.user && data.user.identities?.length === 0) {
+      setPendingEmail(email); // pre-fills the sign-in email box
+      setMode("signin");
+      setError("This email already has an account. Sign in with your password instead.");
       return;
     }
     if (data.session) {
@@ -81,10 +143,27 @@ export default function LoginPage() {
       setName(username || email);
       return;
     }
-    // Email confirmation enabled — show the verification code step.
+    // Email confirmation enabled — ask them to click the link we emailed.
     setPendingEmail(email);
     setStage("verify");
-    setInfo(`We sent a 6-digit code to ${email}. Enter it to verify your account.`);
+  }
+
+  async function resendLink() {
+    setError(null);
+    setInfo(null);
+    setBusy(true);
+    const supabase = createAuthClient();
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: pendingEmail,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/` },
+    });
+    setBusy(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setInfo("Sent again. Check your inbox (and spam).");
   }
 
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
@@ -98,33 +177,6 @@ export default function LoginPage() {
 
     const supabase = createAuthClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setBusy(false);
-
-    if (error) {
-      setError(error.message);
-      return;
-    }
-    setLoggedIn(true);
-    const supabase2 = createAuthClient();
-    const { data } = await supabase2.auth.getUser();
-    setName(
-      data.user?.user_metadata?.full_name ??
-        data.user?.user_metadata?.username ??
-        data.user?.email ??
-        "you",
-    );
-  }
-
-  async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setBusy(true);
-    const supabase = createAuthClient();
-    const { error } = await supabase.auth.verifyOtp({
-      email: pendingEmail,
-      token: code,
-      type: "signup",
-    });
     setBusy(false);
 
     if (error) {
@@ -168,33 +220,40 @@ export default function LoginPage() {
     );
   }
 
-  /* ---------- Verification code stage (sign-up) ---------- */
+  /* ---------- Check-your-email stage (sign-up) ---------- */
   if (stage === "verify") {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
         <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-          <h1 className="mt-2 text-3xl font-bold">Verify your email</h1>
-          <p className="mt-2 text-sm text-zinc-600">{info}</p>
+          <h1 className="mt-2 text-3xl font-bold">Check your email</h1>
+          <p className="mt-2 text-sm text-zinc-600">
+            We sent a confirmation link to <span className="font-semibold">{pendingEmail}</span>. Open it on this
+            device to finish signing up — you&apos;ll be signed in automatically.
+          </p>
         </div>
-        <form onSubmit={verifyCode} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
-          <input
-            name="code"
-            required
-            inputMode="numeric"
-            placeholder="6-digit code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-            className="rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-center text-lg font-bold tracking-[0.5em]"
-          />
+        <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
           <button
+            onClick={resendLink}
             disabled={busy}
             className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
           >
-            {busy ? "Verifying…" : "Verify"}
+            {busy ? "Sending…" : "Resend link"}
+          </button>
+          <button
+            onClick={() => {
+              setStage("form");
+              setMode("signin");
+              setError(null);
+              setInfo(null);
+            }}
+            className="text-sm font-semibold text-zinc-500 underline"
+          >
+            Back to sign in
           </button>
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
-        </form>
+          {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
+        </div>
       </main>
     );
   }
@@ -216,32 +275,25 @@ export default function LoginPage() {
 
       <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
         {mode === "signup" ? (
-          /* ---------- SIGN UP: username, password, email + code ---------- */
-          <form onSubmit={signUp} className="flex flex-col gap-3">
+          /* ---------- SIGN UP: username, password, email ---------- */
+          <form key="signup" onSubmit={signUp} className="flex flex-col gap-3">
             <label className="text-sm font-medium">Create username</label>
             <input name="username" required maxLength={30} placeholder="e.g. nabil" className={field} />
             <label className="text-sm font-medium">Create password</label>
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={6}
-              placeholder="Min. 6 characters"
-              className={field}
-            />
+            <div className="relative">
+              <input
+                name="password"
+                type={showPwSignup ? "text" : "password"}
+                required
+                minLength={6}
+                placeholder="Min. 6 characters"
+                className={`${field} pr-10`}
+              />
+              <PasswordToggle show={showPwSignup} onToggle={() => setShowPwSignup(!showPwSignup)} />
+            </div>
             <label className="text-sm font-medium">Email</label>
             <input name="email" type="email" required placeholder="you@gmail.com" className={field} />
-            <label className="text-sm font-medium">Verification code</label>
-            <div className="flex gap-2">
-              <input
-                name="code"
-                inputMode="numeric"
-                placeholder="Sent after sign-up"
-                disabled
-                className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-400"
-              />
-              <span className="shrink-0 self-center text-xs text-zinc-500">Code arrives by email</span>
-            </div>
+            <p className="text-xs text-zinc-500">We&apos;ll email you a link to confirm your address.</p>
             <button
               disabled={busy}
               className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
@@ -253,11 +305,26 @@ export default function LoginPage() {
           </form>
         ) : (
           /* ---------- SIGN IN: email + password ---------- */
-          <form onSubmit={signIn} className="flex flex-col gap-3">
+          <form key="signin" onSubmit={signIn} className="flex flex-col gap-3">
             <label className="text-sm font-medium">Email</label>
-            <input name="email" type="email" required placeholder="you@gmail.com" className={field} />
+            <input
+              name="email"
+              type="email"
+              required
+              placeholder="you@gmail.com"
+              defaultValue={pendingEmail}
+              className={field}
+            />
             <label className="text-sm font-medium">Password</label>
-            <input name="password" type="password" required className={field} />
+            <div className="relative">
+              <input
+                name="password"
+                type={showPwSignin ? "text" : "password"}
+                required
+                className={`${field} pr-10`}
+              />
+              <PasswordToggle show={showPwSignin} onToggle={() => setShowPwSignin(!showPwSignin)} />
+            </div>
             <button
               disabled={busy}
               className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
@@ -293,14 +360,14 @@ export default function LoginPage() {
           {mode === "signin" ? (
             <>
               New here?{" "}
-              <button onClick={() => { setMode("signup"); setError(null); }} className="font-semibold text-green-700 underline">
+              <button onClick={() => { switchMode("signup"); }} className="font-semibold text-green-700 underline">
                 Create an account
               </button>
             </>
           ) : (
             <>
               Already have an account?{" "}
-              <button onClick={() => { setMode("signin"); setError(null); }} className="font-semibold text-green-700 underline">
+              <button onClick={() => { switchMode("signin"); }} className="font-semibold text-green-700 underline">
                 Sign in instead
               </button>
             </>
