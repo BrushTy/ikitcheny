@@ -6,6 +6,19 @@ import type { EmailOtpType } from "@supabase/supabase-js";
  * verifyOtp and sets the session cookies on the 303 redirect response. */
 export async function POST(request: Request) {
   const { origin } = new URL(request.url);
+
+  // Same-site check: this stops other websites from submitting the form and
+  // signing a visitor into someone else's account. Cross-site POSTs to this
+  // endpoint are rejected before any verification happens.
+  const requestOrigin = request.headers.get("origin");
+  if (requestOrigin && requestOrigin !== origin) {
+    return NextResponse.redirect(`${origin}/login?error=1&reason=confirm`, 303);
+  }
+  const secFetchSite = request.headers.get("sec-fetch-site");
+  if (secFetchSite && secFetchSite !== "same-origin") {
+    return NextResponse.redirect(`${origin}/login?error=1&reason=confirm`, 303);
+  }
+
   const formData = await request.formData();
   const tokenHash = String(formData.get("token_hash") ?? "");
   const type = formData.get("type") as EmailOtpType | null;
