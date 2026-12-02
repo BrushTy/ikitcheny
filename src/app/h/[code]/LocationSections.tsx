@@ -1,8 +1,9 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { LOCATIONS } from "@/lib/locations";
 import type { Item } from "@/lib/data";
+import { useRouter } from "next/navigation";
 import { changeQuantityById, deleteItemById, finishItemById } from "@/app/actions";
 import PendingButtons from "./ItemActionButtons";
 import EditItemForm from "./EditItemForm";
@@ -26,6 +27,17 @@ export default function LocationSections({ items, code, today }: { items: Item[]
     deltas: Record<string, number>;
     removed: Set<string>;
   }>({ deltas: {}, removed: new Set() });
+
+  // When fresh server data arrives (items prop changes), the server has
+  // already incorporated the previous optimistic change — clear overrides
+  // so they don't apply a second time on top of confirmed numbers.
+  const lastItems = useRef(items);
+  useEffect(() => {
+    if (lastItems.current !== items) {
+      lastItems.current = items;
+      setOverrides({ deltas: {}, removed: new Set() });
+    }
+  }, [items]);
 
   const optimisticItems = items
     .filter((item) => !overrides.removed.has(item.id))
@@ -141,6 +153,7 @@ function ItemRow({
   onAction: (action: { kind: "quantity"; id: string; quantity: number } | { kind: "delete"; id: string }) => void;
 }) {
   const [, startTransition] = useTransition();
+  const router = useRouter();
   const days = item.expires_on
     ? Math.round((Date.parse(`${item.expires_on}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
     : null;
@@ -153,9 +166,12 @@ function ItemRow({
   ) {
     startTransition(() => {
       onAction(action);
-      void serverAction().catch(() => {
-        // Failure: the next server render reconciles with real DB data.
-      });
+      void serverAction()
+        .then(() => router.refresh())
+        .catch(() => {
+          // Failure: refresh pulls real DB data, reconciling overrides away.
+          router.refresh();
+        });
     });
   }
 
