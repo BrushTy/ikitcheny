@@ -68,12 +68,17 @@ export default function LoginPage() {
   }
 
   // Detect an already-established session (e.g. user pressed back after login)
+  // and keep the card in sync when the user signs out elsewhere.
   useEffect(() => {
     const supabase = createAuthClient();
     supabase.auth.getUser().then(({ data }) => {
       // /auth/callback sends the results of sign-in links here.
       const query = new URLSearchParams(window.location.search);
+      // A cached page may render this effect after the session is already
+      // gone (e.g. the user signed out on the homepage) — clear the card.
       if (!data.user) {
+        setLoggedIn(false);
+        setName(null);
         // PKCE sign-up link opened in another browser: Supabase already
         // confirmed the email even though the exchange failed.
         if (query.get("confirmed") === "1") {
@@ -102,6 +107,31 @@ export default function LoginPage() {
         );
       }
     });
+
+    // Keep the card in sync when the user signs out (e.g. from the homepage
+    // chip) or signs in again elsewhere.
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setLoggedIn(false);
+        setName(null);
+      } else if (event === "SIGNED_IN") {
+        supabase.auth.getUser().then(({ data }) => {
+          if (data.user) {
+            setLoggedIn(true);
+            setName(
+              data.user.user_metadata?.full_name ??
+                data.user.user_metadata?.username ??
+                data.user.email ??
+                "you",
+            );
+          }
+        });
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   async function signInWithGoogle() {
