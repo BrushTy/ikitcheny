@@ -20,43 +20,67 @@ const LABELS: Record<string, string> = {
 export default function LocationSections({ items, code, today }: { items: Item[]; code: string; today: string }) {
   const [selected, setSelected] = useState("all");
 
-  // Persistent optimistic overrides: quantity deltas and removals applied
-  // locally so buttons feel instant. They survive server re-renders and are
-  // dropped only when fresh server data confirms the change.
+  // Per-item optimistic state, split into "sent" (saved to the DB, waiting
+  // for the refreshed page data) and "unsent" (taps still in the 600ms
+  // debounce). Removals are tracked separately.
   const [overrides, setOverrides] = useState<{
-    deltas: Record<string, number>;
+    sent: Record<string, number>;
+    unsent: Record<string, number>;
     removed: Set<string>;
-  }>({ deltas: {}, removed: new Set() });
+  }>({ sent: {}, unsent: {}, removed: new Set() });
 
-  // When fresh server data arrives (items prop changes), the server has
-  // already incorporated the previous optimistic change — clear overrides
-  // so they don't apply a second time on top of confirmed numbers.
-  const lastItems = useRef(items);
-  useEffect(() => {
-    if (lastItems.current !== items) {
-      lastItems.current = items;
-      setOverrides({ deltas: {}, removed: new Set() });
-    }
-  }, [items]);
+  // Adjust state when a prop changes — during render, not in an effect, so
+  // the reset paints together with the new server items (no flicker frame).
+  // "sent" deltas are dropped: the server has already saved them and the new
+  // items reflect that. "unsent" taps are kept so an in-flight debounce never
+  // flashes back to the old number.
+  const [prevItems, setPrevItems] = useState(items);
+  if (items !== prevItems) {
+    setPrevItems(items);
+    setOverrides((current) => {
+      const sent = { ...current.sent };
+      const unsent = { ...current.unsent };
+      for (const item of items) {
+        // Whatever the server saved (old quantity + sent delta) is now inside
+        // the new quantity, so drop only the sent part.
+        if (sent[item.id] !== undefined) delete sent[item.id];
+      }
+      return { sent, unsent, removed: current.removed };
+    });
+  }
+
+  // Effective delta per item = sent (saved, not yet reflected in props) + unsent.
+  const effectiveDelta = (id: string): number => (overrides.sent[id] ?? 0) + (overrides.unsent[id] ?? 0);
 
   const optimisticItems = items
     .filter((item) => !overrides.removed.has(item.id))
-    .map((item) =>
-      overrides.deltas[item.id] !== undefined
-        ? { ...item, quantity: Math.max(0.1, Number(item.quantity) + overrides.deltas[item.id]) }
-        : item,
-    );
+    .map((item) => {
+      const delta = effectiveDelta(item.id);
+      return delta !== 0 ? { ...item, quantity: Math.max(0.1, Number(item.quantity) + delta) } : item;
+    });
 
   function applyOverride(action: { kind: "quantity"; id: string; quantity: number } | { kind: "delete"; id: string }) {
     setOverrides((current) => {
-      const deltas = { ...current.deltas };
+      const unsent = { ...current.unsent };
       const removed = new Set(current.removed);
       if (action.kind === "delete") {
         removed.add(action.id);
       } else {
-        deltas[action.id] = (deltas[action.id] ?? 0) + action.quantity;
+        unsent[action.id] = (unsent[action.id] ?? 0) + action.quantity;
       }
-      return { deltas, removed };
+      return { sent: current.sent, unsent, removed };
+    });
+  }
+
+  /** When a debounced save completes, move that item's unsent delta into
+   * "sent" (saved, waiting for the refresh to confirm it). */
+  function markSent(id: string, batch: number) {
+    setOverrides((current) => {
+      const unsent = { ...current.unsent };
+      unsent[id] = (unsent[id] ?? 0) - batch;
+      const sent = { ...current.sent };
+      sent[id] = (sent[id] ?? 0) + batch;
+      return { sent, unsent, removed: current.removed };
     });
   }
 
@@ -103,7 +127,15 @@ export default function LocationSections({ items, code, today }: { items: Item[]
               </h2>
               <ul className="flex flex-col gap-2">
                 {here.map((item) => (
-                  <ItemRow key={item.id} item={item} code={code} today={today} onQuantityDelta={(id, delta) => applyOverride({ kind: "quantity", id, quantity: delta })} onRemove={() => applyOverride({ kind: "delete", id: item.id })} />
+                  <ItemRow
+                    key={item.id}
+                    item={item}
+                    code={code}
+                    today={today}
+                    onQuantityDelta={(id, delta) => applyOverride({ kind: "quantity", id, quantity: delta })}
+                    onRemove={() => applyOverride({ kind: "delete", id: item.id })}
+                    onBatchSent={(id, batch) => markSent(id, batch)}
+                  />
                 ))}
               </ul>
             </section>
@@ -142,12 +174,14 @@ function ItemRow({
   today,
   onQuantityDelta,
   onRemove,
+  onBatchSent,
 }: {
   item: Item;
   code: string;
   today: string;
   onQuantityDelta: (id: string, delta: number) => void;
   onRemove: () => void;
+  onBatchSent: (id: string, batch: number) => void;
 }) {
   const router = useRouter();
   const days = item.expires_on
@@ -157,7 +191,8 @@ function ItemRow({
   const amount = `${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""}`;
 
   // Accumulates unsent quantity taps for this item; flushed as ONE batched
-  // changeQuantityById call 600ms after the last tap.
+  // changeQuantityById call 600ms after the last tap. The batch then moves
+  // from "unsent" to "sent" in the shared override state.
   const pendingDelta = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -170,6 +205,7 @@ function ItemRow({
       const batch = pendingDelta.current;
       pendingDelta.current = 0;
       if (batch === 0) return;
+      onBatchSent(item.id, batch);
       changeQuantityById(code, item.id, batch)
         .then(() => router.refresh())
         .catch(() => router.refresh());
