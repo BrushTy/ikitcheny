@@ -158,17 +158,28 @@ function ItemRow({
         </div>
       </div>
       <div className="flex items-center gap-1.5">
+        {/* Each button is its own form so the submitter is never ambiguous
+            when one action is still pending and the user taps the other. */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const delta = Number(((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)?.value ?? 1);
-            run({ kind: "quantity", id: item.id, quantity: delta }, () => changeQuantityById(code, item.id, delta));
+            run({ kind: "quantity", id: item.id, quantity: -1 }, () => changeQuantityById(code, item.id, -1));
           }}
-          className="flex items-center gap-0.5"
         >
           <PendingButtons
             buttons={[
               { name: "delta", value: "-1", text: "−", ariaLabel: `Use one ${item.name}`, className: "h-7 w-7 rounded-lg bg-zinc-100 text-sm font-bold text-zinc-700 hover:bg-zinc-200" },
+            ]}
+          />
+        </form>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            run({ kind: "quantity", id: item.id, quantity: 1 }, () => changeQuantityById(code, item.id, 1));
+          }}
+        >
+          <PendingButtons
+            buttons={[
               { name: "delta", value: "1", text: "+", ariaLabel: `Add one ${item.name}`, className: "h-7 w-7 rounded-lg bg-green-50 text-sm font-bold text-green-800 hover:bg-green-100" },
             ]}
           />
@@ -176,14 +187,23 @@ function ItemRow({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            const status = (((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)?.value ?? "used") as "used" | "wasted";
-            run({ kind: "finish", id: item.id, status }, () => finishItemById(code, item.id, status));
+            run({ kind: "finish", id: item.id, status: "used" }, () => finishItemById(code, item.id, "used"));
           }}
-          className="flex items-center gap-1"
         >
           <PendingButtons
             buttons={[
               { name: "status", value: "used", text: "Eaten", className: "rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-800" },
+            ]}
+          />
+        </form>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            run({ kind: "finish", id: item.id, status: "wasted" }, () => finishItemById(code, item.id, "wasted"));
+          }}
+        >
+          <PendingButtons
+            buttons={[
               { name: "status", value: "wasted", text: "Thrown", className: "rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600" },
             ]}
           />
