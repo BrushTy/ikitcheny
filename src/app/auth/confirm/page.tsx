@@ -9,6 +9,11 @@ const errorText =
  * ("use client" is inherited from the app root), so window is available at
  * first render and no effect is needed. */
 function readParams() {
+  // During build-time prerender there is no window; use safe defaults so the
+  // page exports cleanly and the client render reads the real params.
+  if (typeof window === "undefined") {
+    return { tokenHash: null, type: null, next: "/", invalid: false };
+  }
   const params = new URLSearchParams(window.location.search);
   const tokenHash = params.get("token_hash");
   const type = params.get("type");
