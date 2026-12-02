@@ -71,13 +71,24 @@ export default function LoginPage() {
   useEffect(() => {
     const supabase = createAuthClient();
     supabase.auth.getUser().then(({ data }) => {
-      // /auth/callback sends failed Google or email-link sign-ins here.
-      if (!data.user && new URLSearchParams(window.location.search).get("error")) {
-        setError(
-          "That sign-in link didn't work. It may have expired or been opened in a different browser. If you confirmed your email, sign in with your password below.",
-        );
-      }
-      if (data.user) {
+      // /auth/callback sends the results of sign-in links here.
+      const query = new URLSearchParams(window.location.search);
+      if (!data.user) {
+        // PKCE sign-up link opened in another browser: Supabase already
+        // confirmed the email even though the exchange failed.
+        if (query.get("confirmed") === "1") {
+          setMode("signin");
+          setInfo("Your email is confirmed! Sign in with your password to continue.");
+        } else if (window.location.hash.includes("error_code=otp_expired")) {
+          setError(
+            "This link was already used or has expired. If you already confirmed your email, just sign in with your password. Otherwise, sign up again to get a new link.",
+          );
+        } else if (query.get("error")) {
+          setError(
+            "That sign-in link didn't work. It may have expired or been opened in a different browser. If you confirmed your email, sign in with your password below.",
+          );
+        }
+      } else {
         setLoggedIn(true);
         setName(
           data.user.user_metadata?.full_name ??
@@ -120,7 +131,9 @@ export default function LoginPage() {
       options: {
         data: { username, full_name: username },
         // The confirmation email links here; the callback signs them in.
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=/`,
+        // from=signup lets the callback show "email confirmed" if the link
+        // is opened in another browser (PKCE can't exchange there).
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/&from=signup`,
       },
     });
     setBusy(false);
@@ -156,7 +169,12 @@ export default function LoginPage() {
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: pendingEmail,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/` },
+      options: {
+        // The confirmation email links here; the callback signs them in.
+        // from=signup lets the callback show "email confirmed" if the link
+        // is opened in another browser (PKCE can't exchange there).
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/&from=signup`,
+      },
     });
     setBusy(false);
     if (error) {
@@ -332,6 +350,7 @@ export default function LoginPage() {
               {busy ? "Signing in…" : "Sign in"}
             </button>
             {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+            {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
           </form>
         )}
 

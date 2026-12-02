@@ -13,6 +13,9 @@ export async function GET(request: NextRequest) {
   const rawNext = searchParams.get("next") ?? "/";
   const next =
     rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\") ? rawNext : "/";
+  // Sign-up emails pass from=signup so a failed exchange can still tell the
+  // user their email was confirmed (PKCE links only work in the signup browser).
+  const from = searchParams.get("from");
 
   // The redirect response carries the session cookies set by the client
   // below — otherwise the browser would follow the redirect without a
@@ -39,6 +42,12 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       return redirectUrl;
+    }
+    // PKCE sign-up links only exchange in the browser that signed up. If the
+    // link was opened elsewhere, Supabase has already confirmed the email —
+    // send them to sign in instead of a generic error.
+    if (from === "signup") {
+      return NextResponse.redirect(`${origin}/login?confirmed=1`);
     }
   }
 
