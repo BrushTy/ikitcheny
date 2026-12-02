@@ -69,7 +69,7 @@ export default async function TodaysPlan({ code, items }: { code: string; items:
               </p>
               {fav && missing.length > 0 && (
                 <div className="mt-2">
-                  <MissingListButtons code={code} meal={fav} missing={missing} />
+                  <MissingListButtons code={code} missing={missing} />
                 </div>
               )}
             </div>

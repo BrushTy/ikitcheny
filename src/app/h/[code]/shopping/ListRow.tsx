@@ -29,8 +29,6 @@ export default function ListRow({
   const [addedSpot, setAddedSpot] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const busy = status === "busy";
-
   function toggle(boughtNow: boolean) {
     const fd = new FormData();
     fd.set("code", code);

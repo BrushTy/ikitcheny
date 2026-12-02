@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { addToList, cookRecipe, type FavouriteMeal, type FavouriteIngredient } from "@/app/actions";
 
 /** Adds the missing ingredients of a favourite to the household shopping list. */
-export default function MissingListButtons({ code, meal, missing }: { code: string; meal: FavouriteMeal; missing: FavouriteIngredient[] }) {
+export default function MissingListButtons({ code, missing }: { code: string; missing: FavouriteIngredient[] }) {
   const [added, setAdded] = useState(false);
   const [busy, setBusy] = useState(false);
 

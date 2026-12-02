@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import RemoveFavouriteButton from "./RemoveFavouriteButton";
 import MissingListButtons, { CookFavouriteButton } from "./MissingListButtons";
 import { getActiveItems, getHousehold, type Item } from "@/lib/data";
-import type { FavouriteIngredient, FavouriteMeal } from "@/app/actions";
+import type { FavouriteIngredient } from "@/app/actions";
 import { getFavourites } from "@/app/actions";
 import NavPill from "@/app/NavPill";
 
@@ -100,7 +100,7 @@ async function Favourites({ code }: { code: string }) {
               )}
 
               <div className="mt-3 flex flex-col gap-2">
-                {missing.length > 0 && <MissingListButtons code={code} meal={meal} missing={missing.map((line) => line.ingredient)} />}
+                {missing.length > 0 && <MissingListButtons code={code} missing={missing.map((line) => line.ingredient)} />}
                 <CookFavouriteButton code={code} meal={meal} deductions={cookable} />
               </div>
             </li>

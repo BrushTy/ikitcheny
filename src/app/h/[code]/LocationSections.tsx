@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { LOCATIONS } from "@/lib/locations";
 import type { Item } from "@/lib/data";
 import { useRouter } from "next/navigation";
 import { changeQuantityById, deleteItemById, finishItemById } from "@/app/actions";
-import PendingButtons from "./ItemActionButtons";
 import EditItemForm from "./EditItemForm";
 
 const LABELS: Record<string, string> = {
