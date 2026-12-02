@@ -232,6 +232,7 @@ Use realistic quantities that one cooking session would consume. Keep steps shor
  * this household. */
 export async function editItem(formData: FormData) {
   const household = await requireHousehold(formData);
+  await requireMember(household);
 
   const name = text(formData, "name", 80);
   if (!name) throw new Error("Give the item a name.");
@@ -256,15 +257,15 @@ export async function editItem(formData: FormData) {
   refresh();
 }
 
-/** Regenerates a household's invite code (rotate link). The old link dies
- * immediately; items, favourites and routine are untouched. The caller must
- * already know the current code (the page passes it), which is itself the
- * authorization: only someone holding the live link can rotate it. */
+/** Regenerates a household's invite code (rotate link). Owner only — the old
+ * link dies immediately and a recovery code is issued; items, favourites and
+ * routine are untouched. Members see the security card without the button. */
 export async function resetInviteCode(
   code: string,
 ): Promise<{ inviteCode: string; recoveryCode: string }> {
   const household = await getHousehold(code.slice(0, 20));
   if (!household) throw new Error("Household not found. Check your link.");
+  await requireOwner(household);
 
   const inviteCode = randomBytes(9).toString("base64url"); // 12 chars, same as createHousehold
   const recoveryCode = randomBytes(6).toString("base64url"); // 8 chars, shown once to the owner
@@ -327,6 +328,7 @@ export async function buyListEntry(formData: FormData): Promise<void> {
  * "Thrown" it does not count towards the food-waste tracker. */
 export async function deleteItem(formData: FormData) {
   const household = await requireHousehold(formData);
+  await requireMember(household);
 
   const { error } = await db()
     .from("items")

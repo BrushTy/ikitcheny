@@ -126,10 +126,10 @@ export default function YourHouses() {
               onClick={() => router.push(`/h/${house.code}`)}
               className="flex min-w-0 flex-1 items-center justify-between rounded-xl border border-zinc-200 px-3 py-2.5 text-left hover:border-green-600"
             >
-              <span className="truncate font-medium">
-                🏠 {house.name}
+              <span className="flex min-w-0 items-center">
+                <span className="truncate">🏠 {house.name}</span>
                 {house.owned && (
-                  <span className="ml-1.5 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-zinc-100">
+                  <span className="ml-1.5 shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-zinc-100">
                     Owner
                   </span>
                 )}
