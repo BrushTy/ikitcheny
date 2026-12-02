@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { createAuthClient } from "@/lib/auth-client";
 
-/** Account chip for the homepage: shows "Sign in" when logged out, or the
- * user's name with a Sign out button when logged in. */
+/** Account chip for the homepage: hidden for guests. Logged-in users see
+ * their name + Sign out. */
 export default function AccountChip() {
   const [user, setUser] = useState<{ label: string } | null>(null);
   const [ready, setReady] = useState(false);
@@ -33,16 +33,8 @@ export default function AccountChip() {
 
   if (!ready) return null;
 
-  if (!user) {
-    return (
-      <a
-        href="/login"
-        className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-800 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 active:scale-95 dark:bg-zinc-100 dark:text-zinc-800"
-      >
-        Sign in
-      </a>
-    );
-  }
+  // Guests see nothing here — house links are the way in for them.
+  if (!user) return null;
 
   return (
     <div className="inline-flex items-center gap-2">
