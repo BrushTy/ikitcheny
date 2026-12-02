@@ -2,16 +2,15 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { removeListEntry, toggleBought } from "@/app/actions";
 import AddToListForm from "./AddToListForm";
+import ListRow from "./ListRow";
 import NavPill from "@/app/NavPill";
 import { getHousehold, getShoppingList } from "@/lib/data";
 
 export default function ShoppingPage({ params }: PageProps<"/h/[code]/shopping">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-2xl">
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
       <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your list…</p>}>
-        {params.then(({ code }) => (
-          <ShoppingList code={code} />
-        ))}
+        {params.then(({ code }) => <ShoppingList code={code} />)}
       </Suspense>
     </main>
   );
@@ -30,75 +29,48 @@ async function ShoppingList({ code }: { code: string }) {
       <header>
         <NavPill href={`/h/${code}`} back>Back to kitchen</NavPill>
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="text-2xl font-bold">Shopping list</h1>
+        <h1 className="text-2xl font-bold">🛒 Shopping list</h1>
         <p className="mt-1 text-sm text-zinc-600">
-          {toBuy.length} to buy · {bought.length} in the trolley
+          {household.name} · {toBuy.length} to buy · {bought.length} in the trolley
         </p>
       </header>
 
-      <AddToListForm code={code} />
+      {/* Desktop: add form on the left, lists on the right. Phone stacks. */}
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
+        <div className="flex flex-col gap-4">
+          <AddToListForm code={code} />
 
-      {toBuy.length === 0 && bought.length === 0 && (
-        <p className="rounded-2xl border border-sky-200 bg-sky-50 p-6 text-center text-zinc-500">Nothing on the list yet.</p>
-      )}
+          {toBuy.length === 0 && bought.length === 0 && (
+            <p className="rounded-2xl bg-white p-6 text-center text-zinc-500 shadow-sm dark:bg-zinc-100">
+              Nothing on the list yet.
+            </p>
+          )}
+        </div>
 
-      {toBuy.length > 0 && (
-        <section>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-zinc-500">To buy</h2>
-          <ul className="flex flex-col gap-2">
-            {toBuy.map((entry) => (
-              <ListRow key={entry.id} code={code} id={entry.id} name={entry.name} addedBy={entry.added_by} bought={false} />
-            ))}
-          </ul>
-        </section>
-      )}
+        <div className="flex flex-col gap-4 lg:sticky lg:top-6">
+          {toBuy.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">To buy</h2>
+              <ul className="flex flex-col gap-2">
+                {toBuy.map((entry) => (
+                  <ListRow key={entry.id} code={code} id={entry.id} name={entry.name} addedBy={entry.added_by} bought={false} />
+                ))}
+              </ul>
+            </section>
+          )}
 
-      {bought.length > 0 && (
-        <section>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-zinc-500">In the trolley</h2>
-          <ul className="flex flex-col gap-2">
-            {bought.map((entry) => (
-              <ListRow key={entry.id} code={code} id={entry.id} name={entry.name} addedBy={entry.added_by} bought={true} />
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
-  );
-}
-
-function ListRow({
-  code,
-  id,
-  name,
-  addedBy,
-  bought,
-}: {
-  code: string;
-  id: string;
-  name: string;
-  addedBy: string | null;
-  bought: boolean;
-}) {
-  return (
-    <li className={`flex items-center gap-3 rounded-xl border p-3 shadow-sm ${bought ? "border-zinc-200 bg-white" : "border-sky-200 bg-sky-50"}`}>
-      <div className="min-w-0 flex-1">
-        <p className={`truncate font-medium ${bought ? "text-zinc-400 line-through" : ""}`}>{name}</p>
-        {addedBy && <p className="text-xs text-zinc-500">added by {addedBy}</p>}
+          {bought.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">In the trolley</h2>
+              <ul className="flex flex-col gap-2">
+                {bought.map((entry) => (
+                  <ListRow key={entry.id} code={code} id={entry.id} name={entry.name} addedBy={entry.added_by} bought={true} />
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       </div>
-      <form action={toggleBought} className="flex gap-1">
-        <input type="hidden" name="code" value={code} />
-        <input type="hidden" name="id" value={id} />
-        <input type="hidden" name="bought" value={bought ? "false" : "true"} />
-        <button className="rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-semibold text-green-800">
-          {bought ? "Unbuy" : "Got it"}
-        </button>
-      </form>
-      <form action={removeListEntry}>
-        <input type="hidden" name="code" value={code} />
-        <input type="hidden" name="id" value={id} />
-        <button className="rounded-lg bg-zinc-100 px-2.5 py-1.5 text-xs font-semibold text-zinc-600">Remove</button>
-      </form>
-    </li>
+    </div>
   );
 }

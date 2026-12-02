@@ -241,6 +241,33 @@ export async function editItem(formData: FormData) {
   refresh();
 }
 
+/** "Got it" on the shopping list: marks the entry bought and adds the item
+ * to the kitchen (quantity 1, same buyer). */
+export async function buyListEntry(formData: FormData): Promise<void> {
+  const household = await requireHousehold(formData);
+  const name = text(formData, "name", 80);
+  const id = text(formData, "id", 40);
+  const location = text(formData, "location", 10) as Location;
+  if (!name) throw new Error("Missing item name.");
+
+  const { error: itemError } = await db().from("items").insert({
+    household_id: household.id,
+    name,
+    quantity: 1,
+    location: LOCATIONS.includes(location) ? location : "fridge",
+    added_by: text(formData, "added_by", 40) || null,
+  });
+  if (itemError) throw new Error(`Could not add to kitchen: ${itemError.message}`);
+
+  const { error: boughtError } = await db()
+    .from("shopping_list")
+    .update({ bought: true })
+    .eq("id", id)
+    .eq("household_id", household.id);
+  if (boughtError) throw new Error(`Could not update shopping list: ${boughtError.message}`);
+  refresh();
+}
+
 /** Removes an item completely — for entries added by mistake. Unlike
  * "Thrown" it does not count towards the food-waste tracker. */
 export async function deleteItem(formData: FormData) {

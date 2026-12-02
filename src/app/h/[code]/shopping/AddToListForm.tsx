@@ -50,13 +50,13 @@ export default function AddToListForm({ code }: { code: string }) {
 
   return (
     <>
-      <form onSubmit={onSubmit} className="flex flex-col gap-2 rounded-2xl border border-sky-200 bg-sky-50 p-4 shadow-sm">
+      <form onSubmit={onSubmit} className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-100">
         <input type="hidden" name="code" value={code} />
-        <input name="name" required maxLength={80} placeholder="What to buy, e.g. Eggs" className="rounded-lg border border-zinc-300 px-3 py-2.5" />
-        <input name="added_by" maxLength={40} placeholder="Your name (optional)" className="rounded-lg border border-zinc-300 px-3 py-2.5" />
+        <input name="name" required maxLength={80} placeholder="What to buy, e.g. Eggs" className="rounded-lg border border-zinc-300 bg-white px-3 py-2.5 dark:bg-transparent" />
+        <input name="added_by" maxLength={40} placeholder="Your name (optional)" className="rounded-lg border border-zinc-300 bg-white px-3 py-2.5 dark:bg-transparent" />
         <button
           disabled={adding}
-          className="rounded-lg bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+          className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
         >
           {adding ? "Adding…" : "Add to list"}
         </button>
