@@ -19,24 +19,34 @@ const LABELS: Record<string, string> = {
 export default function LocationSections({ items, code, today }: { items: Item[]; code: string; today: string }) {
   const [selected, setSelected] = useState("all");
 
-  type Action =
-    | { kind: "quantity"; id: string; quantity: number }
-    | { kind: "finish"; id: string; status: "used" | "wasted" }
-    | { kind: "delete"; id: string };
+  // Persistent optimistic overrides: quantity deltas and removals applied
+  // locally so buttons feel instant. They survive server re-renders and are
+  // dropped only when fresh server data confirms the change.
+  const [overrides, setOverrides] = useState<{
+    deltas: Record<string, number>;
+    removed: Set<string>;
+  }>({ deltas: {}, removed: new Set() });
 
-  const [optimisticItems, applyOptimistic] = useOptimistic(
-    items,
-    (current: Item[], action: Action): Item[] =>
-      current
-        .filter((item) => !(action.kind === "delete" && item.id === action.id))
-        .map((item) => {
-          if (item.id !== action.id) return item;
-          if (action.kind === "quantity") return { ...item, quantity: Math.max(0.1, Number(item.quantity) + action.quantity) };
-          // finish: the item leaves the active list entirely
-          return item;
-        })
-        .filter((item) => !(action.kind === "finish" && item.id === action.id)),
-  );
+  const optimisticItems = items
+    .filter((item) => !overrides.removed.has(item.id))
+    .map((item) =>
+      overrides.deltas[item.id] !== undefined
+        ? { ...item, quantity: Math.max(0.1, Number(item.quantity) + overrides.deltas[item.id]) }
+        : item,
+    );
+
+  function applyOverride(action: { kind: "quantity"; id: string; quantity: number } | { kind: "delete"; id: string }) {
+    setOverrides((current) => {
+      const deltas = { ...current.deltas };
+      const removed = new Set(current.removed);
+      if (action.kind === "delete") {
+        removed.add(action.id);
+      } else {
+        deltas[action.id] = (deltas[action.id] ?? 0) + action.quantity;
+      }
+      return { deltas, removed };
+    });
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -83,7 +93,7 @@ export default function LocationSections({ items, code, today }: { items: Item[]
           column per spot — narrow cards were unreadable. */}
       <ul className="flex flex-col gap-2">
         {here.map((item) => (
-          <ItemRow key={item.id} item={item} code={code} today={today} onAction={applyOptimistic} />
+          <ItemRow key={item.id} item={item} code={code} today={today} onAction={applyOverride} />
         ))}
       </ul>
             </section>
@@ -128,7 +138,7 @@ function ItemRow({
   item: Item;
   code: string;
   today: string;
-  onAction: (action: OptimisticAction) => void;
+  onAction: (action: { kind: "quantity"; id: string; quantity: number } | { kind: "delete"; id: string }) => void;
 }) {
   const [, startTransition] = useTransition();
   const days = item.expires_on
@@ -137,7 +147,10 @@ function ItemRow({
   const state = days === null ? "unknown" : days < 0 ? "expired" : days === 0 ? "today" : days <= 2 ? "soon" : "ok";
   const amount = `${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""}`;
 
-  function run(action: OptimisticAction, serverAction: () => Promise<void>) {
+  function run(
+    action: { kind: "quantity"; id: string; quantity: number } | { kind: "delete"; id: string },
+    serverAction: () => Promise<void>,
+  ) {
     startTransition(() => {
       onAction(action);
       void serverAction().catch(() => {
@@ -187,7 +200,7 @@ function ItemRow({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            run({ kind: "finish", id: item.id, status: "used" }, () => finishItemById(code, item.id, "used"));
+            void finishItemById(code, item.id, "used");
           }}
         >
           <PendingButtons
@@ -199,7 +212,7 @@ function ItemRow({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            run({ kind: "finish", id: item.id, status: "wasted" }, () => finishItemById(code, item.id, "wasted"));
+            void finishItemById(code, item.id, "wasted");
           }}
         >
           <PendingButtons
