@@ -9,6 +9,9 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 ## What works so far
 
 - Create a household and get a private link to share with housemates
+- Accounts: sign in with email + password or Google, email confirmation links, forgot-password reset, and an account page where you can change your display name
+- House membership: owners and members, claim an unowned house, join with a link, leave, and a protected main owner
+- Members can be told apart even with the same name — masked emails (e.g. `nab•••shf@gmail.com`) show next to names
 - Add items with quantity, location (fridge, freezer, pantry), expiry date and who added them
 - Items sorted by expiry, with "Use these first" for anything expiring within two days
 - Mark items as eaten or thrown away, with running counts of each
@@ -19,7 +22,7 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 ## Run it locally
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In Supabase, open **SQL Editor**, paste the contents of `supabase/migrations/0001_init.sql`, and run it.
+2. In Supabase, open **SQL Editor** and run **ALL migrations in `supabase/migrations` in order** (`0001_init.sql` through `0007_main_owner.sql`).
 3. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API** in Supabase.
 4. Install and start:
 
@@ -29,6 +32,14 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
    ```
 
 5. Open <http://localhost:3000>.
+
+### Supabase setup
+
+- Enable **custom SMTP** (Authentication → SMTP) so confirmation and reset emails are actually delivered.
+- The **Confirm signup** template must link to `/auth/confirm?type=email&next=/`, and the **Reset password** template to `/auth/confirm?type=recovery&next=/reset-password`.
+- Email links expire after 5 minutes.
+- **Site URL**: `https://ikitcheny.vercel.app`
+- **Redirect URLs**: `https://ikitcheny.vercel.app/**` and `http://localhost:3000/**`
 
 ## Stack
 

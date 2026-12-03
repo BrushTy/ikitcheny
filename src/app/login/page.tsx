@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/lib/auth-client";
+import { friendlyAuthError } from "@/lib/authErrors";
 
 type Mode = "signin" | "signup";
 type Stage = "form" | "verify" | "forgot";
@@ -154,7 +155,7 @@ export default function LoginPage() {
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext())}` },
     });
     if (error) {
-      setError(error.message);
+      setError(friendlyAuthError(error.message));
       setBusy(false);
     }
   }
@@ -184,7 +185,7 @@ export default function LoginPage() {
     setBusy(false);
 
     if (error) {
-      setError(error.message);
+      setError(friendlyAuthError(error.message));
       return;
     }
     // Supabase returns a user with no identities (and sends no email) when the
@@ -223,7 +224,7 @@ export default function LoginPage() {
     });
     setBusy(false);
     if (error) {
-      setError(error.message);
+      setError(friendlyAuthError(error.message));
       return;
     }
     setInfo("Sent again. Check your inbox (and spam).");
@@ -243,7 +244,7 @@ export default function LoginPage() {
     setBusy(false);
 
     if (error) {
-      setError(error.message);
+      setError(friendlyAuthError(error.message));
       return;
     }
     // Send them to their original destination (e.g. a house page that asked
@@ -267,9 +268,9 @@ export default function LoginPage() {
     const { error } = await supabase.auth.resetPasswordForEmail(email);
     setBusy(false);
     setInfo(
-      "If an account exists for that email, we've sent a link to reset your password.",
+      "If an account exists for that email, we've sent a link to reset your password. It expires in 5 minutes.",
     );
-    if (error) setError(error.message);
+    if (error) setError(friendlyAuthError(error.message));
   }
 
   async function signOut() {
@@ -345,7 +346,7 @@ export default function LoginPage() {
           <h1 className="mt-2 text-3xl font-bold">Check your email</h1>
           <p className="mt-2 text-sm text-zinc-600">
             We sent a confirmation link to <span className="font-semibold">{pendingEmail}</span>. Open it on this
-            device to finish signing up — you&apos;ll be signed in automatically.
+            device to finish signing up — you&apos;ll be signed in automatically. The link expires in 5 minutes.
           </p>
         </div>
         <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
@@ -384,7 +385,7 @@ export default function LoginPage() {
         </h1>
         <p className="mt-2 text-sm text-zinc-600">
           {mode === "signin"
-            ? "Sign in to manage your kitchen — delete, edit and reset need an account."
+            ? "Sign in to join a house and manage it with your housemates."
             : "Create an account to unlock full management of your kitchens."}
         </p>
       </div>
@@ -506,8 +507,8 @@ export default function LoginPage() {
         </p>
 
         <p className="text-center text-xs text-zinc-400">
-          Viewing and adding items works without signing in — an account is only needed to manage (delete, edit,
-          reset).
+          Anyone with a house link can view and add items. Join the house (signed in) to edit or delete, and only
+          owners can reset the link.
         </p>
       </div>
     </main>

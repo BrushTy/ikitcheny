@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/lib/auth-client";
+import { friendlyAuthError } from "@/lib/authErrors";
 
 const field =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 dark:bg-transparent";
@@ -81,7 +83,7 @@ export default function ResetPasswordPage() {
     setBusy(false);
 
     if (error) {
-      setError(error.message);
+      setError(friendlyAuthError(error.message));
       return;
     }
     setSuccess(true);
@@ -95,9 +97,9 @@ export default function ResetPasswordPage() {
         <p className="text-4xl">🔑</p>
         <h1 className="text-2xl font-bold">This reset link has expired</h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">Request a new one.</p>
-        <a href="/login" className="mt-2 text-sm font-semibold text-green-700 underline">
+        <Link href="/login" className="mt-2 text-sm font-semibold text-green-700 underline">
           Back to sign in
-        </a>
+        </Link>
       </main>
     );
   }
