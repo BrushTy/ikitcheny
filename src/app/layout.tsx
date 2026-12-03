@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ViewTransition } from "react";
 import "./globals.css";
 import ThemeToggle from "./ThemeToggle";
 
@@ -41,7 +42,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body className="min-h-full flex flex-col">
-        {children}
+        {/* Crossfade route changes (~180ms, tuned in globals.css). Theme
+            toggle stays outside so it never participates in the snapshot. */}
+        <ViewTransition default="auto">{children}</ViewTransition>
         <ThemeToggle />
       </body>
     </html>

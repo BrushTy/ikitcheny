@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import AddItemForm from "./AddItemForm";
 import WhatToCook from "./WhatToCook";
@@ -71,12 +71,17 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
     .map((item) => `${item.id.slice(0, 8)} ${item.name} (${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""})`);
 
   return (
-    <div className="flex flex-col gap-6">
+    <ViewTransition enter="content-enter" default="none">
+      <div className="flex flex-col gap-6">
       <header>
         <NavPill href="/" back>← All houses</NavPill>
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold">{household.name}</h1>
+          {/* Same name as the house name on the shopping/favourites/routine
+              pages: it stays put while the rest of the page crossfades. */}
+          <ViewTransition name="house-name" default="none">
+            <h1 className="text-2xl font-bold">{household.name}</h1>
+          </ViewTransition>
           {/* The invite link is for people in the house — guests and signed-in
               non-members don't see it. */}
           {(role === "owner" || role === "member") && <ShareHouse code={code} name={household.name} />}
@@ -156,5 +161,6 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
         </div>
       </div>
     </div>
+    </ViewTransition>
   );
 }

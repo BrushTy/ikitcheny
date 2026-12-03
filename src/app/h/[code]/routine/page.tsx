@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import SlotPicker from "./SlotPicker";
 import { getFavourites, getRoutine, clearRoutineSlot } from "@/app/actions";
@@ -30,13 +30,17 @@ async function Routine({ code }: { code: string }) {
   const planned = new Map(routine.map((entry) => [`${entry.dayOfWeek}-${entry.meal}`, entry]));
 
   return (
+    <ViewTransition enter="content-enter" default="none">
     <div className="flex flex-col gap-4">
       <header>
         <NavPill href={`/h/${code}`} back>Back to kitchen</NavPill>
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="text-2xl font-bold">Weekly routine</h1>
+        {/* Shared with the house name on the kitchen page. */}
+        <ViewTransition name="house-name" default="none">
+          <h1 className="text-2xl font-bold">{household.name}</h1>
+        </ViewTransition>
         <p className="mt-1 text-sm text-zinc-600">
-          Plan your favourite meals for each day. Tap a slot to pick, again to change.
+          📅 Weekly routine · plan your favourite meals for each day. Tap a slot to pick, again to change.
         </p>
         <div className="mt-3 flex gap-2">
           <NavPill href={`/h/${code}/favourites`}>★ Favourites</NavPill>
@@ -99,5 +103,6 @@ async function Routine({ code }: { code: string }) {
       </div>
       )}
     </div>
+    </ViewTransition>
   );
 }

@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import AddToListForm from "./AddToListForm";
 import ListRow from "./ListRow";
@@ -29,15 +29,19 @@ async function ShoppingList({ code }: { code: string }) {
   const myName = user ? getDisplayName(user) : null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <NavPill href={`/h/${code}`} back>Back to kitchen</NavPill>
-        <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="text-2xl font-bold">🛒 Shopping list</h1>
-        <p className="mt-1 text-sm text-zinc-600">
-          {household.name} · {toBuy.length} to buy · {bought.length} in the trolley
-        </p>
-      </header>
+    <ViewTransition enter="content-enter" default="none">
+      <div className="flex flex-col gap-6">
+        <header>
+          <NavPill href={`/h/${code}`} back>Back to kitchen</NavPill>
+          <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
+          {/* Shared with the house name on the kitchen page. */}
+          <ViewTransition name="house-name" default="none">
+            <h1 className="text-2xl font-bold">{household.name}</h1>
+          </ViewTransition>
+          <p className="mt-1 text-sm text-zinc-600">
+            🛒 Shopping list · {toBuy.length} to buy · {bought.length} in the trolley
+          </p>
+        </header>
 
       {/* Desktop: add form on the left, lists on the right. Phone stacks. */}
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
@@ -76,5 +80,6 @@ async function ShoppingList({ code }: { code: string }) {
         </div>
       </div>
     </div>
+    </ViewTransition>
   );
 }

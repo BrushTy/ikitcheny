@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import RemoveFavouriteButton from "./RemoveFavouriteButton";
 import MissingListButtons, { CookFavouriteButton } from "./MissingListButtons";
@@ -27,12 +27,16 @@ async function Favourites({ code }: { code: string }) {
   const byId = new Map(items.map((item) => [item.id, item]));
 
   return (
+    <ViewTransition enter="content-enter" default="none">
     <div className="flex flex-col gap-6">
       <header>
         <NavPill href={`/h/${code}`} back>Back to kitchen</NavPill>
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="text-2xl font-bold">Favourite meals</h1>
-        <p className="mt-1 text-sm text-zinc-600">Saved by the whole house, ready to cook again.</p>
+        {/* Shared with the house name on the kitchen page. */}
+        <ViewTransition name="house-name" default="none">
+          <h1 className="text-2xl font-bold">{household.name}</h1>
+        </ViewTransition>
+        <p className="mt-1 text-sm text-zinc-600">★ Favourite meals · saved by the whole house, ready to cook again.</p>
       </header>
 
       {favourites.length === 0 && (
@@ -108,5 +112,6 @@ async function Favourites({ code }: { code: string }) {
         })}
       </ul>
     </div>
+    </ViewTransition>
   );
 }

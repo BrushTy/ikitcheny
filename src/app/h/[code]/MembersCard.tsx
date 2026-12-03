@@ -33,7 +33,10 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
   }, [code, role]);
 
   if (role === "guest" || role === "outsider") return null;
-  if (!members || members.length === 0) return null;
+  // While the members list is in flight, keep a small skeleton in the same
+  // card footprint so the card doesn't pop in from nothing.
+  if (!members) return <MembersSkeleton />;
+  if (members.length === 0) return null;
 
   async function act(target: NonNullable<Pending>, run: () => Promise<{ ok: true } | { ok: false; error: string }>) {
     setBusy(true);
@@ -98,7 +101,7 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
   }
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-100">
+    <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-100 fade-in-on-load">
       <p className="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
         👥 Members
       </p>
@@ -167,6 +170,17 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
         })}
       </ul>
       {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
+    </div>
+  );
+}
+
+/** Same card shape as the loaded members list, softly pulsing. */
+function MembersSkeleton() {
+  return (
+    <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-100">
+      <div className="h-3 w-24 animate-pulse rounded-md bg-zinc-200" />
+      <div className="mt-2 h-10 w-full animate-pulse rounded-md bg-zinc-200" />
+      <div className="mt-2 h-10 w-full animate-pulse rounded-md bg-zinc-200" />
     </div>
   );
 }

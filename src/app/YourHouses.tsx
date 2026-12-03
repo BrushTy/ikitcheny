@@ -134,13 +134,14 @@ export default function YourHouses() {
     );
   }
 
-  // Still checking the session — render nothing yet.
-  if (signedIn === null) return null;
+  // Still checking the session — a small skeleton keeps the card's footprint
+  // so nothing jumps when the real list appears.
+  if (signedIn === null) return <HousesSkeleton />;
 
   // Signed in: only this account's houses.
-  if (!accountHouses) return null;
+  if (!accountHouses) return <HousesSkeleton />;
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm">
+    <div className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm fade-in-on-load">
       <p className="text-sm font-semibold uppercase tracking-wider text-green-700">{userLabel}&apos;s houses</p>
       {accountHouses.length === 0 ? (
         <p className="text-sm text-zinc-500">You&apos;re not in any houses yet.</p>
@@ -170,6 +171,18 @@ export default function YourHouses() {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** Same card shape as the loaded list, softly pulsing, so the card doesn't
+ * pop in from nothing once the session and houses resolve. */
+function HousesSkeleton() {
+  return (
+    <div className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm">
+      <div className="h-3 w-28 animate-pulse rounded-md bg-zinc-200" />
+      <div className="h-[46px] w-full animate-pulse rounded-xl bg-zinc-200" />
+      <div className="h-[46px] w-full animate-pulse rounded-xl bg-zinc-200" />
     </div>
   );
 }
