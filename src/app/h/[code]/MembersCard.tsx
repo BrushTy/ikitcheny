@@ -16,21 +16,22 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (role === "guest") return;
+    if (role === "guest" || role === "outsider") return;
     getHouseMembers(code)
       .then(setMembers)
       .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load members."));
   }, [code, role]);
 
-  if (role === "guest") return null;
+  if (role === "guest" || role === "outsider") return null;
   if (error) return null;
-  if (!members) return null;
+  if (!members || members.length === 0) return null;
 
   async function remove(userId: string) {
     setBusy(true);
     setError(null);
     try {
       await removeMember(code, userId);
+      setMembers((prev) => prev?.filter((m) => m.userId !== userId) ?? prev);
       setConfirmId(null);
       router.refresh();
     } catch (e) {
