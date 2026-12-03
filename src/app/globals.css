@@ -130,6 +130,7 @@ body {
 ::view-transition-new(*) {
   animation-name: vt-route-in;
   animation-delay: 60ms;
+  animation-fill-mode: both;
 }
 
 @keyframes vt-route-out {
