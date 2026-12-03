@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import AppHeader from "@/components/AppHeader";
 import AdminNav from "@/features/admin/components/AdminNav";
-import { requireAdmin } from "@/database/auth-server";
+import { isAdmin, requireAdmin } from "@/database/auth-server";
 
-// Keep every admin page out of search engines.
-export const metadata: Metadata = {
-  title: "Admin · iKitcheny",
-  robots: { index: false, follow: false },
-};
+// Keep every admin page out of search engines, and give the tab a generic
+// title for non-admins: they get a 404 and shouldn't see "Admin" in the tab.
+// (metadata + generateMetadata can't both be exported, so robots lives here.)
+export async function generateMetadata(): Promise<Metadata> {
+  // The session read only makes sense per request; stop prerendering first.
+  await connection();
+  const admin = await isAdmin();
+  return { title: admin ? "Admin · iKitcheny" : "iKitcheny", robots: { index: false, follow: false } };
+}
 
 /** Shared shell for /admin/*. requireAdmin() runs on the server for every
  * page in this segment (pages call it again inside Suspense too, so the
  * guard covers streamed content as well). Non-admins get a 404. */
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  await connection();
   await requireAdmin();
   return (
     <>

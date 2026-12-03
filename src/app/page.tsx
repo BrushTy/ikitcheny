@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import YourHouses from "@/features/household/components/YourHouses";
 import { isConfigured } from "@/database/client";
 import AppHeader from "@/components/AppHeader";
@@ -100,6 +101,9 @@ async function SessionGate({
 }: {
   children: (signedIn: boolean) => React.ReactNode;
 }) {
+  // The session read depends on per-request cookies; declare the request
+  // connection first so prerendering stops here instead of choking on it.
+  await connection();
   const user = await getSignedInUser();
   return <>{children(user !== null)}</>;
 }
