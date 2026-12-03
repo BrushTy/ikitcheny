@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef } from "react";
 import { addItem } from "@/app/actions";
 import { LOCATIONS } from "@/lib/locations";
+import { notifyItemAdded } from "./LocationSections";
 
 // State carried between submissions: the last used "Your name" value so
 // housemates adding several items don't have to retype it, plus an error
@@ -25,15 +26,27 @@ export default function AddItemForm({
   const nameRef = useRef<HTMLInputElement>(null);
 
   // Keep the name typed last, clear the item fields, and put focus back on
-  // the item name so several things can be added in a row.
+  // the item name so several things can be added in a row. A successful add
+  // (no error) also rings the new card in the list below.
+  const lastNameRef = useRef("");
   useEffect(() => {
     if (state) {
       nameRef.current?.focus();
+      if (!state.error && lastNameRef.current) notifyItemAdded(lastNameRef.current);
     }
   }, [state]);
 
   return (
-    <form action={formAction} className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-4 shadow-sm" key={state?.addedBy ?? "first"}>
+    <form
+      action={formAction}
+      className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-4 shadow-sm"
+      key={state?.addedBy ?? "first"}
+      onSubmit={() => {
+        // addItem returns only the next "Your name", so remember what was
+        // typed here to identify the new card for the just-added ring.
+        lastNameRef.current = nameRef.current?.value.trim() ?? "";
+      }}
+    >
       <input type="hidden" name="code" value={code} />
       <input
         name="name"

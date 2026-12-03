@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import { LOCATIONS } from "@/lib/locations";
 import type { Item } from "@/lib/data";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,16 @@ const LABELS: Record<string, string> = {
   freezer: "🧊 Freezer",
   pantry: "🥫 Pantry",
 };
+
+/** Set by AddItemForm after a successful add; LocationSections listens and
+ * rings the matching card. Keyed by name (addItem returns only the name). */
+const JUST_ADDED_EVENT = "ikitcheny:item-added";
+
+export function notifyItemAdded(name: string) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(JUST_ADDED_EVENT, { detail: { name, at: Date.now() } }));
+  }
+}
 
 /** Dropdown filter + the fridge/freezer/pantry item lists it controls.
  * Quantity taps are urgent: the number changes instantly and server saves
@@ -38,6 +48,28 @@ export default function LocationSections({
     unsent: Record<string, number>;
     removed: Set<string>;
   }>({ sent: {}, unsent: {}, removed: new Set() });
+
+  // Id of the card that should show the "just added" ring (if it's in view).
+  const [justAddedId, setJustAddedId] = useState<string | null>(null);
+
+  // An item was added: ring the newest card with that name. Matching by id
+  // isn't possible without changing addItem's return shape, so we take the
+  // most recently created item with the submitted name.
+  useEffect(() => {
+    function onAdded(event: Event) {
+      const { name, at } = (event as CustomEvent<{ name: string; at: number }>).detail;
+      const matches = items.filter((item) => item.name === name);
+      if (matches.length === 0) return;
+      const newest = matches[matches.length - 1];
+      setJustAddedId(newest.id);
+      // Race the ring against a later add of the same item.
+      setTimeout(() => {
+        setJustAddedId((current) => (current === newest.id && Date.now() - at >= 1150 ? null : current));
+      }, 1200);
+    }
+    window.addEventListener(JUST_ADDED_EVENT, onAdded);
+    return () => window.removeEventListener(JUST_ADDED_EVENT, onAdded);
+  }, [items]);
 
   // Adjust state when a prop changes — during render, not in an effect, so
   // the reset paints together with the new server items (no flicker frame).
@@ -137,16 +169,24 @@ export default function LocationSections({
               </h2>
               <ul className="flex flex-col gap-2">
                 {here.map((item) => (
-                  <ItemRow
+                  <ViewTransition
                     key={item.id}
-                    item={item}
-                    code={code}
-                    today={today}
-                    canManage={canManage}
-                    onQuantityDelta={(id, delta) => applyOverride({ kind: "quantity", id, quantity: delta })}
-                    onRemove={() => applyOverride({ kind: "delete", id: item.id })}
-                    onBatchSent={(id, batch) => markSent(id, batch)}
-                  />
+                    name={`item-${item.id}`}
+                    enter="item-enter"
+                    exit="item-exit"
+                    update="item-move"
+                  >
+                    <ItemRow
+                      item={item}
+                      code={code}
+                      today={today}
+                      canManage={canManage}
+                      onQuantityDelta={(id, delta) => applyOverride({ kind: "quantity", id, quantity: delta })}
+                      onRemove={() => applyOverride({ kind: "delete", id: item.id })}
+                      onBatchSent={(id, batch) => markSent(id, batch)}
+                      justAdded={item.id === justAddedId}
+                    />
+                  </ViewTransition>
                 ))}
               </ul>
             </section>
@@ -187,6 +227,7 @@ function ItemRow({
   onQuantityDelta,
   onRemove,
   onBatchSent,
+  justAdded = false,
 }: {
   item: Item;
   code: string;
@@ -195,6 +236,7 @@ function ItemRow({
   onQuantityDelta: (id: string, delta: number) => void;
   onRemove: () => void;
   onBatchSent: (id: string, batch: number) => void;
+  justAdded?: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -227,7 +269,7 @@ function ItemRow({
   }
 
   return (
-    <li className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm dark:bg-zinc-100">
+    <li className={`flex flex-col gap-2 rounded-xl bg-white p-3 shadow-sm dark:bg-zinc-100 ${justAdded ? "item-just-added" : ""}`}>
       <div className="min-w-0">
         <p className="truncate font-medium">
           {item.name} <span className="font-normal text-zinc-500 dark:text-zinc-400">· {amount}</span>
