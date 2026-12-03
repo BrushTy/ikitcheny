@@ -9,7 +9,8 @@ import SidebarToggle from "@/components/SidebarToggle";
 export default function AppHeader({ showSidebarToggle = false }: { showSidebarToggle?: boolean }) {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-200 bg-[var(--background)]/95 backdrop-blur dark:border-zinc-200">
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3">
+      {/* Full width so the logo sits at the far left edge of the screen. */}
+      <div className="flex w-full items-center justify-between gap-2 px-4 py-3">
         <div className="flex min-w-0 items-center gap-1">
           {showSidebarToggle && <SidebarToggle />}
           <Logo />

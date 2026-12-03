@@ -3,8 +3,14 @@ import { ViewTransition } from "react";
 /** Soft pulsing bar used to sketch the shape of content that hasn't loaded
  * yet. Same rounded surfaces and grey tones as the real cards, in light and
  * dark mode. */
-export function SkeletonLine({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-200 ${className}`} />;
+export function SkeletonLine({
+  className = "",
+  style,
+}: {
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  return <div className={`animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-200 ${className}`} style={style} />;
 }
 
 /** Card-shaped skeleton matching the `rounded-2xl bg-white shadow-sm` cards. */
