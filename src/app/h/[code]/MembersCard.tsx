@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { getHouseMembers, removeMember, setMemberRole } from "@/app/actions";
 import { createAuthClient } from "@/lib/auth-client";
 
-type Member = { userId: string; name: string; role: "owner" | "member" };
+type Member = { userId: string; name: string; role: "owner" | "member"; isMainOwner: boolean };
 
 type Pending = { kind: "remove" | "makeOwner" | "makeMember"; userId: string } | null;
 
@@ -58,6 +58,13 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
       );
     }
     setPending(null);
+    // Pull the authoritative members list (with isMainOwner) from the server
+    // so the main-owner badge stays correct after promote/demote/remove.
+    try {
+      setMembers(await getHouseMembers(code));
+    } catch {
+      // Keep the optimistic update already applied above.
+    }
     router.refresh();
     setBusy(false);
   }
@@ -102,15 +109,21 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
             <li key={m.userId} className="flex items-center justify-between gap-2 text-sm">
               <span className="min-w-0 truncate">
                 {m.name}
-                {m.role === "owner" && (
+                {m.role === "owner" && !m.isMainOwner && (
                   <span className="ml-1.5 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-zinc-100">
                     Owner
+                  </span>
+                )}
+                {m.isMainOwner && (
+                  <span className="ml-1.5 rounded-full bg-green-700 px-2 py-0.5 text-xs font-semibold text-white">
+                    Main owner
                   </span>
                 )}
                 {isSelf && <span className="ml-1.5 text-xs text-zinc-400 dark:text-zinc-500">(you)</span>}
               </span>
               {role === "owner" &&
                 !isSelf &&
+                !m.isMainOwner &&
                 (isPendingThis ? (
                   pending!.kind === "remove" ? (
                     confirmButtons(pending!, "Remove?", "Removing…", true)

@@ -36,6 +36,7 @@ export async function createHousehold(formData: FormData) {
       household_id: house.id,
       user_id: user.id,
       role: "owner",
+      owner_since: new Date().toISOString(),
     });
     if (memberError) throw new Error(`Could not set up ownership: ${memberError.message}`);
   }
@@ -987,6 +988,21 @@ async function countOwners(householdId: string): Promise<number> {
   return count ?? 0;
 }
 
+/** The main owner is the owner with the earliest owner_since timestamp
+ * (tie-break on created_at), or null when the house has no owners. */
+export async function getMainOwnerId(householdId: string): Promise<string | null> {
+  const { data, error } = await db()
+    .from("household_members")
+    .select("user_id")
+    .eq("household_id", householdId)
+    .eq("role", "owner")
+    .order("owner_since", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: true })
+    .limit(1);
+  if (error) throw new Error(`Could not find the main owner: ${error.message}`);
+  return data?.[0]?.user_id ?? null;
+}
+
 /** Sets a member's role (promote to owner or demote to member). Owner only,
  * and demoting the last owner is refused so every house keeps one owner. */
 export async function setMemberRole(code: string, userId: string, role: "owner" | "member"): Promise<ActionResult> {
@@ -1008,14 +1024,20 @@ export async function setMemberRole(code: string, userId: string, role: "owner" 
   if (targetError) return { ok: false, error: `Could not check membership: ${targetError.message}` };
   if (!target) return { ok: false, error: "That person is not a member of this house." };
 
-  // Never leave the house without an owner.
-  if (role === "member" && target.role === "owner" && (await countOwners(household.id)) <= 1) {
-    return { ok: false, error: "A house needs at least one owner." };
+  // Never leave the house without an owner, and never demote the main owner.
+  if (role === "member" && target.role === "owner") {
+    if (userId === (await getMainOwnerId(household.id))) {
+      return { ok: false, error: "The main owner can't be removed or demoted." };
+    }
+    if ((await countOwners(household.id)) <= 1) {
+      return { ok: false, error: "A house needs at least one owner." };
+    }
   }
 
+  const owner_since = role === "owner" ? new Date().toISOString() : null;
   const { error } = await db()
     .from("household_members")
-    .update({ role })
+    .update({ role, owner_since })
     .eq("household_id", household.id)
     .eq("user_id", userId);
   if (error) return { ok: false, error: `Could not change the role: ${error.message}` };
@@ -1047,7 +1069,7 @@ export async function claimHousehold(code: string): Promise<ActionResult> {
     // Upgrade the existing membership to owner.
     const { error } = await db()
       .from("household_members")
-      .update({ role: "owner" })
+      .update({ role: "owner", owner_since: new Date().toISOString() })
       .eq("household_id", household.id)
       .eq("user_id", user.id);
     if (error) return { ok: false, error: `Could not claim the house: ${error.message}` };
@@ -1058,6 +1080,7 @@ export async function claimHousehold(code: string): Promise<ActionResult> {
     household_id: household.id,
     user_id: user.id,
     role: "owner",
+    owner_since: new Date().toISOString(),
   });
   if (error) return { ok: false, error: `Could not claim the house: ${error.message}` };
   return { ok: true };
@@ -1086,7 +1109,7 @@ export async function leaveHousehold(code: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-export type HouseMember = { userId: string; name: string; role: MemberRole };
+export type HouseMember = { userId: string; name: string; role: MemberRole; isMainOwner: boolean };
 
 /** Lists the members of a house. Members and the owner only — the service
  * role resolves display names from the auth admin API. */
@@ -1107,6 +1130,7 @@ export async function getHouseMembers(code: string): Promise<HouseMember[]> {
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Could not load members: ${error.message}`);
 
+  const mainOwnerId = await getMainOwnerId(household.id);
   const members: HouseMember[] = [];
   for (const row of data ?? []) {
     const { data: userData } = await db().auth.admin.getUserById(row.user_id);
@@ -1115,7 +1139,7 @@ export async function getHouseMembers(code: string): Promise<HouseMember[]> {
       userData?.user?.user_metadata?.username ??
       userData?.user?.email ??
       "member";
-    members.push({ userId: row.user_id, name, role: row.role as MemberRole });
+    members.push({ userId: row.user_id, name, role: row.role as MemberRole, isMainOwner: row.user_id === mainOwnerId });
   }
   return members;
 }
@@ -1144,9 +1168,14 @@ export async function removeMember(code: string, userId: string): Promise<Action
   if (targetError) return { ok: false, error: `Could not check membership: ${targetError.message}` };
   if (!target) return { ok: true }; // already gone — nothing to do
 
-  // Never leave the house without an owner.
-  if (target.role === "owner" && (await countOwners(household.id)) <= 1) {
-    return { ok: false, error: "A house needs at least one owner." };
+  // Never leave the house without an owner, and never remove the main owner.
+  if (target.role === "owner") {
+    if (userId === (await getMainOwnerId(household.id))) {
+      return { ok: false, error: "The main owner can't be removed or demoted." };
+    }
+    if ((await countOwners(household.id)) <= 1) {
+      return { ok: false, error: "A house needs at least one owner." };
+    }
   }
 
   const { error } = await db()

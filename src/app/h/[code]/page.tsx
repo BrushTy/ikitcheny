@@ -15,6 +15,7 @@ import { db } from "@/lib/supabase";
 import { getActiveItems, getFinishedCounts, getHousehold } from "@/lib/data";
 import { addDays, freshness, freshnessLabel, todayISO } from "@/lib/dates";
 import { getSignedInUser, getMembership } from "@/lib/auth-server";
+import { getMainOwnerId } from "@/app/actions";
 import StatusStrip from "./StatusStrip";
 import MembersCard from "./MembersCard";
 
@@ -54,6 +55,9 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
     .eq("role", "owner")
     .limit(1);
   const hasOwner = (ownerRows?.length ?? 0) > 0;
+  // The main owner is the earliest owner; used for the status strip wording.
+  const mainOwnerId = role === "owner" && user ? await getMainOwnerId(household.id) : null;
+  const isMainOwner = mainOwnerId !== null && mainOwnerId === user?.id;
   const today = todayISO();
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
   const expiringFirst = useSoon.map(
@@ -79,7 +83,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       </header>
       <RememberVisit code={code} name={household.name} />
 
-      <StatusStrip code={code} role={role} hasOwner={hasOwner} houseName={household.name} />
+      <StatusStrip code={code} role={role} hasOwner={hasOwner} houseName={household.name} isMainOwner={isMainOwner} />
 
       <ResetLinkCard code={code} houseName={household.name} canReset={role === "owner"} />
 
