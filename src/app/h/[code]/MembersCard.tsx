@@ -34,24 +34,32 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
   if (role === "guest" || role === "outsider") return null;
   if (!members || members.length === 0) return null;
 
-  async function act(target: NonNullable<Pending>, run: () => Promise<void>) {
+  async function act(target: NonNullable<Pending>, run: () => Promise<{ ok: true } | { ok: false; error: string }>) {
     setBusy(true);
     setError(null);
-    try {
-      await run();
-      // Drop the person locally right away when they were removed; promote
-      // and demote get their authoritative roles from the refresh.
-      if (target.kind === "remove") {
-        setMembers((prev) => prev?.filter((m) => m.userId !== target.userId) ?? prev);
-      }
+    const result = await run();
+    if (!result.ok) {
+      setError(result.error);
       setPending(null);
-      router.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
-      setPending(null);
-    } finally {
       setBusy(false);
+      return;
     }
+    // Update the list locally right away; router.refresh() brings back the
+    // authoritative state afterwards.
+    if (target.kind === "remove") {
+      setMembers((prev) => prev?.filter((m) => m.userId !== target.userId) ?? prev);
+    } else {
+      setMembers((prev) =>
+        prev?.map((m) =>
+          m.userId === target.userId
+            ? { ...m, role: target.kind === "makeOwner" ? ("owner" as const) : ("member" as const) }
+            : m,
+        ) ?? prev,
+      );
+    }
+    setPending(null);
+    router.refresh();
+    setBusy(false);
   }
 
   function confirmButtons(target: NonNullable<Pending>, confirmLabel: string, busyLabel: string, danger: boolean) {
@@ -60,8 +68,8 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
         <button
           onClick={() =>
             act(target, async () => {
-              if (target.kind === "remove") await removeMember(code, target.userId);
-              else await setMemberRole(code, target.userId, target.kind === "makeOwner" ? "owner" : "member");
+              if (target.kind === "remove") return removeMember(code, target.userId);
+              return setMemberRole(code, target.userId, target.kind === "makeOwner" ? "owner" : "member");
             })
           }
           disabled={busy}

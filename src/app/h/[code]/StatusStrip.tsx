@@ -23,17 +23,17 @@ export default function StatusStrip({
   const [error, setError] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<{ ok: true } | { ok: false; error: string }>) {
     setBusy(true);
     setError(null);
-    try {
-      await action();
-      router.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
-    } finally {
+    const result = await action();
+    if (!result.ok) {
+      setError(result.error);
       setBusy(false);
+      return;
     }
+    router.refresh();
+    setBusy(false);
   }
 
   if (role === "owner") {
