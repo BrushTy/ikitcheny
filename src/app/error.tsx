@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import AppHeader from "@/components/AppHeader";
 
 /** Root error boundary: catches any unhandled server component or action
  * error and shows a friendly recovery screen instead of a crash page. */
 export default function RootError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-5 py-12 text-center">
+    <>
+      <AppHeader />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-5 py-12 text-center">
       <p className="text-4xl">🍳</p>
       <h1 className="text-2xl font-bold">Something went wrong</h1>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -27,5 +30,6 @@ export default function RootError({ reset }: { error: Error & { digest?: string 
         </Link>
       </div>
     </main>
+    </>
   );
 }

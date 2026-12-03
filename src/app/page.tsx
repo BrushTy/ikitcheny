@@ -2,18 +2,16 @@ import { createHousehold } from "@/features/household/actions";
 import JoinHouse from "@/features/household/components/JoinHouse";
 import YourHouses from "@/features/household/components/YourHouses";
 import { isConfigured } from "@/database/client";
-import AccountChip from "@/features/account/components/AccountChip";
+import AppHeader from "@/components/AppHeader";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-5 py-12 lg:max-w-5xl lg:flex-row lg:items-center lg:gap-14 lg:px-8">
+    <>
+      <AppHeader />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-5 py-12 lg:max-w-5xl lg:flex-row lg:items-center lg:gap-14 lg:px-8">
       {/* Hero: branding + value proposition (left on laptop, top on phone) */}
       <div className="lg:flex-1">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-          <AccountChip />
-        </div>
-        <h1 className="mt-2 text-3xl font-bold leading-tight lg:text-5xl lg:leading-tight">
+        <h1 className="text-3xl font-bold leading-tight lg:text-5xl lg:leading-tight">
           Know what&apos;s in your shared kitchen.
         </h1>
         <p className="mt-3 text-zinc-600 lg:mt-5 lg:max-w-md lg:text-lg">
@@ -68,6 +66,7 @@ export default function Home() {
         <SetupNotice />
       )}
     </main>
+    </>
   );
 }
 

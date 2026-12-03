@@ -8,9 +8,6 @@ import ShareHouse from "@/features/household/components/ShareHouse";
 import ResetLinkCard from "@/features/household/components/ResetLinkCard";
 import ButtonsHelp from "@/features/inventory/components/ButtonsHelp";
 import LocationSections from "@/features/inventory/components/LocationSections";
-import NavPill from "@/components/NavPill";
-import RemindHouse from "@/features/inventory/components/RemindHouse";
-import ScanGroceries from "@/features/ai/components/ScanGroceries";
 import { db } from "@/database/client";
 import { getActiveItems, getFinishedCounts, getHousehold } from "@/database/queries";
 import { addDays, freshness, freshnessLabel, todayISO } from "@/lib/dates";
@@ -18,6 +15,8 @@ import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-
 import { getMainOwnerId } from "@/features/household/actions";
 import StatusStrip from "@/features/household/components/StatusStrip";
 import MembersCard from "@/features/members/components/MembersCard";
+import RemindHouse from "@/features/inventory/components/RemindHouse";
+import ScanGroceries from "@/features/ai/components/ScanGroceries";
 
 export default function KitchenPage({
   params,
@@ -68,6 +67,21 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
   // their own (null here means "guest, let them type").
   const myName = user ? getDisplayName(user) : null;
   const today = todayISO();
+  // Overview numbers: to-buy count and today's first planned meal.
+  const [{ data: shoppingRows }, { data: routineRows }] = await Promise.all([
+    db().from("shopping_list").select("bought").eq("household_id", household.id),
+    db()
+      .from("meal_routine")
+      .select("meal, favourite:favourite_meals (name)")
+      .eq("household_id", household.id)
+      .eq("day_of_week", todayDowMY()),
+  ]);
+  const toBuyCount = (shoppingRows ?? []).filter((row) => !row.bought).length;
+  const todaysMeal =
+    (routineRows ?? []).map((row) => {
+      const favourite = Array.isArray(row.favourite) ? row.favourite[0] : row.favourite;
+      return favourite?.name ?? null;
+    }).find(Boolean) ?? null;
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
   const expiringFirst = useSoon.map(
     (item) => `${item.id.slice(0, 8)} ${item.name} (${freshnessLabel(item.expires_on, today).toLowerCase()})`,
@@ -80,8 +94,6 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
       <header>
-        <NavPill href="/" back>← All houses</NavPill>
-        <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <div className="flex items-center gap-2">
           {/* Same name as the house name on the shopping/favourites/routine
               pages: it stays put while the rest of the page crossfades. */}
@@ -97,6 +109,20 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           {counts.wasted} thrown away
         </p>
       </header>
+
+      {/* Overview: four small cards linking into each module. */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <OverviewCard href={`/h/${code}`} label="Items in kitchen" value={String(items.length)} />
+        <OverviewCard
+          href={`/h/${code}`}
+          label="Expiring ≤2 days"
+          value={String(items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today))).length)}
+          tone={useSoon.length > 0 ? "amber" : undefined}
+        />
+        <OverviewCard href={`/h/${code}/shopping`} label="To buy" value={String(toBuyCount)} tone="sky" />
+        <OverviewCard href={`/h/${code}/routine`} label="Today's meal" value={todaysMeal ?? "—"} tone="green" />
+      </div>
+
       <RememberVisit code={code} name={household.name} />
 
       <StatusStrip
@@ -138,27 +164,6 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           />
 
           <ScanGroceries code={code} myName={myName} />
-
-          <div className="grid grid-cols-3 gap-2">
-            <a
-              href={`/h/${code}/favourites`}
-              className="rounded-xl bg-amber-100 px-1 py-3 text-center text-sm font-semibold text-amber-900 hover:bg-amber-200"
-            >
-              <span aria-hidden="true">★</span> Favourites
-            </a>
-            <a
-              href={`/h/${code}/shopping`}
-              className="rounded-xl bg-sky-100 px-1 py-3 text-center text-sm font-semibold text-sky-900 hover:bg-sky-200"
-            >
-              <span aria-hidden="true">🛒</span> Shopping
-            </a>
-            <a
-              href={`/h/${code}/routine`}
-              className="rounded-xl bg-green-100 px-1 py-3 text-center text-sm font-semibold text-green-900 hover:bg-green-200"
-            >
-              <span aria-hidden="true">📅</span> Routine
-            </a>
-          </div>
         </div>
 
         <div className="flex flex-col gap-4 lg:sticky lg:top-6">
@@ -175,5 +180,45 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       </div>
     </div>
     </ViewTransition>
+  );
+}
+
+/** Today's day-of-week (0-6) in Malaysia, matching the routine's convention. */
+function todayDowMY(): number {
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kuala_Lumpur", weekday: "short" })
+    .formatToParts(new Date())
+    .find((p) => p.type === "weekday")?.value;
+  const MAP: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return MAP[weekday ?? ""] ?? 0;
+}
+
+/** One small summary card in the overview row. Tinted like the module it
+ * links to; the default tone is the plain white card. */
+function OverviewCard({
+  href,
+  label,
+  value,
+  tone,
+}: {
+  href: string;
+  label: string;
+  value: string;
+  tone?: "amber" | "sky" | "green";
+}) {
+  const tones = {
+    amber: "bg-amber-100 text-amber-900 hover:bg-amber-200",
+    sky: "bg-sky-100 text-sky-900 hover:bg-sky-200",
+    green: "bg-green-100 text-green-900 hover:bg-green-200",
+  } as const;
+  return (
+    <a
+      href={href}
+      className={`flex flex-col gap-0.5 rounded-xl px-3 py-2.5 text-center shadow-sm transition ${
+        tone ? tones[tone] : "bg-white hover:bg-zinc-50"
+      }`}
+    >
+      <span className="text-lg font-bold leading-tight">{value}</span>
+      <span className="text-xs font-medium opacity-90">{label}</span>
+    </a>
   );
 }

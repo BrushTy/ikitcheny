@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { friendlyAuthError } from "@/lib/authErrors";
+import AppHeader from "@/components/AppHeader";
 
 const field =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 dark:bg-transparent";
@@ -93,31 +94,39 @@ export default function ResetPasswordPage() {
   /* ---------- Expired link state ---------- */
   if (ready && noSession) {
     return (
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-5 py-12 text-center">
-        <p className="text-4xl">🔑</p>
-        <h1 className="text-2xl font-bold">This reset link has expired</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">Request a new one.</p>
-        <Link href="/login" className="mt-2 text-sm font-semibold text-green-700 underline">
-          Back to sign in
-        </Link>
-      </main>
+      <>
+        <AppHeader />
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-5 py-12 text-center">
+          <p className="text-4xl">🔑</p>
+          <h1 className="text-2xl font-bold">This reset link has expired</h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">Request a new one.</p>
+          <Link href="/login" className="mt-2 text-sm font-semibold text-green-700 underline">
+            Back to sign in
+          </Link>
+        </main>
+      </>
     );
   }
 
   /* ---------- Success state ---------- */
   if (success) {
     return (
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-5 py-12 text-center">
-        <p className="text-4xl">✅</p>
-        <h1 className="text-2xl font-bold">Password updated!</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">Redirecting you home…</p>
-      </main>
+      <>
+        <AppHeader />
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-5 py-12 text-center">
+          <p className="text-4xl">✅</p>
+          <h1 className="text-2xl font-bold">Password updated!</h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">Redirecting you home…</p>
+        </main>
+      </>
     );
   }
 
   /* ---------- Form ---------- */
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
+    <>
+      <AppHeader />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
       <div className="text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <h1 className="mt-2 text-3xl font-bold">Choose a new password</h1>
@@ -161,5 +170,6 @@ export default function ResetPasswordPage() {
         </form>
       )}
     </main>
+    </>
   );
 }

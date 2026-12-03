@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ViewTransition } from "react";
 import "./globals.css";
-import ThemeToggle from "@/components/ThemeToggle";
+import AppFooter from "@/components/AppFooter";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,10 +42,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body className="min-h-full flex flex-col">
-        {/* Crossfade route changes (~180ms, tuned in globals.css). Theme
-            toggle stays outside so it never participates in the snapshot. */}
+        {/* Crossfade route changes (~350ms, tuned in globals.css). The header
+            (with the theme toggle) is rendered by each layout so it can stay
+            outside the page snapshot; the footer is static so it lives here. */}
         <ViewTransition default="auto">{children}</ViewTransition>
-        <ThemeToggle />
+        <AppFooter />
       </body>
     </html>
   );

@@ -3,7 +3,8 @@
 import Link from "next/link";
 
 /** Error boundary for house pages: server actions inside a house (adding,
- * editing, deleting items) surface here with a friendly recovery screen. */
+ * editing, deleting items) surface here with a friendly recovery screen.
+ * The house layout's header and sidebar stay around it. */
 export default function HouseError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-5 py-12 text-center">

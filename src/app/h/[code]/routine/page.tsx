@@ -5,7 +5,6 @@ import { getFavourites } from "@/features/favourites/actions";
 import { getRoutine, clearRoutineSlot } from "@/features/routine/actions";
 import { getHousehold } from "@/database/queries";
 import { DAY_NAMES, MEAL_EMOJI } from "@/features/routine/routine";
-import NavPill from "@/components/NavPill";
 
 export default function RoutinePage({ params }: PageProps<"/h/[code]/routine">) {
   return (
@@ -34,8 +33,6 @@ async function Routine({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
     <div className="flex flex-col gap-4">
       <header>
-        <NavPill href={`/h/${code}`} back>Back to kitchen</NavPill>
-        <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         {/* Shared with the house name on the kitchen page. */}
         <ViewTransition name="house-name" default="none">
           <h1 className="text-2xl font-bold">{household.name}</h1>
@@ -43,9 +40,6 @@ async function Routine({ code }: { code: string }) {
         <p className="mt-1 text-sm text-zinc-600">
           📅 Weekly routine · plan your favourite meals for each day. Tap a slot to pick, again to change.
         </p>
-        <div className="mt-3 flex gap-2">
-          <NavPill href={`/h/${code}/favourites`}>★ Favourites</NavPill>
-        </div>
       </header>
 
       {favourites.length === 0 && (
@@ -54,7 +48,12 @@ async function Routine({ code }: { code: string }) {
           <p className="mt-3 text-lg font-semibold">Save a favourite meal first — tap ☆ on any recipe idea</p>
           <p className="mt-1 text-sm text-zinc-500">Then plan them here for each day of the week.</p>
           <div className="mt-4">
-            <NavPill href={`/h/${code}`}>← Back to kitchen</NavPill>
+            <a
+              href={`/h/${code}`}
+              className="share-chip inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95"
+            >
+              ← Back to kitchen
+            </a>
           </div>
         </div>
       )}

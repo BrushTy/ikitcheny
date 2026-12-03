@@ -2,7 +2,6 @@ import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import AddToListForm from "@/features/shopping/components/AddToListForm";
 import ListRow from "@/features/shopping/components/ListRow";
-import NavPill from "@/components/NavPill";
 import { getHousehold, getShoppingList } from "@/database/queries";
 import { getSignedInUser, getDisplayName } from "@/database/auth-server";
 
@@ -32,8 +31,6 @@ async function ShoppingList({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
         <header>
-          <NavPill href={`/h/${code}`} back>Back to kitchen</NavPill>
-          <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
           {/* Shared with the house name on the kitchen page. */}
           <ViewTransition name="house-name" default="none">
             <h1 className="text-2xl font-bold">{household.name}</h1>

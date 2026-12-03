@@ -5,7 +5,6 @@ import MissingListButtons, { CookFavouriteButton } from "@/features/favourites/c
 import { getActiveItems, getHousehold, type Item } from "@/database/queries";
 import type { FavouriteIngredient } from "@/features/favourites/actions";
 import { getFavourites } from "@/features/favourites/actions";
-import NavPill from "@/components/NavPill";
 
 export default function FavouritesPage({ params }: PageProps<"/h/[code]/favourites">) {
   return (
@@ -30,8 +29,6 @@ async function Favourites({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
     <div className="flex flex-col gap-6">
       <header>
-        <NavPill href={`/h/${code}`} back>Back to kitchen</NavPill>
-        <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         {/* Shared with the house name on the kitchen page. */}
         <ViewTransition name="house-name" default="none">
           <h1 className="text-2xl font-bold">{household.name}</h1>
@@ -52,7 +49,12 @@ async function Favourites({ code }: { code: string }) {
 
       {favourites.length > 0 && (
         <div>
-          <NavPill href={`/h/${code}/routine`}>📅 Plan these in your weekly routine</NavPill>
+          <a
+            href={`/h/${code}/routine`}
+            className="share-chip inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95"
+          >
+            📅 Plan these in your weekly routine
+          </a>
         </div>
       )}
 

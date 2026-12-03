@@ -33,7 +33,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       title={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="fixed right-4 top-4 z-50 rounded-full bg-white p-2.5 shadow-md ring-1 ring-zinc-200 transition active:scale-95 [.dark_&]:bg-zinc-800 [.dark_&]:ring-zinc-700"
+      className="rounded-full p-2.5 transition active:scale-95 hover:bg-zinc-100 dark:hover:bg-zinc-800"
     >
       {dark ? (
         // sun — line style

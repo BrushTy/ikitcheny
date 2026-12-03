@@ -8,6 +8,7 @@ import { friendlyAuthError } from "@/lib/authErrors";
 import SignInForm from "@/features/account/components/SignInForm";
 import SignUpForm from "@/features/account/components/SignUpForm";
 import ForgotPasswordForm from "@/features/account/components/ForgotPasswordForm";
+import AppHeader from "@/components/AppHeader";
 
 type Mode = "signin" | "signup";
 type Stage = "form" | "verify" | "forgot";
@@ -251,7 +252,9 @@ export default function LoginPage() {
   /* ---------- Logged-in card ---------- */
   if (loggedIn) {
     return (
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
+      <>
+        <AppHeader />
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
         <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 text-center shadow-sm dark:bg-zinc-100">
           <p className="text-sm text-zinc-700">
             Signed in as <span className="font-semibold">{name}</span>
@@ -264,13 +267,16 @@ export default function LoginPage() {
           </button>
         </div>
       </main>
+      </>
     );
   }
 
   /* ---------- Forgot-password stage ---------- */
   if (stage === "forgot") {
     return (
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
+      <>
+        <AppHeader />
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
         <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
           <h1 className="mt-2 text-3xl font-bold">Reset your password</h1>
@@ -287,13 +293,16 @@ export default function LoginPage() {
           </button>
         </ForgotPasswordForm>
       </main>
+      </>
     );
   }
 
   /* ---------- Check-your-email stage (sign-up) ---------- */
   if (stage === "verify") {
     return (
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
+      <>
+        <AppHeader />
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
         <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
           <h1 className="mt-2 text-3xl font-bold">Check your email</h1>
@@ -325,12 +334,15 @@ export default function LoginPage() {
           {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
         </div>
       </main>
+      </>
     );
   }
 
   /* ---------- Form stage: sign in / sign up ---------- */
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
+    <>
+      <AppHeader />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
       <div className="text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <h1 className="mt-2 text-3xl font-bold">
@@ -411,5 +423,6 @@ export default function LoginPage() {
         </p>
       </div>
     </main>
+    </>
   );
 }
