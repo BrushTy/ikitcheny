@@ -39,6 +39,11 @@ export default function AccountPage() {
     setError(null);
     setSaved(false);
     const clean = name.trim();
+    if (!clean) {
+      setError("Enter a display name.");
+      setBusy(false);
+      return;
+    }
     // Saved as display_name (not full_name): Supabase refreshes full_name
     // from the Google profile on every OAuth login, which would overwrite it.
     const { error } = await createAuthClient().auth.updateUser({
