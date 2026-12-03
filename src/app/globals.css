@@ -110,34 +110,68 @@ body {
 /* Let clicks through to the live page while the snapshot overlay is up. */
 ::view-transition { pointer-events: none; }
 
-/* Route crossfades and shared-element morphs finish in ~180ms so navigation
-   feels snappy. */
+:root {
+  --vt-duration: 350ms;
+  --vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Route crossfades: the old page fades out with a small move up, the new
+   page rises in a beat later so the two don't overlap harshly. */
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: 180ms;
+  animation-duration: var(--vt-duration);
+  animation-timing-function: var(--vt-ease);
+}
+
+::view-transition-old(*) {
+  animation-name: vt-route-out;
+}
+::view-transition-new(*) {
+  animation-name: vt-route-in;
+  animation-delay: 60ms;
+}
+
+@keyframes vt-route-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes vt-route-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Shared house name morphs between pages: just the position/size change at
+   the same pace, no fade on either snapshot. */
+::view-transition-group(house-name) {
+  animation-duration: var(--vt-duration);
+  animation-timing-function: var(--vt-ease);
+}
+::view-transition-old(house-name),
+::view-transition-new(house-name) {
+  animation: none;
 }
 
 /* Loading skeleton hands off to the real content: the skeleton leaves fast,
-   the content fades in slightly slower. */
+   the content fades in and rises slightly slower. */
 ::view-transition-old(.skeleton-exit) {
-  animation: 150ms ease-out both vt-fade-out;
+  animation: 200ms var(--vt-ease) both vt-fade-out;
 }
 ::view-transition-new(.content-enter) {
-  animation: 200ms ease-in both vt-fade-in;
+  animation: 300ms var(--vt-ease) both vt-content-in;
 }
 
 @keyframes vt-fade-out {
   from { opacity: 1; }
   to { opacity: 0; }
 }
-@keyframes vt-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes vt-content-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Client-side lists (Your houses, Members) fade in after their skeleton. */
-.fade-in-on-load { animation: 200ms ease-out both vt-fade-in; }
+.fade-in-on-load { animation: 300ms var(--vt-ease) both vt-content-in; }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
