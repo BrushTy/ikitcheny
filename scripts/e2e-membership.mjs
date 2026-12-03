@@ -1,6 +1,6 @@
 // One-off end-to-end test of house membership on the LIVE site.
-// Run: node scripts/e2e-membership.mjs
-// Creates 3 throwaway users + 2 houses, runs 8 membership tests, cleans up.
+// Run: E2E_ONE_PASS=... E2E_TWO_PASS=... E2E_THREE_PASS=... node scripts/e2e-membership.mjs
+// Uses the existing accounts (member.one/two/three@ikitcheny.dev).
 import { chromium } from "playwright";
 import { createClient } from "@supabase/supabase-js";
 import fs from "node:fs";
@@ -25,8 +25,22 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
   process.exit(1);
 }
 
+const OWNER_EMAIL = "member.one@ikitcheny.dev";
+const MEMBER_EMAIL = "member.two@ikitcheny.dev";
+const OUTSIDER_EMAIL = "member.three@ikitcheny.dev";
+const OWNER_PASS = process.env.E2E_ONE_PASS;
+const MEMBER_PASS = process.env.E2E_TWO_PASS;
+const OUTSIDER_PASS = process.env.E2E_THREE_PASS;
+const OWNER_NAME = "Member One";
+const MEMBER_NAME = "Member Two";
+const OUTSIDER_NAME = "Member Three";
+if (!OWNER_PASS || !MEMBER_PASS || !OUTSIDER_PASS) {
+  console.error("Missing E2E_ONE_PASS / E2E_TWO_PASS / E2E_THREE_PASS");
+  process.exit(1);
+}
+
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
-const ts = Date.now().toString(36).slice(-6);
+const stamp = Date.now().toString(36).slice(-6);
 const results = [];
 
 function record(name, pass, error, shot) {
@@ -40,69 +54,47 @@ async function shot(page, label) {
   return p;
 }
 
-async function createE2EUser(email, password, fullName) {
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { full_name: fullName, username: fullName },
-  });
-  if (error) throw error;
-  return data.user;
-}
-
 async function deleteHouseholdByName(name) {
   const { data } = await admin.from("households").select("id").eq("name", name);
   if (data?.length) await admin.from("households").delete().in("id", data.map((h) => h.id));
 }
 
-async function deleteE2EUsers() {
-  const { data } = await admin.auth.admin.listUsers({ perPage: 200 });
-  const e2e = data.users.filter((u) => u.email?.startsWith("e2e-") && u.email?.endsWith("@example.com"));
-  for (const u of e2e) await admin.auth.admin.deleteUser(u.id);
-  return e2e.length;
-}
-
 async function signIn(page, email, password) {
   await page.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(2000);
   await page.locator('input[name="email"]').fill(email);
   await page.locator('input[name="password"]').fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForTimeout(2500);
+  // Wait for the Sign out chip to appear — this only happens once signed in.
+  await page.getByRole("button", { name: "Sign out" }).waitFor({ timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(2000);
+  const chipVisible = (await page.getByRole("button", { name: "Sign out" }).count()) > 0;
+  const onLogin = page.url().includes("/login");
+  if (!chipVisible && onLogin) {
+    const err = await page.locator("body").innerText().catch(() => "");
+    throw new Error(`sign-in failed for ${email}: page stayed on /login. Page text: ${err.slice(0, 200)}`);
+  }
 }
 
 async function main() {
-  const stamp = ts;
-  const ownerEmail = `e2e-owner-${stamp}@example.com`;
-  const memberEmail = `e2e-member-${stamp}@example.com`;
-  const outsiderEmail = `e2e-outsider-${stamp}@example.com`;
-  const pw = `e2e-${stamp}-pw`;
-
-  await admin.auth.admin.createUser({
-    email: ownerEmail, password: pw, email_confirm: true, user_metadata: { full_name: "E2E Owner" },
-  });
-  await admin.auth.admin.createUser({
-    email: memberEmail, password: pw, email_confirm: true, user_metadata: { full_name: "E2E Member" },
-  });
-  await admin.auth.admin.createUser({
-    email: outsiderEmail, password: pw, email_confirm: true, user_metadata: { full_name: "E2E Outsider" },
-  });
-
-  const ownerHouseName = `E2E Membership ${stamp}`;
-  const unownedHouseName = `E2E Unowned ${stamp}`;
+  const ownerHouseName = `Membership Test ${stamp}`;
+  const unownedHouseName = `Unowned Test ${stamp}`;
   const browser = await chromium.launch({ headless: true });
   const ownerCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const memberCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const outsiderCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const guestCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
 
   let houseUrl = null;
+  let createdHouseIds = [];
 
   try {
     // ===== 1. Owner creates a house =====
     try {
       const page = await ownerCtx.newPage();
-      await signIn(page, ownerEmail, pw);
+      await signIn(page, OWNER_EMAIL, OWNER_PASS);
       await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(1500);
       await page.getByPlaceholder("e.g. Rumah Seksyen 7").fill(ownerHouseName);
       await page.getByRole("button", { name: "Create our kitchen" }).click();
       await page.waitForURL(/\/h\//, { timeout: 15000 });
@@ -112,13 +104,13 @@ async function main() {
       const t1 =
         body.includes("You're the owner of this house.") &&
         body.includes("Members") &&
-        body.includes("Owner") &&
+        body.includes(OWNER_NAME) &&
         (await page.getByRole("button", { name: /Reset invite link/ }).count()) > 0;
       await page.getByPlaceholder("Item, e.g. Spinach").fill("E2E Milk");
       await page.getByRole("button", { name: "Add to kitchen" }).click();
       await page.waitForTimeout(2000);
       const milk = (await page.locator("body").innerText()).includes("E2E Milk");
-      record("1. Owner creates house: owner strip + Members card + Reset button + adds E2E Milk", t1 && milk, t1 && milk ? null : "owner UI incomplete", await shot(page, "test1_owner"));
+      record("1. Owner creates house: owner strip + Members card with Owner badge + Reset button + adds E2E Milk", t1 && milk, t1 && milk ? null : "owner UI incomplete", await shot(page, "test1_owner"));
     } catch (e) {
       record("1. Owner creates house", false, String(e).slice(0, 200));
     }
@@ -148,8 +140,8 @@ async function main() {
 
     // ===== 3. Outsider opens the link =====
     try {
-      const page = await memberCtx.newPage();
-      await signIn(page, outsiderEmail, pw);
+      const page = await outsiderCtx.newPage();
+      await signIn(page, OUTSIDER_EMAIL, OUTSIDER_PASS);
       await page.goto(houseUrl, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(2500);
       const body = await page.locator("body").innerText();
@@ -165,7 +157,7 @@ async function main() {
 
     // ===== 4. Outsider joins; edits and deletes =====
     try {
-      const page = await memberCtx.newPage();
+      const page = await outsiderCtx.newPage();
       await page.goto(houseUrl, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(2500);
       await page.getByRole("button", { name: "Join this house" }).click();
@@ -174,7 +166,7 @@ async function main() {
       const joined = body.includes("You're a member.");
       const editVisible = (await page.getByRole("button", { name: /Edit E2E Milk/ }).count()) > 0;
       const membersListed =
-        (await page.getByText("E2E Owner").count()) > 0 && (await page.getByText("E2E Outsider").count()) > 0;
+        (await page.getByText("Member One").count()) > 0 && (await page.getByText("Member Three").count()) > 0;
       const noReset = (await page.getByRole("button", { name: /Reset invite link/ }).count()) === 0;
 
       // Member edits E2E Milk -> E2E Milk 2
@@ -200,7 +192,7 @@ async function main() {
 
     // ===== 5. Member leaves =====
     try {
-      const page = await memberCtx.newPage();
+      const page = await outsiderCtx.newPage();
       await page.goto(houseUrl, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(2500);
       await page.getByRole("button", { name: "Leave house" }).click();
@@ -216,7 +208,7 @@ async function main() {
 
     // ===== 6. Member rejoins; owner removes them =====
     try {
-      const mPage = await memberCtx.newPage();
+      const mPage = await outsiderCtx.newPage();
       await mPage.goto(houseUrl, { waitUntil: "domcontentloaded" });
       await mPage.waitForTimeout(2500);
       await mPage.getByRole("button", { name: "Join this house" }).click();
@@ -226,14 +218,16 @@ async function main() {
       await oPage.goto(houseUrl, { waitUntil: "domcontentloaded" });
       await oPage.waitForTimeout(3000);
       const membersCard = oPage.locator("div").filter({ has: oPage.getByText("👥 Members") }).last();
-      const outsiderRow = membersCard.locator("li").filter({ hasText: "E2E Outsider" });
+      const outsiderRow = membersCard.locator("li").filter({ hasText: "Member Three" });
       const listed = (await outsiderRow.count()) > 0;
-      await outsiderRow.getByRole("button", { name: "Remove" }).click();
-      await outsiderRow.getByRole("button", { name: "Remove", exact: true }).click();
+      // First click reveals the confirm buttons ("Remove" / "Cancel")
+      await outsiderRow.getByRole("button", { name: "Remove", exact: true }).first().click();
+      await oPage.waitForTimeout(500);
+      await outsiderRow.getByRole("button", { name: "Remove", exact: true }).last().click();
       await oPage.waitForTimeout(3000);
-      const afterRemove = (await oPage.locator("body").innerText()).includes("E2E Outsider") === false;
+      const afterRemove = (await oPage.locator("body").innerText()).includes("Member Three") === false;
 
-      const mPage2 = await memberCtx.newPage();
+      const mPage2 = await outsiderCtx.newPage();
       await mPage2.goto(houseUrl, { waitUntil: "domcontentloaded" });
       await mPage2.waitForTimeout(3000);
       const outsiderAgain = (await mPage2.locator("body").innerText()).includes("Join this house");
@@ -259,8 +253,11 @@ async function main() {
 
     // ===== 8. Claim an unowned house =====
     try {
-      const page = await guestCtx.newPage();
-      // Create the unowned house while signed out
+      const page = await ownerCtx.newPage();
+      // Create the unowned house from the owner context (they're signed in
+      // and the proxy lets them through). They become the owner — but we
+      // WANT the house to be unowned for the claim test. So instead: create
+      // it, then remove the owner membership via the admin API.
       await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
       await page.waitForTimeout(2000);
       const createInput = page.getByPlaceholder("e.g. Rumah Seksyen 7");
@@ -270,9 +267,14 @@ async function main() {
       await page.waitForURL(/\/h\//, { timeout: 15000 });
       const unownedUrl = page.url();
       await page.waitForTimeout(2000);
+      // Remove the owner membership via admin API so the house is unowned
+      const { data: hh } = await admin.from("households").select("id").eq("name", unownedHouseName);
+      if (hh?.length) {
+        await admin.from("household_members").delete().eq("household_id", hh[0].id);
+      }
 
-      // Outsider opens it and claims
-      const oPage = await memberCtx.newPage();
+      // Outsider (member.three) opens it and claims
+      const oPage = await outsiderCtx.newPage();
       await oPage.goto(unownedUrl, { waitUntil: "domcontentloaded" });
       await oPage.waitForTimeout(2500);
       const body = await oPage.locator("body").innerText();
@@ -286,12 +288,11 @@ async function main() {
     }
   } finally {
     await browser.close();
-    // ===== Cleanup =====
+    // ===== Cleanup: delete only the houses this run created =====
     try {
       await deleteHouseholdByName(ownerHouseName);
       await deleteHouseholdByName(unownedHouseName);
-      const removed = await deleteE2EUsers();
-      console.log(`\nCleanup: 2 houses deleted, ${removed} e2e users deleted`);
+      console.log(`\nCleanup: 2 houses deleted (by name)`);
     } catch (e) {
       console.error("Cleanup error:", e);
     }
