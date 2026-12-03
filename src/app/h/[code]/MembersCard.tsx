@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getHouseMembers, removeMember, setMemberRole } from "@/app/actions";
-import { createAuthClient } from "@/lib/auth-client";
 
-type Member = { userId: string; name: string; role: "owner" | "member"; isMainOwner: boolean };
+type Member = { userId: string; name: string; role: "owner" | "member"; isMainOwner: boolean; isMe: boolean };
 
 type Pending = { kind: "remove" | "makeOwner" | "makeMember"; userId: string } | null;
 
@@ -18,17 +17,12 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   const [busy, setBusy] = useState(false);
-  const [myUserId, setMyUserId] = useState<string | null>(null);
 
   useEffect(() => {
     if (role === "guest" || role === "outsider") return;
     getHouseMembers(code)
       .then(setMembers)
       .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load members."));
-    createAuthClient()
-      .auth.getUser()
-      .then(({ data }) => setMyUserId(data.user?.id ?? null))
-      .catch(() => setMyUserId(null));
   }, [code, role]);
 
   if (role === "guest" || role === "outsider") return null;
@@ -103,7 +97,7 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
       </p>
       <ul className="mt-2 flex flex-col gap-2">
         {members.map((m) => {
-          const isSelf = m.userId === myUserId;
+          const isSelf = m.isMe;
           const isPendingThis = pending?.userId === m.userId;
           return (
             <li key={m.userId} className="flex items-center justify-between gap-2 text-sm">

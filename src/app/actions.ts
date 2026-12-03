@@ -1024,6 +1024,10 @@ export async function setMemberRole(code: string, userId: string, role: "owner" 
   if (targetError) return { ok: false, error: `Could not check membership: ${targetError.message}` };
   if (!target) return { ok: false, error: "That person is not a member of this house." };
 
+  // Already in the requested role — a no-op. Re-promoting an existing owner
+  // would otherwise reset their owner_since and could steal "main owner".
+  if (role === target.role) return { ok: true };
+
   // Never leave the house without an owner, and never demote the main owner.
   if (role === "member" && target.role === "owner") {
     if (userId === (await getMainOwnerId(household.id))) {
@@ -1109,7 +1113,15 @@ export async function leaveHousehold(code: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-export type HouseMember = { userId: string; name: string; role: MemberRole; isMainOwner: boolean };
+export type HouseMember = {
+  userId: string;
+  name: string;
+  role: MemberRole;
+  isMainOwner: boolean;
+  /** True for the signed-in user's own row, resolved on the server so the
+   * client doesn't need a browser Supabase call. */
+  isMe: boolean;
+};
 
 /** Lists the members of a house. Members and the owner only — the service
  * role resolves display names from the auth admin API. */
@@ -1130,18 +1142,33 @@ export async function getHouseMembers(code: string): Promise<HouseMember[]> {
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Could not load members: ${error.message}`);
 
-  const mainOwnerId = await getMainOwnerId(household.id);
-  const members: HouseMember[] = [];
-  for (const row of data ?? []) {
-    const { data: userData } = await db().auth.admin.getUserById(row.user_id);
-    const name =
-      userData?.user?.user_metadata?.full_name ??
-      userData?.user?.user_metadata?.username ??
-      userData?.user?.email ??
-      "member";
-    members.push({ userId: row.user_id, name, role: row.role as MemberRole, isMainOwner: row.user_id === mainOwnerId });
+  // The main-owner lookup needs the owner_since column (migration 0007).
+  // Before it has been run the query fails — fall back to no main owner so
+  // the members card keeps working instead of crashing the page.
+  let mainOwnerId: string | null = null;
+  try {
+    mainOwnerId = await getMainOwnerId(household.id);
+  } catch {
+    mainOwnerId = null;
   }
-  return members;
+
+  const rows = data ?? [];
+  // Resolve every display name in parallel instead of one auth call per row.
+  const profiles = await Promise.all(rows.map((row) => db().auth.admin.getUserById(row.user_id)));
+  return rows.map((row, i) => {
+    const name =
+      profiles[i]?.data?.user?.user_metadata?.full_name ??
+      profiles[i]?.data?.user?.user_metadata?.username ??
+      profiles[i]?.data?.user?.email ??
+      "member";
+    return {
+      userId: row.user_id,
+      name,
+      role: row.role as MemberRole,
+      isMainOwner: row.user_id === mainOwnerId,
+      isMe: row.user_id === user.id,
+    };
+  });
 }
 
 /** Removes a member or another owner from a house. Owner only; owners can't
