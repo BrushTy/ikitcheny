@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/lib/auth-client";
+import { STORAGE_KEY } from "@/app/YourHouses";
 
 /** Account chip for the homepage: hidden for guests. Logged-in users see
  * their name (a link to /account) + Sign out. The name carries their own
@@ -34,6 +35,13 @@ export default function AccountChip() {
   async function signOut() {
     const supabase = createAuthClient();
     await supabase.auth.signOut();
+    // Clear this device's recent-houses list so the next person on the same
+    // browser doesn't see the previous account's houses.
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* storage blocked; nothing to clear */
+    }
     // Send them to the login page; refresh drops any cached signed-in pages.
     router.replace("/login");
     router.refresh();
