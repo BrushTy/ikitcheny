@@ -7,6 +7,20 @@ import { createAuthClient } from "@/database/auth-client";
 import { maskEmail } from "@/lib/maskEmail";
 import { STORAGE_KEY } from "@/features/household/components/YourHouses";
 
+type SessionUser = Awaited<ReturnType<ReturnType<typeof createAuthClient>["auth"]["getUser"]>>["data"]["user"];
+
+function userFrom(user: NonNullable<SessionUser>): { label: string; email: string } {
+  return {
+    label:
+      user.user_metadata?.display_name ??
+      user.user_metadata?.full_name ??
+      user.user_metadata?.username ??
+      user.email ??
+      "account",
+    email: user.email ?? "",
+  };
+}
+
 /** Account control in the header: a "Sign in" button for guests, and for
  * signed-in users a name button that opens a dropdown (name + masked email,
  * Settings, Sign out). Closes on outside click and Escape. */
@@ -19,20 +33,20 @@ export default function AccountMenu() {
 
   useEffect(() => {
     const supabase = createAuthClient();
+    // Initial session check, then stay in sync: signing in on /login (or out
+    // anywhere) updates the header immediately instead of on the next page
+    // load.
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) {
-        setUser({
-          label:
-            data.user.user_metadata?.display_name ??
-            data.user.user_metadata?.full_name ??
-            data.user.user_metadata?.username ??
-            data.user.email ??
-            "account",
-          email: data.user.email ?? "",
-        });
-      }
+      setUser(data.user ? userFrom(data.user) : null);
       setReady(true);
     });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      setUser(session?.user ? userFrom(session.user) : null);
+      setReady(true);
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   // Outside click + Escape close the dropdown.

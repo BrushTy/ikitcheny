@@ -5,7 +5,6 @@ import WhatToCook from "@/features/ai/components/WhatToCook";
 import TodaysPlan from "@/features/routine/components/TodaysPlan";
 import RememberVisit from "@/features/household/components/RememberVisit";
 import ShareHouse from "@/features/household/components/ShareHouse";
-import ResetLinkCard from "@/features/household/components/ResetLinkCard";
 import ButtonsHelp from "@/features/inventory/components/ButtonsHelp";
 import LocationSections from "@/features/inventory/components/LocationSections";
 import { db } from "@/database/client";
@@ -14,7 +13,6 @@ import { addDays, freshness, freshnessLabel, todayISO } from "@/lib/dates";
 import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-server";
 import { getMainOwnerId } from "@/features/household/actions";
 import StatusStrip from "@/features/household/components/StatusStrip";
-import MembersCard from "@/features/members/components/MembersCard";
 import RemindHouse from "@/features/inventory/components/RemindHouse";
 import ScanGroceries from "@/features/ai/components/ScanGroceries";
 
@@ -100,6 +98,20 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           <ViewTransition name="house-name" default="none">
             <h1 className="text-2xl font-bold">{household.name}</h1>
           </ViewTransition>
+          {/* One-line role badge: which standing the viewer has in this house. */}
+          {(role === "owner" || role === "member") && (
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                isMainOwner
+                  ? "bg-green-700 text-white"
+                  : role === "owner"
+                    ? "bg-green-100 text-green-800"
+                    : "bg-zinc-100 text-zinc-600"
+              }`}
+            >
+              {isMainOwner ? "Main owner" : role === "owner" ? "Owner" : "Member"}
+            </span>
+          )}
           {/* The invite link is for people in the house — guests and signed-in
               non-members don't see it. */}
           {(role === "owner" || role === "member") && <ShareHouse code={code} name={household.name} />}
@@ -125,22 +137,19 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
 
       <RememberVisit code={code} name={household.name} />
 
-      <StatusStrip
-        code={code}
-        role={role}
-        hasOwner={hasOwner}
-        houseName={household.name}
-        isMainOwner={isMainOwner}
-        memberCount={memberCount ?? 1}
-      />
+        <StatusStrip
+          code={code}
+          role={role}
+          hasOwner={hasOwner}
+          houseName={household.name}
+          isMainOwner={isMainOwner}
+          memberCount={memberCount ?? 1}
+        />
 
-      <ResetLinkCard code={code} houseName={household.name} canReset={role === "owner"} />
+        {/* Members and security management live on the House settings page;
+            the kitchen keeps a one-line role badge only. */}
 
-      <MembersCard code={code} role={role} />
-
-      {/* Members section sits with the inventory column on desktop */}
-
-      {/* Desktop dashboard: forms and actions on the left, live inventory on
+        {/* Desktop dashboard: forms and actions on the left, live inventory on
           the right. Phone keeps the simple single-column flow. */}
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
         <div className="flex flex-col gap-6">
