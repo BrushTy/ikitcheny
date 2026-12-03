@@ -1042,7 +1042,9 @@ export async function getHouseMembers(code: string): Promise<HouseMember[]> {
   const user = await getSignedInUser();
   if (!user) throw new Error("Sign in to manage this house.");
   const role = await getMembership(household.id, user.id);
-  if (!role) throw new Error("Join this house to see its members.");
+  // Non-members (outsiders) get an empty list instead of an error — this
+  // action is called from a server component, so throwing would crash the page.
+  if (!role) return [];
 
   const { data, error } = await db()
     .from("household_members")
