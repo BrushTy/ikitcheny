@@ -55,6 +55,12 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
     .eq("role", "owner")
     .limit(1);
   const hasOwner = (ownerRows?.length ?? 0) > 0;
+  // Total people in the house (members + owners): the main owner deleting the
+  // house is only offered when they're the only one in it.
+  const { count: memberCount } = await db()
+    .from("household_members")
+    .select("user_id", { count: "exact", head: true })
+    .eq("household_id", household.id);
   // The main owner is the earliest owner; used for the status strip wording.
   const mainOwnerId = role === "owner" && user ? await getMainOwnerId(household.id) : null;
   const isMainOwner = mainOwnerId !== null && mainOwnerId === user?.id;
@@ -93,7 +99,14 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       </header>
       <RememberVisit code={code} name={household.name} />
 
-      <StatusStrip code={code} role={role} hasOwner={hasOwner} houseName={household.name} isMainOwner={isMainOwner} />
+      <StatusStrip
+        code={code}
+        role={role}
+        hasOwner={hasOwner}
+        houseName={household.name}
+        isMainOwner={isMainOwner}
+        memberCount={memberCount ?? 1}
+      />
 
       <ResetLinkCard code={code} houseName={household.name} canReset={role === "owner"} />
 

@@ -13,27 +13,40 @@ export default function StatusStrip({
   hasOwner,
   houseName,
   isMainOwner = false,
+  memberCount,
 }: {
   code: string;
   role: Role;
   hasOwner: boolean;
   houseName: string;
   isMainOwner?: boolean;
+  memberCount: number;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  // A main owner alone in the house can't leave — deleting is their way out.
+  const canDelete = role === "owner" && isMainOwner && memberCount === 1;
 
-  async function run(action: () => Promise<{ ok: true } | { ok: false; error: string }>) {
+  async function run(
+    action: () => Promise<{ ok: true } | { ok: false; error: string }>,
+    { goHome = false }: { goHome?: boolean } = {},
+  ) {
     setBusy(true);
     setError(null);
     const result = await action();
     if (!result.ok) {
       setError(result.error);
       setConfirmLeave(false);
+      setConfirmDelete(false);
       setBusy(false);
       return;
+    }
+    if (goHome) {
+      router.replace("/");
+      return; // navigating away; leave busy so the strip stays inert
     }
     router.refresh();
     setBusy(false);
@@ -43,8 +56,40 @@ export default function StatusStrip({
     return (
       <div className="rounded-2xl border border-green-300 bg-green-50 p-3 text-sm text-green-900 dark:border-zinc-300 dark:bg-zinc-100 dark:text-zinc-700">
         <div className="flex items-center justify-between gap-2">
-          <span>{isMainOwner ? "You're the main owner of this house." : "You're an owner of this house."}</span>
-          {confirmLeave ? (
+          <span>
+            {canDelete
+              ? `Delete ${houseName} and everything in it? This can't be undone.`
+              : "You're the main owner of this house."}
+          </span>
+          {canDelete ? (
+            confirmDelete ? (
+              <span className="flex items-center gap-1">
+                <button
+                  onClick={() => run(() => import("@/app/actions").then((m) => m.deleteHousehold(code)), { goHome: true })}
+                  disabled={busy}
+                  className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                >
+                  {busy ? "Deleting…" : "Yes, delete"}
+                </button>
+                <button
+                  onClick={() => setConfirmDelete(false)}
+                  className="rounded-lg bg-zinc-200 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-100"
+                >
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button
+                onClick={() => {
+                  setError(null);
+                  setConfirmDelete(true);
+                }}
+                className="text-xs font-semibold text-red-600 underline hover:text-red-700"
+              >
+                Delete house
+              </button>
+            )
+          ) : confirmLeave ? (
             <span className="flex items-center gap-1">
               <button
                 onClick={() => run(() => import("@/app/actions").then((m) => m.leaveHousehold(code)))}

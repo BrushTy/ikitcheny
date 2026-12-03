@@ -1129,6 +1129,35 @@ export async function leaveHousehold(code: string): Promise<ActionResult> {
   return { ok: true };
 }
 
+/** Deletes a whole house. Only the main owner may do this, and only while
+ * they are the only member — with other people in the house they must remove
+ * them (or hand ownership over and leave) first. Items, members, favourites,
+ * routine and shopping list rows all cascade on the households foreign key. */
+export async function deleteHousehold(code: string): Promise<ActionResult> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) return { ok: false, error: "Household not found. Check your link." };
+  const user = await getSignedInUser();
+  if (!user) return { ok: false, error: "Sign in to manage this house." };
+
+  const mainOwnerId = await getMainOwnerId(household.id);
+  if (mainOwnerId === null || mainOwnerId !== user.id) {
+    return { ok: false, error: "Only the main owner can delete the house." };
+  }
+
+  const { count, error: countError } = await db()
+    .from("household_members")
+    .select("user_id", { count: "exact", head: true })
+    .eq("household_id", household.id);
+  if (countError) return { ok: false, error: `Could not count members: ${countError.message}` };
+  if ((count ?? 0) > 1) {
+    return { ok: false, error: "Remove the other members first, or make one of them an owner and leave." };
+  }
+
+  const { error } = await db().from("households").delete().eq("id", household.id);
+  if (error) return { ok: false, error: `Could not delete the house: ${error.message}` };
+  return { ok: true };
+}
+
 export type HouseMember = {
   userId: string;
   name: string;
