@@ -29,6 +29,7 @@ export default function StatusStrip({
     const result = await action();
     if (!result.ok) {
       setError(result.error);
+      setConfirmLeave(false);
       setBusy(false);
       return;
     }
@@ -59,7 +60,10 @@ export default function StatusStrip({
             </span>
           ) : (
             <button
-              onClick={() => setConfirmLeave(true)}
+              onClick={() => {
+                setError(null);
+                setConfirmLeave(true);
+              }}
               className="text-xs font-semibold text-zinc-500 underline hover:text-zinc-700 dark:text-zinc-400"
             >
               Leave house
@@ -94,7 +98,10 @@ export default function StatusStrip({
             </span>
           ) : (
             <button
-              onClick={() => setConfirmLeave(true)}
+              onClick={() => {
+                setError(null);
+                setConfirmLeave(true);
+              }}
               className="text-xs font-semibold text-zinc-500 underline hover:text-zinc-700 dark:text-zinc-400"
             >
               Leave house
