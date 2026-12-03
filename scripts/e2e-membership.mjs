@@ -26,16 +26,12 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
 }
 
 const OWNER_EMAIL = "member.one@ikitcheny.dev";
-const MEMBER_EMAIL = "member.two@ikitcheny.dev";
 const OUTSIDER_EMAIL = "member.three@ikitcheny.dev";
 const OWNER_PASS = process.env.E2E_ONE_PASS;
-const MEMBER_PASS = process.env.E2E_TWO_PASS;
 const OUTSIDER_PASS = process.env.E2E_THREE_PASS;
 const OWNER_NAME = "Member One";
-const MEMBER_NAME = "Member Two";
-const OUTSIDER_NAME = "Member Three";
-if (!OWNER_PASS || !MEMBER_PASS || !OUTSIDER_PASS) {
-  console.error("Missing E2E_ONE_PASS / E2E_TWO_PASS / E2E_THREE_PASS");
+if (!OWNER_PASS || !OUTSIDER_PASS) {
+  console.error("Missing E2E_ONE_PASS / E2E_THREE_PASS");
   process.exit(1);
 }
 
@@ -81,12 +77,10 @@ async function main() {
   const unownedHouseName = `Unowned Test ${stamp}`;
   const browser = await chromium.launch({ headless: true });
   const ownerCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const memberCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const outsiderCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const guestCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
 
   let houseUrl = null;
-  let createdHouseIds = [];
 
   try {
     // ===== 1. Owner creates a house =====

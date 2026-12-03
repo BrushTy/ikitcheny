@@ -7,6 +7,7 @@ import { db } from "@/lib/supabase";
 import { getHousehold, LOCATIONS, type Location } from "@/lib/data";
 import { addDays, todayISO } from "@/lib/dates";
 import { getSignedInUser, getMembership, requireMember, requireOwner, type MemberRole } from "@/lib/auth-server";
+import { maskEmail } from "@/lib/maskEmail";
 import type { ScannedItem, ScanResponse } from "@/lib/scan";
 import { ROUTINE_MEALS, type RoutineMeal } from "@/lib/routine";
 
@@ -1121,6 +1122,10 @@ export type HouseMember = {
   /** True for the signed-in user's own row, resolved on the server so the
    * client doesn't need a browser Supabase call. */
   isMe: boolean;
+  /** Masked email (e.g. "nab•••shf@gmail.com") so members with the same
+   * display name can be told apart. Masked on the server — full emails of
+   * other members are never sent to the browser. */
+  maskedEmail: string;
 };
 
 /** Lists the members of a house. Members and the owner only — the service
@@ -1156,10 +1161,11 @@ export async function getHouseMembers(code: string): Promise<HouseMember[]> {
   // Resolve every display name in parallel instead of one auth call per row.
   const profiles = await Promise.all(rows.map((row) => db().auth.admin.getUserById(row.user_id)));
   return rows.map((row, i) => {
+    const profile = profiles[i]?.data?.user;
     const name =
-      profiles[i]?.data?.user?.user_metadata?.full_name ??
-      profiles[i]?.data?.user?.user_metadata?.username ??
-      profiles[i]?.data?.user?.email ??
+      profile?.user_metadata?.full_name ??
+      profile?.user_metadata?.username ??
+      profile?.email ??
       "member";
     return {
       userId: row.user_id,
@@ -1167,6 +1173,7 @@ export async function getHouseMembers(code: string): Promise<HouseMember[]> {
       role: row.role as MemberRole,
       isMainOwner: row.user_id === mainOwnerId,
       isMe: row.user_id === user.id,
+      maskedEmail: maskEmail(profile?.email ?? ""),
     };
   });
 }

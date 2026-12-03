@@ -4,7 +4,14 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getHouseMembers, removeMember, setMemberRole } from "@/app/actions";
 
-type Member = { userId: string; name: string; role: "owner" | "member"; isMainOwner: boolean; isMe: boolean };
+type Member = {
+  userId: string;
+  name: string;
+  role: "owner" | "member";
+  isMainOwner: boolean;
+  isMe: boolean;
+  maskedEmail: string;
+};
 
 type Pending = { kind: "remove" | "makeOwner" | "makeMember"; userId: string } | null;
 
@@ -101,19 +108,22 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
           const isPendingThis = pending?.userId === m.userId;
           return (
             <li key={m.userId} className="flex items-center justify-between gap-2 text-sm">
-              <span className="min-w-0 truncate">
-                {m.name}
-                {m.role === "owner" && !m.isMainOwner && (
-                  <span className="ml-1.5 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-zinc-100">
-                    Owner
-                  </span>
-                )}
-                {m.isMainOwner && (
-                  <span className="ml-1.5 rounded-full bg-green-700 px-2 py-0.5 text-xs font-semibold text-white">
-                    Main owner
-                  </span>
-                )}
-                {isSelf && <span className="ml-1.5 text-xs text-zinc-400 dark:text-zinc-500">(you)</span>}
+              <span className="min-w-0">
+                <span className="block truncate">
+                  {m.name}
+                  {m.role === "owner" && !m.isMainOwner && (
+                    <span className="ml-1.5 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-zinc-100">
+                      Owner
+                    </span>
+                  )}
+                  {m.isMainOwner && (
+                    <span className="ml-1.5 rounded-full bg-green-700 px-2 py-0.5 text-xs font-semibold text-white">
+                      Main owner
+                    </span>
+                  )}
+                  {isSelf && <span className="ml-1.5 text-xs text-zinc-400 dark:text-zinc-500">(you)</span>}
+                </span>
+                {m.maskedEmail && <span className="block truncate text-xs text-zinc-500">{m.maskedEmail}</span>}
               </span>
               {role === "owner" &&
                 !isSelf &&
