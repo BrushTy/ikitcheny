@@ -3,13 +3,15 @@ import type { NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 
 /** Middleware: visitors who are not signed in are sent to /login before they
- * can view house pages or the homepage. House links (/h/...) stay open —
- * housemates use those links directly without an account. */
+ * can view protected pages. The homepage, login and house links stay open —
+ * first-time visitors should see what iKitcheny is, and housemates use house
+ * links directly without an account. */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Pages that don't need a session
   if (
+    pathname === "/" || // the marketing homepage explains the app to guests
     pathname === "/login" ||
     pathname.startsWith("/auth/") || // callback and confirm both work without a session
     pathname.startsWith("/h/") // house links remain the open path for housemates

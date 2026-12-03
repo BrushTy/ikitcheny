@@ -15,7 +15,7 @@ function extractCode(raw: string): string | null {
   return match ? match[1] : null;
 }
 
-export default function JoinHouse() {
+export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLInputElement | null> }) {
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -130,6 +130,7 @@ export default function JoinHouse() {
           </label>
           <input
             id="join-code"
+            ref={codeRef}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder="e.g. ceqodx0QUUME or recovery code"

@@ -1,12 +1,15 @@
+import { Suspense } from "react";
 import YourHouses from "@/features/household/components/YourHouses";
 import { isConfigured } from "@/database/client";
 import AppHeader from "@/components/AppHeader";
 import HomeActions, { HeroActions } from "@/components/HomeActions";
+import { getSignedInUser } from "@/database/auth-server";
 
-/** Homepage: hero → Your houses → How it works → Features → create form and
- * the minimised join form. The hero buttons dispatch window events that
- * HomeActions (client) listens for to scroll/focus/expand. */
-
+/** Homepage: hero → Your houses (signed in) → How it works → Features →
+ * create form and the minimised join form. Guests see the same tour, with a
+ * sign-in prompt in place of the create form — house links still work for
+ * them. The hero buttons dispatch window events that HomeActions (client)
+ * listens for to scroll/focus/expand. */
 export default function Home() {
   return (
     <>
@@ -21,14 +24,17 @@ export default function Home() {
             iKitcheny is a shared fridge, freezer and pantry list for housemates. It warns before food expires and
             uses AI to suggest recipes.
           </p>
-          <HeroActions />
+          <Suspense fallback={<HeroActionsFallback />}>
+            <HeroSection />
+          </Suspense>
         </section>
 
-        {/* 2. Returning users get their houses right under the hero. */}
+        {/* 2. Returning users get their houses right under the hero; guests
+            see nothing here. */}
         {isConfigured() && (
-          <section aria-label="Your houses">
-            <YourHouses />
-          </section>
+          <Suspense fallback={null}>
+            <YourHousesSection />
+          </Suspense>
         )}
 
         {/* 3. How it works */}
@@ -73,16 +79,47 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* 5 & 6. Create form and the minimised join form. */}
+        {/* 5 & 6. Create form (or sign-in prompt) and the minimised join form. */}
         {isConfigured() ? (
-          <section aria-label="Create or join a house">
-            <HomeActions showCreate />
-          </section>
+          <Suspense fallback={null}>
+            <ActionsSection />
+          </Suspense>
         ) : (
           <SetupNotice />
         )}
       </main>
     </>
+  );
+}
+
+/** Resolves the session once and shares it with the hero and the actions
+ * section; both stream inside their own Suspense boundaries so the shell
+ * stays instant. */
+async function SessionGate({
+  children,
+}: {
+  children: (signedIn: boolean) => React.ReactNode;
+}) {
+  const user = await getSignedInUser();
+  return <>{children(user !== null)}</>;
+}
+
+function HeroSection() {
+  return <SessionGate>{(signedIn) => <HeroActions signedIn={signedIn} />}</SessionGate>;
+}
+
+function YourHousesSection() {
+  return <SessionGate>{(signedIn) => (signedIn ? <YourHouses /> : null)}</SessionGate>;
+}
+
+function ActionsSection() {
+  return <SessionGate>{(signedIn) => <HomeActions signedIn={signedIn} />}</SessionGate>;
+}
+
+/** Same footprint as the hero buttons so nothing jumps when they stream in. */
+function HeroActionsFallback() {
+  return (
+    <div className="mt-1 flex min-h-12 flex-col items-start gap-3 lg:flex-row lg:items-center lg:gap-4" aria-hidden="true" />
   );
 }
 
