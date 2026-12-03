@@ -77,7 +77,9 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
         <p className="mt-3 text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold">{household.name}</h1>
-          <ShareHouse code={code} name={household.name} />
+          {/* The invite link is for people in the house — guests and signed-in
+              non-members don't see it. */}
+          {(role === "owner" || role === "member") && <ShareHouse code={code} name={household.name} />}
         </div>
         <p className="mt-1 text-sm text-zinc-600">
           {items.length} {items.length === 1 ? "item" : "items"} in the kitchen · {counts.used} eaten ·{" "}
