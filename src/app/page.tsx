@@ -1,72 +1,117 @@
-import { createHousehold } from "@/features/household/actions";
-import JoinHouse from "@/features/household/components/JoinHouse";
 import YourHouses from "@/features/household/components/YourHouses";
 import { isConfigured } from "@/database/client";
 import AppHeader from "@/components/AppHeader";
+import HomeActions, { HeroActions } from "@/components/HomeActions";
+
+/** Homepage: hero → Your houses → How it works → Features → create form and
+ * the minimised join form. The hero buttons dispatch window events that
+ * HomeActions (client) listens for to scroll/focus/expand. */
 
 export default function Home() {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-5 py-12 lg:max-w-5xl lg:flex-row lg:items-center lg:gap-14 lg:px-8">
-      {/* Hero: branding + value proposition (left on laptop, top on phone) */}
-      <div className="lg:flex-1">
-        <h1 className="text-3xl font-bold leading-tight lg:text-5xl lg:leading-tight">
-          Know what&apos;s in your shared kitchen.
-        </h1>
-        <p className="mt-3 text-zinc-600 lg:mt-5 lg:max-w-md lg:text-lg">
-          One list for the whole house: what&apos;s in the fridge, what&apos;s about to expire, and who bought it.
-        </p>
-        {/* Feature bullets give the laptop hero some substance */}
-        <ul className="mt-6 hidden flex-col gap-2 text-sm text-zinc-600 lg:flex">
-          <li>📸 Scan your groceries — AI lists everything for you</li>
-          <li>🍳 Recipe ideas from what you already have</li>
-          <li>⏰ Reminders before food expires</li>
-          <li>🏠 One link shares the whole house — no sign-ups</li>
-        </ul>
-      </div>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-12 px-5 py-10 lg:px-8 lg:py-14">
+        {/* 1. Hero */}
+        <section className="flex flex-col gap-4 lg:items-center lg:text-center">
+          <h1 className="text-3xl font-bold leading-tight lg:text-5xl lg:leading-tight">
+            Know what&apos;s in your shared kitchen.
+          </h1>
+          <p className="max-w-xl text-zinc-600 lg:text-lg">
+            iKitcheny is a shared fridge, freezer and pantry list for housemates. It warns before food expires and
+            uses AI to suggest recipes.
+          </p>
+          <HeroActions />
+        </section>
 
-      {isConfigured() ? (
-        /* Actions: right column on laptop, stacked on phone */
-        <div className="flex flex-col gap-8 lg:w-96 lg:shrink-0 lg:gap-6">
-          <YourHouses />
+        {/* 2. Returning users get their houses right under the hero. */}
+        {isConfigured() && (
+          <section aria-label="Your houses">
+            <YourHouses />
+          </section>
+        )}
 
-          <div className="flex flex-col gap-8 lg:gap-5">
-            <form action={createHousehold} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-semibold uppercase tracking-wider text-green-700">Start a new house</p>
-              <label htmlFor="name" className="text-sm font-medium">
-                Name your house
-              </label>
-              <input
-                id="name"
-                name="name"
-                placeholder="e.g. Rumah Seksyen 7"
-                maxLength={80}
-                className="rounded-lg border border-zinc-300 px-3 py-2.5"
-              />
-              <button className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
-                Create our kitchen
-              </button>
-              <p className="text-xs text-zinc-500">
-                You&apos;ll get a private link. Share it only with your housemates: anyone with the link can see and edit
-                the list.
-              </p>
-            </form>
+        {/* 3. How it works */}
+        <section aria-labelledby="how-title" className="flex flex-col gap-4">
+          <h2 id="how-title" className="text-xl font-bold lg:text-2xl">
+            How it works
+          </h2>
+          <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+            <HowStep
+              icon="🏠"
+              step={1}
+              title="Create & share"
+              text="Create a house and share the private link with your housemates."
+            />
+            <HowStep
+              icon="📸"
+              step={2}
+              title="Add groceries"
+              text="Add groceries by typing or snap a photo, and AI lists them with expiry dates."
+            />
+            <HowStep
+              icon="⏰"
+              step={3}
+              title="Cook in time"
+              text="Get reminded before food expires, and ask AI what to cook with it."
+            />
+          </ol>
+        </section>
 
-            <div className="flex items-center gap-3 text-xs text-zinc-400 lg:hidden">
-              <span className="h-px flex-1 bg-zinc-200" />
-              or join one
-              <span className="h-px flex-1 bg-zinc-200" />
-            </div>
+        {/* 4. Features */}
+        <section aria-labelledby="features-title" className="flex flex-col gap-4">
+          <h2 id="features-title" className="text-xl font-bold lg:text-2xl">
+            Features
+          </h2>
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+            <FeatureCard icon="🧊" title="Shared inventory" text="One live list of everything in the fridge, freezer and pantry." />
+            <FeatureCard icon="⏰" title="Expiry alerts" text="See what expires today or tomorrow before it goes to waste." />
+            <FeatureCard icon="📸" title="AI grocery scan" text="Photograph your groceries and AI adds them with expiry dates." />
+            <FeatureCard icon="🍳" title="Recipe ideas" text="Ask AI what to cook with what you already have." />
+            <FeatureCard icon="🛒" title="Shopping list" text="Missing something? Add it to the shared shopping list." />
+            <FeatureCard icon="📅" title="Weekly meal plan" text="Plan favourite meals for each day of the week." />
+          </ul>
+        </section>
 
-            <JoinHouse />
-          </div>
-        </div>
-      ) : (
-        <SetupNotice />
-      )}
-    </main>
+        {/* 5 & 6. Create form and the minimised join form. */}
+        {isConfigured() ? (
+          <section aria-label="Create or join a house">
+            <HomeActions showCreate />
+          </section>
+        ) : (
+          <SetupNotice />
+        )}
+      </main>
     </>
+  );
+}
+
+function HowStep({ icon, title, text, step }: { icon: string; title: string; text: string; step: number }) {
+  return (
+    <li className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm">
+      <span aria-hidden="true" className="text-3xl">
+        {icon}
+      </span>
+      <p className="flex items-center gap-2 font-semibold">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-700 text-xs font-bold text-white">
+          {step}
+        </span>
+        {title}
+      </p>
+      <p className="text-sm text-zinc-600">{text}</p>
+    </li>
+  );
+}
+
+function FeatureCard({ icon, title, text }: { icon: string; title: string; text: string }) {
+  return (
+    <li className="flex flex-col gap-1.5 rounded-2xl bg-white p-5 shadow-sm">
+      <span aria-hidden="true" className="text-2xl">
+        {icon}
+      </span>
+      <p className="font-semibold">{title}</p>
+      <p className="text-sm text-zinc-600">{text}</p>
+    </li>
   );
 }
 
