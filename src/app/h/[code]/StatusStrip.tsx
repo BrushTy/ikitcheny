@@ -39,7 +39,34 @@ export default function StatusStrip({
   if (role === "owner") {
     return (
       <div className="rounded-2xl border border-green-300 bg-green-50 p-3 text-sm text-green-900 dark:border-zinc-300 dark:bg-zinc-100 dark:text-zinc-700">
-        You&apos;re the owner of this house.
+        <div className="flex items-center justify-between gap-2">
+          <span>You&apos;re an owner of this house.</span>
+          {confirmLeave ? (
+            <span className="flex items-center gap-1">
+              <button
+                onClick={() => run(() => import("@/app/actions").then((m) => m.leaveHousehold(code)))}
+                disabled={busy}
+                className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+              >
+                {busy ? "Leaving…" : "Yes, leave"}
+              </button>
+              <button
+                onClick={() => setConfirmLeave(false)}
+                className="rounded-lg bg-zinc-200 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-100"
+              >
+                Stay
+              </button>
+            </span>
+          ) : (
+            <button
+              onClick={() => setConfirmLeave(true)}
+              className="text-xs font-semibold text-zinc-500 underline hover:text-zinc-700 dark:text-zinc-400"
+            >
+              Leave house
+            </button>
+          )}
+        </div>
+        {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
       </div>
     );
   }

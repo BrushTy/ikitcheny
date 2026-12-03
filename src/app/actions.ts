@@ -973,6 +973,47 @@ export async function joinHousehold(code: string): Promise<void> {
   if (error) throw new Error(`Could not join the house: ${error.message}`);
 }
 
+/** Counts the owners of a house — used to keep at least one owner at all times. */
+async function countOwners(householdId: string): Promise<number> {
+  const { count, error } = await db()
+    .from("household_members")
+    .select("user_id", { count: "exact", head: true })
+    .eq("household_id", householdId)
+    .eq("role", "owner");
+  if (error) throw new Error(`Could not count owners: ${error.message}`);
+  return count ?? 0;
+}
+
+/** Sets a member's role (promote to owner or demote to member). Owner only,
+ * and demoting the last owner is refused so every house keeps one owner. */
+export async function setMemberRole(code: string, userId: string, role: "owner" | "member"): Promise<void> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error("Household not found. Check your link.");
+  await requireOwner(household);
+  if (role !== "owner" && role !== "member") throw new Error("Unknown role.");
+
+  const { data: target, error: targetError } = await db()
+    .from("household_members")
+    .select("role")
+    .eq("household_id", household.id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (targetError) throw new Error(`Could not check membership: ${targetError.message}`);
+  if (!target) throw new Error("That person is not a member of this house.");
+
+  // Never leave the house without an owner.
+  if (role === "member" && target.role === "owner" && (await countOwners(household.id)) <= 1) {
+    throw new Error("A house needs at least one owner.");
+  }
+
+  const { error } = await db()
+    .from("household_members")
+    .update({ role })
+    .eq("household_id", household.id)
+    .eq("user_id", userId);
+  if (error) throw new Error(`Could not change the role: ${error.message}`);
+}
+
 /** Claims ownership of a house that has no owner yet (e.g. created by a
  * guest). Throws if the house already has one. */
 export async function claimHousehold(code: string): Promise<void> {
@@ -984,15 +1025,15 @@ export async function claimHousehold(code: string): Promise<void> {
   const role = await getMembership(household.id, user.id);
   if (role === "owner") return; // already the owner
 
-  // Only claimable when the house has no owner.
-  const { data: existingOwner, error: ownerError } = await db()
+  // Only claimable when the house has no owner (there may now be several).
+  const { data: existingOwners, error: ownerError } = await db()
     .from("household_members")
     .select("user_id")
     .eq("household_id", household.id)
     .eq("role", "owner")
-    .maybeSingle();
+    .limit(1);
   if (ownerError) throw new Error(`Could not check ownership: ${ownerError.message}`);
-  if (existingOwner) throw new Error("This house already has an owner.");
+  if (existingOwners.length > 0) throw new Error("This house already has an owner.");
 
   if (role === "member") {
     // Upgrade the existing membership to owner.
@@ -1013,7 +1054,8 @@ export async function claimHousehold(code: string): Promise<void> {
   if (error) throw new Error(`Could not claim the house: ${error.message}`);
 }
 
-/** Leaves a house. The owner can't leave their own house. */
+/** Leaves a house. Owners may leave only while another owner remains; the
+ * last owner must promote someone else first. */
 export async function leaveHousehold(code: string): Promise<void> {
   const household = await getHousehold(code.slice(0, 20));
   if (!household) throw new Error("Household not found. Check your link.");
@@ -1021,7 +1063,9 @@ export async function leaveHousehold(code: string): Promise<void> {
   if (!user) throw new Error("Sign in to manage this house.");
 
   const role = await getMembership(household.id, user.id);
-  if (role === "owner") throw new Error("The owner can't leave their own house.");
+  if (role === "owner" && (await countOwners(household.id)) <= 1) {
+    throw new Error("Make someone else an owner before you leave.");
+  }
   if (!role) return; // not a member — nothing to do
 
   const { error } = await db()
@@ -1066,8 +1110,8 @@ export async function getHouseMembers(code: string): Promise<HouseMember[]> {
   return members;
 }
 
-/** Removes a member from a house. Owner only, and the owner can't remove
- * themselves. */
+/** Removes a member or another owner from a house. Owner only; owners can't
+ * remove themselves (they use Leave), and the last owner can't be removed. */
 export async function removeMember(code: string, userId: string): Promise<void> {
   const household = await getHousehold(code.slice(0, 20));
   if (!household) throw new Error("Household not found. Check your link.");
@@ -1075,7 +1119,21 @@ export async function removeMember(code: string, userId: string): Promise<void> 
 
   const user = await getSignedInUser();
   if (!user) throw new Error("Sign in to manage this house.");
-  if (user.id === userId) throw new Error("The owner can't remove themselves.");
+  if (user.id === userId) throw new Error("Use Leave to remove yourself from the house.");
+
+  const { data: target, error: targetError } = await db()
+    .from("household_members")
+    .select("role")
+    .eq("household_id", household.id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (targetError) throw new Error(`Could not check membership: ${targetError.message}`);
+  if (!target) return; // already gone — nothing to do
+
+  // Never leave the house without an owner.
+  if (target.role === "owner" && (await countOwners(household.id)) <= 1) {
+    throw new Error("A house needs at least one owner.");
+  }
 
   const { error } = await db()
     .from("household_members")

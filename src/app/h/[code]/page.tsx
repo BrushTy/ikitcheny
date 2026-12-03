@@ -45,14 +45,15 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
   const membership = user ? await getMembership(household.id, user.id) : null;
   const role: "guest" | "member" | "owner" | "outsider" =
     membership === "owner" ? "owner" : membership === "member" ? "member" : user ? "outsider" : "guest";
-  // Does this house have an owner? (For the "Claim this house" strip.)
-  const { data: ownerRow } = await db()
+  // Does this house have an owner? (For the "Claim this house" strip. There
+  // may be several owners now, so limit to 1 and check.)
+  const { data: ownerRows } = await db()
     .from("household_members")
     .select("user_id")
     .eq("household_id", household.id)
     .eq("role", "owner")
-    .maybeSingle();
-  const hasOwner = !!ownerRow;
+    .limit(1);
+  const hasOwner = (ownerRows?.length ?? 0) > 0;
   const today = todayISO();
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
   const expiringFirst = useSoon.map(
