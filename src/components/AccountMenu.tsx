@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { maskEmail } from "@/lib/maskEmail";
+import { checkIsAdmin } from "@/features/admin/actions";
 import { STORAGE_KEY } from "@/features/household/components/YourHouses";
 
 type SessionUser = Awaited<ReturnType<ReturnType<typeof createAuthClient>["auth"]["getUser"]>>["data"]["user"];
@@ -29,6 +30,7 @@ export default function AccountMenu() {
   const [user, setUser] = useState<{ label: string; email: string } | null>(null);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
+  const [admin, setAdmin] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -39,12 +41,24 @@ export default function AccountMenu() {
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user ? userFrom(data.user) : null);
       setReady(true);
+      if (data.user) {
+        // Ask the server whether this user is an admin; the allowlist never
+        // crosses to the browser.
+        checkIsAdmin().then(setAdmin).catch(() => setAdmin(false));
+      } else {
+        setAdmin(false);
+      }
     });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ? userFrom(session.user) : null);
       setReady(true);
+      if (session?.user) {
+        checkIsAdmin().then(setAdmin).catch(() => setAdmin(false));
+      } else {
+        setAdmin(false);
+      }
     });
     return () => subscription.unsubscribe();
   }, []);
@@ -118,6 +132,16 @@ export default function AccountMenu() {
             <p className="truncate text-sm font-semibold text-zinc-800 dark:text-zinc-800">{user.label}</p>
             <p className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-500">{maskEmail(user.email)}</p>
           </div>
+          {admin && (
+            <Link
+              href="/admin"
+              role="menuitem"
+              onClick={() => setOpen(false)}
+              className="block px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-700 dark:hover:bg-zinc-200"
+            >
+              Admin
+            </Link>
+          )}
           <Link
             href="/account"
             role="menuitem"

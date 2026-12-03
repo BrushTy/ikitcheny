@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 import type { User } from "@supabase/supabase-js";
 import { db } from "./client";
@@ -74,4 +75,31 @@ export function getDisplayName(user: User): string {
     user.email ??
     "";
   return name.trim().slice(0, 40);
+}
+
+/** The developer admin allowlist from ADMIN_EMAILS (comma-separated,
+ * lower-cased, trimmed). Empty/missing means no admins at all. Never sent to
+ * the browser. */
+function adminEmails(): string[] {
+  const raw = process.env.ADMIN_EMAILS ?? "";
+  return raw
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** Is the signed-in user on the ADMIN_EMAILS allowlist? */
+export async function isAdmin(): Promise<boolean> {
+  const user = await getSignedInUser();
+  if (!user?.email) return false;
+  return adminEmails().includes(user.email.trim().toLowerCase());
+}
+
+/** Guard for every admin page and action: signed-in admins only. Non-admins
+ * get a 404 so the dashboard looks like it doesn't exist. */
+export async function requireAdmin(): Promise<User> {
+  const user = await getSignedInUser();
+  const allowed = user?.email ? adminEmails().includes(user.email.trim().toLowerCase()) : false;
+  if (!user || !allowed) notFound();
+  return user;
 }
