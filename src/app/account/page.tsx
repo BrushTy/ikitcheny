@@ -27,7 +27,9 @@ export default function AccountPage() {
       if (!user) return;
       setEmail(user.email ?? "");
       setProvider(user.app_metadata?.provider === "google" ? "google" : "password");
-      setName(user.user_metadata?.full_name ?? user.user_metadata?.username ?? "");
+      setName(
+        user.user_metadata?.display_name ?? user.user_metadata?.full_name ?? user.user_metadata?.username ?? "",
+      );
     });
   }, []);
 
@@ -37,8 +39,10 @@ export default function AccountPage() {
     setError(null);
     setSaved(false);
     const clean = name.trim();
+    // Saved as display_name (not full_name): Supabase refreshes full_name
+    // from the Google profile on every OAuth login, which would overwrite it.
     const { error } = await createAuthClient().auth.updateUser({
-      data: { full_name: clean, username: clean },
+      data: { display_name: clean },
     });
     setBusy(false);
     if (error) {

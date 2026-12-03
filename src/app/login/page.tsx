@@ -103,7 +103,8 @@ export default function LoginPage() {
       } else {
         setLoggedIn(true);
         setName(
-          data.user.user_metadata?.full_name ??
+          data.user.user_metadata?.display_name ??
+            data.user.user_metadata?.full_name ??
             data.user.user_metadata?.username ??
             data.user.email ??
             "you",
@@ -124,7 +125,8 @@ export default function LoginPage() {
           if (data.user) {
             setLoggedIn(true);
             setName(
-              data.user.user_metadata?.full_name ??
+              data.user.user_metadata?.display_name ??
+                data.user.user_metadata?.full_name ??
                 data.user.user_metadata?.username ??
                 data.user.email ??
                 "you",

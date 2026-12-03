@@ -1163,6 +1163,7 @@ export async function getHouseMembers(code: string): Promise<HouseMember[]> {
   return rows.map((row, i) => {
     const profile = profiles[i]?.data?.user;
     const name =
+      profile?.user_metadata?.display_name ??
       profile?.user_metadata?.full_name ??
       profile?.user_metadata?.username ??
       profile?.email ??

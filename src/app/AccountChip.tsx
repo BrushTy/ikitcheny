@@ -19,6 +19,7 @@ export default function AccountChip() {
       if (data.user) {
         setUser({
           label:
+            data.user.user_metadata?.display_name ??
             data.user.user_metadata?.full_name ??
             data.user.user_metadata?.username ??
             data.user.email ??

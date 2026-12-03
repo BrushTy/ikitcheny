@@ -68,7 +68,8 @@ export default function YourHouses() {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
         setUserLabel(
-          data.user.user_metadata?.full_name ??
+          data.user.user_metadata?.display_name ??
+            data.user.user_metadata?.full_name ??
             data.user.user_metadata?.username ??
             data.user.email ??
             "account",
