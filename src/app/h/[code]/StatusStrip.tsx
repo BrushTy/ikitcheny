@@ -57,9 +57,11 @@ export default function StatusStrip({
       <div className="rounded-2xl border border-green-300 bg-green-50 p-3 text-sm text-green-900 dark:border-zinc-300 dark:bg-zinc-100 dark:text-zinc-700">
         <div className="flex items-center justify-between gap-2">
           <span>
-            {canDelete
+            {canDelete && confirmDelete
               ? `Delete ${houseName} and everything in it? This can't be undone.`
-              : "You're the main owner of this house."}
+              : isMainOwner
+                ? "You're the main owner of this house."
+                : "You're an owner of this house."}
           </span>
           {canDelete ? (
             confirmDelete ? (
