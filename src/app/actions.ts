@@ -6,7 +6,7 @@ import { refresh } from "next/cache";
 import { db } from "@/lib/supabase";
 import { getHousehold, LOCATIONS, type Location } from "@/lib/data";
 import { addDays, todayISO } from "@/lib/dates";
-import { getSignedInUser, getMembership, requireMember, requireOwner, type MemberRole } from "@/lib/auth-server";
+import { getSignedInUser, getMembership, getDisplayName, requireMember, requireOwner, type MemberRole } from "@/lib/auth-server";
 import { maskEmail } from "@/lib/maskEmail";
 import type { ScannedItem, ScanResponse } from "@/lib/scan";
 import { ROUTINE_MEALS, type RoutineMeal } from "@/lib/routine";
@@ -53,6 +53,11 @@ export async function addItem(_prev: { addedBy: string; error?: string } | null,
   const name = text(formData, "name", 80);
   if (!name) return { addedBy: text(formData, "added_by", 40), error: "Give the item a name — spaces only don't count." };
 
+  // Signed-in users' items are attributed to their account name; the typed
+  // "Your name" is only used by guests.
+  const user = await getSignedInUser();
+  const addedBy = user ? getDisplayName(user) : text(formData, "added_by", 40);
+
   const quantity = Number(text(formData, "quantity", 10) || "1");
   const location = text(formData, "location", 10) as Location;
   const expiresOn = text(formData, "expires_on", 10);
@@ -66,11 +71,11 @@ export async function addItem(_prev: { addedBy: string; error?: string } | null,
       unit: text(formData, "unit", 20) || null,
       location: LOCATIONS.includes(location) ? location : "fridge",
       expires_on: /^\d{4}-\d{2}-\d{2}$/.test(expiresOn) ? expiresOn : null,
-      added_by: text(formData, "added_by", 40) || null,
+      added_by: addedBy || null,
     });
-  if (error) return { addedBy: text(formData, "added_by", 40), error: `Could not add item: ${error.message}` };
+  if (error) return { addedBy, error: `Could not add item: ${error.message}` };
   refresh();
-  return { addedBy: text(formData, "added_by", 40) };
+  return { addedBy };
 }
 
 /** Marks an item as eaten ("used") or thrown away ("wasted"). */
@@ -552,10 +557,15 @@ export async function addToList(formData: FormData) {
   const name = text(formData, "name", 80);
   if (!name) throw new Error("Give the item a name.");
 
+  // Signed-in users' list entries are attributed to their account name; the
+  // typed "Your name" is only used by guests.
+  const user = await getSignedInUser();
+  const addedBy = user ? getDisplayName(user) : text(formData, "added_by", 40) || null;
+
   const { error } = await db().from("shopping_list").insert({
     household_id: household.id,
     name,
-    added_by: text(formData, "added_by", 40) || null,
+    added_by: addedBy,
   });
   if (error) throw new Error(`Could not add to shopping list: ${error.message}`);
   refresh();
@@ -915,6 +925,11 @@ If the photo shows no identifiable groceries, reply {"items":[]}.`;
 export async function addScannedItems(formData: FormData) {
   const household = await requireHousehold(formData);
 
+  // Signed-in users' items are attributed to their account name; the typed
+  // "Your name" is only used by guests.
+  const user = await getSignedInUser();
+  const addedBy = user ? getDisplayName(user) : text(formData, "added_by", 40) || null;
+
   // The confirm screen posts one row of fields per item: name0, quantity0, …
   const rows: {
     household_id: string;
@@ -941,7 +956,7 @@ export async function addScannedItems(formData: FormData) {
       unit: text(formData, `unit${i}`, 20) || null,
       location: LOCATIONS.includes(location) ? location : "fridge",
       expires_on: /^\d{4}-\d{2}-\d{2}$/.test(expiresOn) ? expiresOn : null,
-      added_by: text(formData, "added_by", 40) || null,
+      added_by: addedBy,
     });
   }
 

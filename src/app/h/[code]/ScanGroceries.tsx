@@ -26,7 +26,7 @@ async function shrinkToDataUrl(file: File): Promise<string> {
 
 type Draft = Omit<ScannedItem, "shelfLifeDays"> & { expiresOn: string };
 
-export default function ScanGroceries({ code }: { code: string }) {
+export default function ScanGroceries({ code, myName }: { code: string; myName: string | null }) {
   const [photo, setPhoto] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -128,7 +128,7 @@ export default function ScanGroceries({ code }: { code: string }) {
       {scanError && <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{scanError}</p>}
 
       {drafts && drafts.length > 0 && (
-        <ConfirmForm code={code} drafts={drafts} onRemove={(key) => setDrafts((current) => current?.filter((d) => d.key !== key) ?? null)} onUpdate={updateDraft} />
+        <ConfirmForm code={code} myName={myName} drafts={drafts} onRemove={(key) => setDrafts((current) => current?.filter((d) => d.key !== key) ?? null)} onUpdate={updateDraft} />
       )}
     </section>
   );
@@ -136,11 +136,14 @@ export default function ScanGroceries({ code }: { code: string }) {
 
 function ConfirmForm({
   code,
+  myName,
   drafts,
   onRemove,
   onUpdate,
 }: {
   code: string;
+  /** Account name of the signed-in user, or null for guests. */
+  myName: string | null;
   drafts: Draft[];
   onRemove: (key: string) => void;
   onUpdate: (key: string, patch: Partial<Draft>) => void;
@@ -151,7 +154,21 @@ function ConfirmForm({
         Check what we found — edit anything wrong
       </h3>
       <input type="hidden" name="code" value={code} />
-      <input name="added_by" maxLength={40} placeholder="Your name (optional)" className="mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm" />
+      {myName ? (
+        <div>
+          <input
+            name="added_by"
+            maxLength={40}
+            defaultValue={myName}
+            readOnly
+            aria-label="Your name"
+            className="mt-2 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
+          />
+          <p className="mt-1 text-xs text-zinc-500">Added as {myName}</p>
+        </div>
+      ) : (
+        <input name="added_by" maxLength={40} placeholder="Your name (optional)" className="mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm" />
+      )}
       <ul className="mt-2 flex flex-col gap-3">
         {drafts.map((draft, index) => (
           <li key={draft.key} className="rounded-xl bg-zinc-50 p-3">

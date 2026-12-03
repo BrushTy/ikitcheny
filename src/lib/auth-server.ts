@@ -62,3 +62,16 @@ export async function requireOwner(household: { id: string }): Promise<void> {
   const role = await getMembership(household.id, user.id);
   if (role !== "owner") throw new Error("Only the house owner can do this.");
 }
+
+/** The name to attribute items to: the saved display name, falling back to
+ * full_name / username / email. Trimmed and capped at 40 chars to match the
+ * added_by field's client-side limit. */
+export function getDisplayName(user: User): string {
+  const name =
+    user.user_metadata?.display_name ??
+    user.user_metadata?.full_name ??
+    user.user_metadata?.username ??
+    user.email ??
+    "";
+  return name.trim().slice(0, 40);
+}

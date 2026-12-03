@@ -14,7 +14,7 @@ import ScanGroceries from "./ScanGroceries";
 import { db } from "@/lib/supabase";
 import { getActiveItems, getFinishedCounts, getHousehold } from "@/lib/data";
 import { addDays, freshness, freshnessLabel, todayISO } from "@/lib/dates";
-import { getSignedInUser, getMembership } from "@/lib/auth-server";
+import { getSignedInUser, getMembership, getDisplayName } from "@/lib/auth-server";
 import { getMainOwnerId } from "@/app/actions";
 import StatusStrip from "./StatusStrip";
 import MembersCard from "./MembersCard";
@@ -58,6 +58,9 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
   // The main owner is the earliest owner; used for the status strip wording.
   const mainOwnerId = role === "owner" && user ? await getMainOwnerId(household.id) : null;
   const isMainOwner = mainOwnerId !== null && mainOwnerId === user?.id;
+  // Signed-in users' items are attributed to their account name; guests type
+  // their own (null here means "guest, let them type").
+  const myName = user ? getDisplayName(user) : null;
   const today = todayISO();
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
   const expiringFirst = useSoon.map(
@@ -103,7 +106,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
             </section>
           )}
 
-          <AddItemForm code={code} defaultExpiry={addDays(today, 5)} />
+          <AddItemForm code={code} defaultExpiry={addDays(today, 5)} myName={myName} />
 
           <TodaysPlan code={code} items={items} />
 
@@ -114,7 +117,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
             autoRun={justScanned}
           />
 
-          <ScanGroceries code={code} />
+          <ScanGroceries code={code} myName={myName} />
 
           <div className="grid grid-cols-3 gap-2">
             <a

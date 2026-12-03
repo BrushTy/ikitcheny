@@ -12,9 +12,13 @@ export type AddItemState = { addedBy: string; error?: string };
 export default function AddItemForm({
   code,
   defaultExpiry,
+  myName,
 }: {
   code: string;
   defaultExpiry: string;
+  /** Account name of the signed-in user, or null for guests (who type and
+   * remember their own). */
+  myName: string | null;
 }) {
   const field = "rounded-lg border border-zinc-300 bg-white px-3 py-2.5";
   const [state, formAction, pending] = useActionState<AddItemState | null, FormData>(addItem, null);
@@ -51,13 +55,27 @@ export default function AddItemForm({
         ))}
       </select>
       <input name="expires_on" type="date" defaultValue={defaultExpiry} aria-label="Expiry date" className={field} />
-      <input
-        name="added_by"
-        maxLength={40}
-        placeholder="Your name"
-        className={`${field} col-span-2`}
-        defaultValue={state?.addedBy ?? ""}
-      />
+      {myName ? (
+        <div className="col-span-2">
+          <input
+            name="added_by"
+            maxLength={40}
+            defaultValue={myName}
+            readOnly
+            aria-label="Your name"
+            className={`${field} col-span-2 bg-zinc-50 text-zinc-500`}
+          />
+          <p className="mt-1 text-xs text-zinc-500">Added as {myName}</p>
+        </div>
+      ) : (
+        <input
+          name="added_by"
+          maxLength={40}
+          placeholder="Your name"
+          className={`${field} col-span-2`}
+          defaultValue={state?.addedBy ?? ""}
+        />
+      )}
       <button
         disabled={pending}
         className="col-span-2 rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"

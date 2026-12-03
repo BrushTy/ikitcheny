@@ -4,6 +4,7 @@ import AddToListForm from "./AddToListForm";
 import ListRow from "./ListRow";
 import NavPill from "@/app/NavPill";
 import { getHousehold, getShoppingList } from "@/lib/data";
+import { getSignedInUser, getDisplayName } from "@/lib/auth-server";
 
 export default function ShoppingPage({ params }: PageProps<"/h/[code]/shopping">) {
   return (
@@ -22,6 +23,10 @@ async function ShoppingList({ code }: { code: string }) {
   const entries = await getShoppingList(household.id);
   const toBuy = entries.filter((entry) => !entry.bought);
   const bought = entries.filter((entry) => entry.bought);
+  // Signed-in users' list entries are attributed to their account name;
+  // guests type their own (null here means "guest, let them type").
+  const user = await getSignedInUser();
+  const myName = user ? getDisplayName(user) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -37,7 +42,7 @@ async function ShoppingList({ code }: { code: string }) {
       {/* Desktop: add form on the left, lists on the right. Phone stacks. */}
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
         <div className="flex flex-col gap-4">
-          <AddToListForm code={code} />
+          <AddToListForm code={code} myName={myName} />
 
           {toBuy.length === 0 && bought.length === 0 && (
             <p className="rounded-2xl bg-white p-6 text-center text-zinc-500 shadow-sm dark:bg-zinc-100">
