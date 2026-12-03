@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { forgetHouse } from "@/app/YourHouses";
+import { forgetHouse } from "@/features/household/components/YourHouses";
 
 /** Global 404 page. When a house link is dead (household deleted), the saved
  * "Your houses" shortcut for it is forgotten from this device. */

@@ -1,8 +1,8 @@
-import { createHousehold } from "./actions";
-import JoinHouse from "./JoinHouse";
-import YourHouses from "./YourHouses";
-import { isConfigured } from "@/lib/supabase";
-import AccountChip from "./AccountChip";
+import { createHousehold } from "@/features/household/actions";
+import JoinHouse from "@/features/household/components/JoinHouse";
+import YourHouses from "@/features/household/components/YourHouses";
+import { isConfigured } from "@/database/client";
+import AccountChip from "@/features/account/components/AccountChip";
 
 export default function Home() {
   return (

@@ -41,6 +41,26 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 - **Site URL**: `https://ikitcheny.vercel.app`
 - **Redirect URLs**: `https://ikitcheny.vercel.app/**` and `http://localhost:3000/**`
 
+## Project structure
+
+```
+src/
+├── app/            Routes and pages only (page.tsx, layout.tsx, loading.tsx, error.tsx, route.ts) — URLs unchanged
+├── components/     Shared UI bits (Skeleton, NavPill, ThemeToggle)
+├── database/       Everything Supabase: client.ts (service-role client), auth-server.ts/auth-client.ts, queries.ts (query helpers)
+├── features/       One folder per feature area, each with actions.ts ("use server") and components/
+│   ├── household/  Create, join, claim, leave, delete houses; invite/recovery codes
+│   ├── members/    Roles and the protected main owner
+│   ├── inventory/  Add/edit/finish/delete kitchen items
+│   ├── shopping/   Shopping list entries and "Got it"
+│   ├── favourites/ Saved recipes
+│   ├── routine/    Weekly meal plan
+│   ├── ai/         Recipe suggestions and grocery photo scanning (ILMU API)
+│   └── account/    Sign-in/sign-up/forgot-password forms, display name, account chip
+├── services/       ilmu.ts — the single client for the ILMU API
+└── lib/            Small generic helpers (dates, maskEmail, authErrors, locations)
+```
+
 ## Stack
 
 - Next.js (App Router, Server Actions) with Tailwind CSS

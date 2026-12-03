@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createAuthClient } from "@/lib/auth-client";
+import { createAuthClient } from "@/database/auth-client";
 import { friendlyAuthError } from "@/lib/authErrors";
 
 const field =

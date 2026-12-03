@@ -3,51 +3,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createAuthClient } from "@/lib/auth-client";
+import { createAuthClient } from "@/database/auth-client";
 import { friendlyAuthError } from "@/lib/authErrors";
+import SignInForm from "@/features/account/components/SignInForm";
+import SignUpForm from "@/features/account/components/SignUpForm";
+import ForgotPasswordForm from "@/features/account/components/ForgotPasswordForm";
 
 type Mode = "signin" | "signup";
 type Stage = "form" | "verify" | "forgot";
 
-function EyeIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
-
-function EyeOffIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M17.94 17.94A10.5 10.5 0 0 1 12 19c-6.5 0-10-7-10-7a19 19 0 0 1 5.06-5.94M9.9 4.24A9.5 9.5 0 0 1 12 5c6.5 0 10 7 10 7a19 19 0 0 1-2.16 3.19" />
-      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-      <path d="M1 1l22 22" />
-    </svg>
-  );
-}
-
-function PasswordToggle({ show, onToggle }: { show: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={show ? "Hide password" : "Show password"}
-      title={show ? "Hide password" : "Show password"}
-      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300"
-    >
-      {show ? <EyeOffIcon /> : <EyeIcon />}
-    </button>
-  );
-}
-
-const field =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 dark:bg-transparent";
-
 /** Login page: email+password (sign in / sign up with an email confirmation
  * link) plus Google OAuth. Sessions are cookie-based via @supabase/ssr.
- * The confirmation link lands on /auth/callback, which signs the user in. */
+ * The confirmation link lands on /auth/callback, which signs the user in.
+ * The forms themselves live in features/account/components. */
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("signin");
@@ -307,22 +275,7 @@ export default function LoginPage() {
           <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
           <h1 className="mt-2 text-3xl font-bold">Reset your password</h1>
         </div>
-        <form onSubmit={sendResetLink} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
-          <label className="text-sm font-medium">Email</label>
-          <input
-            name="email"
-            type="email"
-            required
-            defaultValue={forgotEmail}
-            placeholder="you@gmail.com"
-            className={field}
-          />
-          <button
-            disabled={busy}
-            className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
-          >
-            {busy ? "Sending…" : "Send reset link"}
-          </button>
+        <ForgotPasswordForm forgotEmail={forgotEmail} busy={busy} sendResetLink={sendResetLink}>
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
           {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
           <button
@@ -332,7 +285,7 @@ export default function LoginPage() {
           >
             Back to sign in
           </button>
-        </form>
+        </ForgotPasswordForm>
       </main>
     );
   }
@@ -392,80 +345,26 @@ export default function LoginPage() {
 
       <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
         {mode === "signup" ? (
-          /* ---------- SIGN UP: username, password, email ---------- */
-          <form key="signup" onSubmit={signUp} className="flex flex-col gap-3">
-            <label className="text-sm font-medium">Create username</label>
-            <input name="username" required maxLength={30} placeholder="e.g. nabil" className={field} />
-            <label className="text-sm font-medium">Create password</label>
-            <div className="relative">
-              <input
-                name="password"
-                type={showPwSignup ? "text" : "password"}
-                required
-                minLength={6}
-                placeholder="Min. 6 characters"
-                className={`${field} pr-10`}
-              />
-              <PasswordToggle show={showPwSignup} onToggle={() => setShowPwSignup(!showPwSignup)} />
-            </div>
-            <label className="text-sm font-medium">Email</label>
-            <input name="email" type="email" required placeholder="you@gmail.com" className={field} />
-            <p className="text-xs text-zinc-500">We&apos;ll email you a link to confirm your address.</p>
-            <button
-              disabled={busy}
-              className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
-            >
-              {busy ? "Creating…" : "Sign up"}
-            </button>
-            {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
-            {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
-          </form>
+          <SignUpForm busy={busy} showPw={showPwSignup} setShowPw={setShowPwSignup} signUp={signUp} />
         ) : (
-          /* ---------- SIGN IN: email + password ---------- */
-          <form key="signin" onSubmit={signIn} className="flex flex-col gap-3">
-            <label className="text-sm font-medium">Email</label>
-            <input
-              name="email"
-              type="email"
-              required
-              placeholder="you@gmail.com"
-              defaultValue={pendingEmail}
-              className={field}
-            />
-            <label className="text-sm font-medium">Password</label>
-            <div className="relative">
-              <input
-                name="password"
-                type={showPwSignin ? "text" : "password"}
-                required
-                className={`${field} pr-10`}
-              />
-              <PasswordToggle show={showPwSignin} onToggle={() => setShowPwSignin(!showPwSignin)} />
-            </div>
-            <button
-              type="button"
-              onClick={(e) => {
-                // Pre-fill the reset email from the sign-in email box.
-                const input = (e.currentTarget.closest("form") as HTMLFormElement | null)?.elements.namedItem("email") as HTMLInputElement | null;
-                setForgotEmail(input?.value.trim() ?? "");
-                setStage("forgot");
-                setError(null);
-                setInfo(null);
-              }}
-              className="self-start text-xs font-semibold text-green-700 underline"
-            >
-              Forgot password?
-            </button>
-            <button
-              disabled={busy}
-              className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
-            >
-              {busy ? "Signing in…" : "Sign in"}
-            </button>
-            {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
-            {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
-          </form>
+          <SignInForm
+            pendingEmail={pendingEmail}
+            busy={busy}
+            showPw={showPwSignin}
+            setShowPw={setShowPwSignin}
+            signIn={signIn}
+            onForgotPassword={(email) => {
+              // Pre-fill the reset email from the sign-in email box.
+              setForgotEmail(email);
+              setStage("forgot");
+              setError(null);
+              setInfo(null);
+            }}
+          />
         )}
+
+        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+        {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
 
         <div className="flex items-center gap-3 text-xs text-zinc-400">
           <span className="h-px flex-1 bg-zinc-200" />

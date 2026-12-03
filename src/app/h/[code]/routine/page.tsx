@@ -1,10 +1,11 @@
 import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import SlotPicker from "./SlotPicker";
-import { getFavourites, getRoutine, clearRoutineSlot } from "@/app/actions";
-import { getHousehold } from "@/lib/data";
-import { DAY_NAMES, MEAL_EMOJI } from "@/lib/routine";
-import NavPill from "@/app/NavPill";
+import SlotPicker from "@/features/routine/components/SlotPicker";
+import { getFavourites } from "@/features/favourites/actions";
+import { getRoutine, clearRoutineSlot } from "@/features/routine/actions";
+import { getHousehold } from "@/database/queries";
+import { DAY_NAMES, MEAL_EMOJI } from "@/features/routine/routine";
+import NavPill from "@/components/NavPill";
 
 export default function RoutinePage({ params }: PageProps<"/h/[code]/routine">) {
   return (

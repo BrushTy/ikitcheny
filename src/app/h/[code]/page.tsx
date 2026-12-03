@@ -1,23 +1,23 @@
 import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import AddItemForm from "./AddItemForm";
-import WhatToCook from "./WhatToCook";
-import TodaysPlan from "./TodaysPlan";
-import RememberVisit from "./RememberVisit";
-import ShareHouse from "./ShareHouse";
-import ResetLinkCard from "./ResetLinkCard";
-import ButtonsHelp from "./ButtonsHelp";
-import LocationSections from "./LocationSections";
-import NavPill from "@/app/NavPill";
-import RemindHouse from "./RemindHouse";
-import ScanGroceries from "./ScanGroceries";
-import { db } from "@/lib/supabase";
-import { getActiveItems, getFinishedCounts, getHousehold } from "@/lib/data";
+import AddItemForm from "@/features/inventory/components/AddItemForm";
+import WhatToCook from "@/features/ai/components/WhatToCook";
+import TodaysPlan from "@/features/routine/components/TodaysPlan";
+import RememberVisit from "@/features/household/components/RememberVisit";
+import ShareHouse from "@/features/household/components/ShareHouse";
+import ResetLinkCard from "@/features/household/components/ResetLinkCard";
+import ButtonsHelp from "@/features/inventory/components/ButtonsHelp";
+import LocationSections from "@/features/inventory/components/LocationSections";
+import NavPill from "@/components/NavPill";
+import RemindHouse from "@/features/inventory/components/RemindHouse";
+import ScanGroceries from "@/features/ai/components/ScanGroceries";
+import { db } from "@/database/client";
+import { getActiveItems, getFinishedCounts, getHousehold } from "@/database/queries";
 import { addDays, freshness, freshnessLabel, todayISO } from "@/lib/dates";
-import { getSignedInUser, getMembership, getDisplayName } from "@/lib/auth-server";
-import { getMainOwnerId } from "@/app/actions";
-import StatusStrip from "./StatusStrip";
-import MembersCard from "./MembersCard";
+import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-server";
+import { getMainOwnerId } from "@/features/household/actions";
+import StatusStrip from "@/features/household/components/StatusStrip";
+import MembersCard from "@/features/members/components/MembersCard";
 
 export default function KitchenPage({
   params,

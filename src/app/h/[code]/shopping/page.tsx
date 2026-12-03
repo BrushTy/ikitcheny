@@ -1,10 +1,10 @@
 import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import AddToListForm from "./AddToListForm";
-import ListRow from "./ListRow";
-import NavPill from "@/app/NavPill";
-import { getHousehold, getShoppingList } from "@/lib/data";
-import { getSignedInUser, getDisplayName } from "@/lib/auth-server";
+import AddToListForm from "@/features/shopping/components/AddToListForm";
+import ListRow from "@/features/shopping/components/ListRow";
+import NavPill from "@/components/NavPill";
+import { getHousehold, getShoppingList } from "@/database/queries";
+import { getSignedInUser, getDisplayName } from "@/database/auth-server";
 
 export default function ShoppingPage({ params }: PageProps<"/h/[code]/shopping">) {
   return (

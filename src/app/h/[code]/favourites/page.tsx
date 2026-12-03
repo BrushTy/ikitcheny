@@ -1,11 +1,11 @@
 import { Suspense, ViewTransition } from "react";
 import { notFound } from "next/navigation";
-import RemoveFavouriteButton from "./RemoveFavouriteButton";
-import MissingListButtons, { CookFavouriteButton } from "./MissingListButtons";
-import { getActiveItems, getHousehold, type Item } from "@/lib/data";
-import type { FavouriteIngredient } from "@/app/actions";
-import { getFavourites } from "@/app/actions";
-import NavPill from "@/app/NavPill";
+import RemoveFavouriteButton from "@/features/favourites/components/RemoveFavouriteButton";
+import MissingListButtons, { CookFavouriteButton } from "@/features/favourites/components/MissingListButtons";
+import { getActiveItems, getHousehold, type Item } from "@/database/queries";
+import type { FavouriteIngredient } from "@/features/favourites/actions";
+import { getFavourites } from "@/features/favourites/actions";
+import NavPill from "@/components/NavPill";
 
 export default function FavouritesPage({ params }: PageProps<"/h/[code]/favourites">) {
   return (
