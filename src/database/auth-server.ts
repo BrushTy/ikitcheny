@@ -95,6 +95,21 @@ export async function isAdmin(): Promise<boolean> {
   return adminEmails().includes(user.email.trim().toLowerCase());
 }
 
+/** Is this email on the ADMIN_EMAILS allowlist? Server-side only. */
+export function isAdminEmail(email: string | null): boolean {
+  return !!email && adminEmails().includes(email.trim().toLowerCase());
+}
+
+/** True when the admin UI must not offer deletion of this account: it's the
+ * signed-in admin itself or on the ADMIN_EMAILS allowlist. The server refuses
+ * the delete either way; only this boolean crosses to the browser. */
+export function isProtectedFromDelete(
+  target: { id: string; email: string | null },
+  admin: { id: string },
+): boolean {
+  return target.id === admin.id || isAdminEmail(target.email);
+}
+
 /** Guard for every admin page and action: signed-in admins only. Non-admins
  * get a 404 so the dashboard looks like it doesn't exist. */
 export async function requireAdmin(): Promise<User> {

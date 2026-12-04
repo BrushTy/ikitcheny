@@ -6,6 +6,11 @@ import { AdminActionForm } from "./AdminActionForm";
 
 type Counts = { label: string; count: number }[];
 
+/** "1 member" but "2 members"; handles "active items" the same way. */
+function pluralise(label: string, count: number): string {
+  return count === 1 ? label.replace(/s$/, "") : label;
+}
+
 /** Confirmation dialog for destructive admin actions. Simple deletes need
  * one click on "Delete"; user/house deletes require typing the exact name
  * before the red button enables. Shows what will be deleted. */
@@ -65,8 +70,8 @@ export function ConfirmDeleteDialog({
                 {counts
                   .filter((entry) => entry.count > 0)
                   .map((entry) => (
-                    <li key={entry.label}>
-                      This deletes {entry.count} {entry.label}.
+                  <li key={entry.label}>
+                    This deletes {entry.count} {pluralise(entry.label, entry.count)}.
                     </li>
                   ))}
                 {counts.every((entry) => entry.count === 0) && <li>Nothing else is stored in it.</li>}

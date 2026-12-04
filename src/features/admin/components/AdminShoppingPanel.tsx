@@ -20,7 +20,7 @@ export default function AdminShoppingPanel({ houseId, entries }: { houseId: stri
         <button
           type="button"
           onClick={() => setAdding((value) => !value)}
-          className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:bg-zinc-100"
+          className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
         >
           {adding ? "Close" : "+ Add entry"}
         </button>
@@ -59,7 +59,12 @@ export default function AdminShoppingPanel({ houseId, entries }: { houseId: stri
         {entries.map((entry) => (
           <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
             {editingId === entry.id ? (
-              <AdminActionForm action={adminEditShoppingEntry} className="flex flex-1 items-center gap-1" successText="Saved.">
+              <AdminActionForm
+                action={adminEditShoppingEntry}
+                className="flex flex-1 items-center gap-1"
+                successText="Saved."
+                onSuccess={() => setEditingId(null)}
+              >
                 {({ pending, result }) => (
                   <>
                     <input type="hidden" name="entryId" value={entry.id} />

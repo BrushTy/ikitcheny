@@ -72,7 +72,7 @@ export async function adminUpdateUserName(formData: FormData): Promise<AdminActi
   // Preserve the other metadata fields; write both keys the app reads.
   const { data: current, error: fetchError } = await db().auth.admin.getUserById(userId);
   if (fetchError) return { ok: false, error: `Could not read user: ${fetchError.message}` };
-  const metadata = { ...(current?.user?.user_metadata ?? {}), full_name: name, name };
+  const metadata = { ...(current?.user?.user_metadata ?? {}), display_name: name, full_name: name, name };
 
   const { error } = await db().auth.admin.updateUserById(userId, { user_metadata: metadata });
   if (error) return { ok: false, error: `Could not update the name: ${error.message}` };

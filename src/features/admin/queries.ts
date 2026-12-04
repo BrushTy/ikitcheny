@@ -15,6 +15,9 @@ export type AdminUserRow = {
   createdAt: string | null;
   lastSignInAt: string | null;
   houseCount: number;
+  /** False when the signed-in admin may not delete this account (their own
+   * account or an ADMIN_EMAILS account). Set by the page, not the query. */
+  canDelete?: boolean;
 };
 
 type AuthUserInfo = {

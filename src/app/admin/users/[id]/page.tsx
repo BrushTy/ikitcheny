@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getAdminUser, getAdminHouses } from "@/features/admin/queries";
 import AdminTableSkeleton from "@/features/admin/components/AdminTableSkeleton";
 import { ErrorState } from "@/features/admin/components/ErrorState";
-import { requireAdmin } from "@/database/auth-server";
+import { requireAdmin, isProtectedFromDelete } from "@/database/auth-server";
 import AdminUserManagePanel from "@/features/admin/components/AdminUserManagePanel";
 import AdminAddUserToHousePanel from "@/features/admin/components/AdminAddUserToHousePanel";
 
@@ -19,7 +19,7 @@ export default function AdminUserDetailPage({ params }: PageProps<"/admin/users/
 async function UserDetail({ id }: { id: string }) {
   // Per-request data (session + timestamps); stop prerendering first.
   await connection();
-  await requireAdmin();
+  const admin = await requireAdmin();
   let data;
   try {
     data = await getAdminUser(id);
@@ -65,7 +65,12 @@ async function UserDetail({ id }: { id: string }) {
         </p>
       </div>
 
-      <AdminUserManagePanel userId={user.id} userName={user.name} userEmail={user.email} />
+      <AdminUserManagePanel
+        userId={user.id}
+        userName={user.name}
+        userEmail={user.email}
+        canDelete={!isProtectedFromDelete(user, admin)}
+      />
 
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500">Houses ({houses.length})</h2>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { adminUpdateUserName, adminDeleteUser } from "@/features/admin/actions";
 import { AdminActionForm } from "./AdminActionForm";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
@@ -12,12 +13,16 @@ export default function AdminUserManagePanel({
   userId,
   userName,
   userEmail,
+  canDelete = true,
 }: {
   userId: string;
   userName: string;
   userEmail: string;
+  /** False for the signed-in admin's own account and ADMIN_EMAILS accounts. */
+  canDelete?: boolean;
 }) {
   const [editingName, setEditingName] = useState(false);
+  const router = useRouter();
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
@@ -29,14 +34,24 @@ export default function AdminUserManagePanel({
         <button
           type="button"
           onClick={() => setEditingName((value) => !value)}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:bg-zinc-100"
+          className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
         >
           {editingName ? "Close" : "✎ Edit name"}
         </button>
       </div>
 
       {editingName && (
-        <AdminActionForm action={adminUpdateUserName} className="flex items-center gap-2" successText="Name saved.">
+        <AdminActionForm
+          action={adminUpdateUserName}
+          className="flex items-center gap-2"
+          successText="Name saved."
+          onSuccess={() => {
+            setEditingName(false);
+            // revalidatePath alone can leave the streamed page stale; a
+            // router refresh fetches the new name right away.
+            router.refresh();
+          }}
+        >
           {({ pending, result }) => (
             <>
               <input type="hidden" name="userId" value={userId} />
@@ -59,20 +74,22 @@ export default function AdminUserManagePanel({
         </AdminActionForm>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-200">
-        <p className="text-sm text-zinc-600">
-          Deleting the account removes all of its house memberships. Blocked if the user is the only owner of any house
-          or is an admin.
-        </p>
-        <ConfirmDeleteDialog
-          triggerLabel="Delete account"
-          title="Delete this account?"
-          description={`This permanently deletes the account ${userEmail} and all of its house memberships.`}
-          typedName={userName}
-          action={adminDeleteUser}
-          hiddenFields={{ userId }}
-        />
-      </div>
+      {canDelete && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-200">
+          <p className="text-sm text-zinc-600">
+            Deleting the account removes all of its house memberships. Blocked if the user is the only owner of any house
+            or is an admin.
+          </p>
+          <ConfirmDeleteDialog
+            triggerLabel="Delete account"
+            title="Delete this account?"
+            description={`This permanently deletes the account ${userEmail} and all of its house memberships.`}
+            typedName={userName}
+            action={adminDeleteUser}
+            hiddenFields={{ userId }}
+          />
+        </div>
+      )}
     </div>
   );
 }

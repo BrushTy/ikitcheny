@@ -25,7 +25,7 @@ export default function AdminMembersPanel({ houseId, members }: { houseId: strin
         <button
           type="button"
           onClick={() => setAdding((value) => !value)}
-          className="rounded-lg border border-zinc-300 px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:bg-zinc-100"
+          className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
         >
           {adding ? "Close" : "+ Add member"}
         </button>

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { AdminUserRow } from "@/features/admin/queries";
 import { adminUpdateUserName, adminDeleteUser } from "@/features/admin/actions";
 import { AdminActionForm } from "./AdminActionForm";
@@ -13,6 +14,7 @@ import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 export default function UsersTable({ users }: { users: AdminUserRow[] }) {
   const [query, setQuery] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const router = useRouter();
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return users;
@@ -61,6 +63,12 @@ export default function UsersTable({ users }: { users: AdminUserRow[] }) {
                         action={adminUpdateUserName}
                         className="flex items-center gap-1"
                         successText="Name saved."
+                        onSuccess={() => {
+                          setEditingId(null);
+                          // revalidatePath alone can leave the streamed row
+                          // stale; a router refresh fetches the new name now.
+                          router.refresh();
+                        }}
                       >
                         {({ pending, result }) => (
                           <>
@@ -114,14 +122,16 @@ export default function UsersTable({ users }: { users: AdminUserRow[] }) {
                   <td className="px-4 py-3 text-zinc-600">{formatDate(user.lastSignInAt)}</td>
                   <td className="px-4 py-3 text-zinc-600">{user.houseCount}</td>
                   <td className="px-4 py-3">
-                    <ConfirmDeleteDialog
-                      triggerLabel="Delete"
-                      title="Delete this account?"
-                      description={`This permanently deletes the account ${user.email} and removes all of its house memberships.`}
-                      typedName={user.name}
-                      action={adminDeleteUser}
-                      hiddenFields={{ userId: user.id }}
-                    />
+                    {user.canDelete === false ? null : (
+                      <ConfirmDeleteDialog
+                        triggerLabel="Delete"
+                        title="Delete this account?"
+                        description={`This permanently deletes the account ${user.email} and removes all of its house memberships.`}
+                        typedName={user.name}
+                        action={adminDeleteUser}
+                        hiddenFields={{ userId: user.id }}
+                      />
+                    )}
                   </td>
                 </tr>
               ))}
