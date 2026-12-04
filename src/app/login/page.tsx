@@ -356,6 +356,9 @@ export default function LoginPage() {
         <h1 className="mt-4 font-heading text-3xl font-semibold">
           {mode === "signin" ? "Welcome back" : "Create your account"}
         </h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Your Personal Kitchen Companion in Your Pocket.
+        </p>
         <p className="mt-2 text-sm text-zinc-600">
           {mode === "signin"
             ? "Sign in to join a house and manage it with your housemates."

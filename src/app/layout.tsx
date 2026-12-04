@@ -25,12 +25,14 @@ const nunitoSans = Nunito_Sans({
   weight: ["400", "600"],
 });
 
+const TAGLINE = "Your Personal Kitchen Companion in Your Pocket";
+
 export const metadata: Metadata = {
-  title: "iKitcheny",
-  description: "A shared kitchen tracker for housemates: what's in the fridge, what's expiring, and who bought it.",
+  title: `iKitcheny — ${TAGLINE}`,
+  description: `${TAGLINE}. A shared fridge, freezer and pantry list for housemates: what's in stock, what's expiring, and who bought it.`,
   openGraph: {
-    title: "iKitcheny",
-    description: "A shared kitchen tracker for housemates: what's in the fridge, what's expiring, and who bought it.",
+    title: `iKitcheny — ${TAGLINE}`,
+    description: `${TAGLINE}. A shared fridge, freezer and pantry list for housemates: what's in stock, what's expiring, and who bought it.`,
     images: ["/brand/ikitcheny-logo-512.png"],
   },
 };

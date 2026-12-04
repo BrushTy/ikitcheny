@@ -87,13 +87,13 @@ body {
    fixed background layer on body itself, so no child elements are touched
    (position:fixed / sticky utilities keep working). */
 body {
-  background-image: radial-gradient(#d9c6a5 1px, transparent 1px);
+  background-image: radial-gradient(#eee3cf 1px, transparent 1px);
   background-size: 22px 22px;
   background-attachment: fixed;
   background-position: 0 0;
 }
 .dark body {
-  background-image: radial-gradient(#8a6f5c 1px, transparent 1px);
+  background-image: radial-gradient(#2c211a 1px, transparent 1px);
 }
 
 /* ---- semantic remaps for dark mode (the cosy kitchen at night) ---- */

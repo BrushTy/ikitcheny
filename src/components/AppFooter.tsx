@@ -17,6 +17,9 @@ export default function AppFooter() {
         {/* Brand */}
         <div className="flex flex-col gap-3">
           <Logo />
+          <p className="font-heading text-sm font-medium text-green-700">
+            Your Personal Kitchen Companion in Your Pocket.
+          </p>
           <p className="text-sm text-zinc-600">
             A shared fridge, freezer and pantry list for housemates — know what you have, waste less.
           </p>

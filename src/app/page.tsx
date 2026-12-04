@@ -51,6 +51,9 @@ export default function Home() {
               <h1 className="font-heading text-3xl font-semibold leading-tight lg:text-5xl lg:leading-tight">
                 Know what&apos;s in your shared kitchen.
               </h1>
+              <p className="font-heading text-base font-medium text-green-700 lg:text-lg">
+                Your Personal Kitchen Companion in Your Pocket.
+              </p>
               <p className="max-w-xl text-zinc-600 lg:text-lg">
                 iKitcheny is a shared fridge, freezer and pantry list for housemates. It warns before food expires and
                 uses AI to suggest recipes.
