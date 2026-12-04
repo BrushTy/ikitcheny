@@ -143,6 +143,33 @@ body {
 .dark .text-zinc-700 { color: #ddc9b2; }
 .dark .text-zinc-800 { color: #ecdcc6; }
 .dark .bg-zinc-200 { background-color: #2f231b; }
+
+/* ---- showcase accent tokens in dark mode (espresso equivalents) ----
+   surfaces: paper/cream cards → #261b15/#2f231b; borders → #3d2e24;
+   cocoa text → cream; muted → #bfa893; caramel/terracotta brighten for AA. */
+.dark .bg-paper { background-color: #261b15; }
+.dark .bg-paper-2 { background-color: #2f231b; }
+.dark .bg-cream { background-color: #2f231b; }
+.dark .bg-cream\/95 { background-color: rgba(38, 27, 21, 0.95); }
+.dark .bg-cream\/90 { background-color: rgba(38, 27, 21, 0.9); }
+.dark .hover\:bg-cream:hover { background-color: #2f231b; }
+.dark .border-line-warm { border-color: #3d2e24; }
+.dark .text-cocoa { color: #f3e9da; }
+.dark .text-cocoa-soft { color: #cbb69f; }
+.dark .text-terracotta { color: #f08c4a; }
+.dark .bg-peach-soft { background-color: #3a2716; }
+.dark .bg-sage-pale { background-color: #2a2718; }
+.dark .text-sage { color: #9cb88a; }
+.dark .text-sky-700 { color: #9cb88a; }
+.dark .bg-butter { background-color: #3a2c15; }
+.dark .bg-\[\#fbf0d4\] { background-color: #3a2c15; }
+.dark .bg-\[\#fbf0d6\] { background-color: #3a2c15; }
+.dark .bg-\[\#f8eadb\] { background-color: #2f231b; }
+.dark .text-\[\#a37c2e\] { color: #e2b878; }
+.dark .text-\[\#b79041\] { color: #e2b878; }
+.dark .text-\[\#a76a37\] { color: #e2b878; }
+.dark .bg-\[\#fae9d4\] { background-color: #3a2716; }
+.dark .bg-white\/60 { background-color: rgba(255, 253, 248, 0.08); }
 .dark .hover\:bg-zinc-300:hover { background-color: #3d2e24; }
 .dark .text-zinc-900 { color: #f3e9da; }
 .dark .text-green-700 { color: #f08c4a; }

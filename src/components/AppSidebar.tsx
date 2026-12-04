@@ -19,7 +19,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [user, setUser] = useState<{ label: string; email: string } | null>(null);
+  const [user, setUser] = useState<string | null>(null);
   const [admin, setAdmin] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -28,14 +28,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
     const supabase = createAuthClient();
     supabase.auth.getUser().then(({ data }) => {
       const u = data.user;
-      setUser(
-        u
-          ? {
-              label: u.user_metadata?.display_name ?? u.user_metadata?.full_name ?? u.email ?? "account",
-              email: u.email ?? "",
-            }
-          : null,
-      );
+      setUser(u ? (u.user_metadata?.display_name ?? u.user_metadata?.full_name ?? u.email ?? "account") : null);
       if (u) {
         checkIsAdmin().then(setAdmin).catch(() => setAdmin(false));
       } else {
@@ -46,7 +39,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       const u = session?.user ?? null;
-      setUser(u ? { label: u.user_metadata?.display_name ?? u.email ?? "account", email: u.email ?? "" } : null);
+      setUser(u ? (u.user_metadata?.display_name ?? u.user_metadata?.full_name ?? u.email ?? "account") : null);
       if (u) checkIsAdmin().then(setAdmin).catch(() => setAdmin(false));
       else setAdmin(false);
     });
@@ -110,20 +103,20 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
   const nav = (
-    <nav className="flex flex-1 flex-col gap-1 overflow-y-auto" aria-label={`House navigation for ${house.name}`}>
+    <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-label={`House navigation for ${house.name}`}>
       {links.map((group) => (
         <div key={group.section}>
-          <p className="px-3 pb-2 pt-4 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          <p className="px-3 pb-1.5 pt-3 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             {group.section}
           </p>
-          <div className="grid gap-1">
+          <div className="grid gap-0.5">
             {group.items.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
                 aria-current={isActive(link.href, link.exact) ? "page" : undefined}
-                className={`flex h-[43px] items-center gap-3 rounded-xl px-3 text-sm font-bold transition ${
+                className={`flex h-9 items-center gap-3 rounded-xl px-3 text-sm font-bold transition ${
                   isActive(link.href, link.exact)
                     ? "bg-peach-soft font-extrabold text-terracotta"
                     : "text-cocoa-soft hover:bg-cream hover:text-cocoa"
@@ -142,20 +135,22 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   );
 
   const profileChip = (
-    <div className="mt-3" ref={menuRef}>
+    <div className="relative mt-3" ref={menuRef}>
       <button
         type="button"
         onClick={() => setMenuOpen((value) => !value)}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
-        className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition hover:bg-cream"
+        className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition hover:bg-zinc-50"
       >
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sage-pale text-sky-700">
           <Icon name="USER" size={16} />
         </span>
         <span className="min-w-0 flex-1">
-          <strong className="block truncate text-xs">{user?.label ?? "Guest"}</strong>
-          <small className="mt-0.5 block truncate text-[10px] text-zinc-500">{user?.email ?? "Not signed in"}</small>
+          <strong className="block truncate text-xs">{user ?? "Guest"}</strong>
+          <small className="mt-0.5 block truncate text-[10px] text-zinc-500">
+            {user ? (house.isOwner ? "Owner" : "Member") : "Not signed in"}
+          </small>
         </span>
         <span className="text-zinc-400">
           <Icon name="SETTINGS" size={15} />
@@ -165,13 +160,13 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         <div
           role="menu"
           aria-label="Account menu"
-          className="absolute bottom-full left-0 right-0 z-10 mb-2 rounded-2xl border border-line-warm bg-paper p-2 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
+          className="absolute bottom-full left-0 right-0 z-10 mb-2 rounded-2xl border border-line-warm bg-paper p-2 shadow-[0_25px_100px_rgba(69,45,30,0.24)] dark:border-zinc-200 dark:bg-zinc-100"
         >
           <Link
             href="/"
             role="menuitem"
             onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-cream"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
           >
             <Icon name="HOME" size={16} /> All my houses
           </Link>
@@ -179,7 +174,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
             href="/account"
             role="menuitem"
             onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-cream"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
           >
             <Icon name="SETTINGS" size={16} /> Account settings
           </Link>
@@ -188,7 +183,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
               href="/admin"
               role="menuitem"
               onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-cream"
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
             >
               <Icon name="CHECKLIST" size={16} /> Admin
             </Link>
@@ -204,7 +199,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
               type="button"
               role="menuitem"
               onClick={signOut}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-bold text-cocoa-soft hover:bg-cream"
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
             >
               <Icon name="LOGOUT" size={16} /> Sign out
             </button>
@@ -217,7 +212,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const shell = (
     <div className="flex h-full flex-col">
       {/* Brand block */}
-      <Link href="/" className="flex items-center gap-3 px-1.5 pb-6 pt-1">
+      <Link href="/" className="flex items-center gap-3 px-1.5 pb-4 pt-1">
         <Image
           src="/showcase/miso-app-icon.jpg"
           alt=""
@@ -234,9 +229,16 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           </small>
         </span>
       </Link>
+      {/* Compact secondary link back to the house list */}
+      <Link
+        href="/"
+        className="mb-3 inline-flex h-8 items-center gap-1.5 self-start rounded-full border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel dark:text-zinc-800"
+      >
+        <span aria-hidden="true">←</span> All my houses
+      </Link>
       {nav}
       {/* Miso's little note */}
-      <div className="mt-4 flex items-center gap-2.5 rounded-[15px] border border-[#eee5d4] bg-zinc-50 p-2.5 dark:!bg-zinc-100">
+      <div className="mt-3 flex items-center gap-2.5 rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5">
         <Image
           src="/showcase/miso-app-icon.jpg"
           alt="Miso the kitchen cat"
@@ -252,7 +254,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         </div>
       </div>
       {profileChip}
-      <p className="pt-3 text-center text-[8px] tracking-[0.1em] text-zinc-400">
+      <p className="pt-2.5 text-center text-[8px] tracking-[0.1em] text-zinc-400">
         A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.12em]">EST. 2026</span>
       </p>
     </div>
@@ -265,17 +267,6 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         {shell}
       </aside>
 
-      {/* Phone: bottom navigation (HouseBottomNav) replaces the drawer; the
-          phone aside below is kept only as an accessible off-canvas fallback
-          for the profile menu's deeper links on mid-size screens. */}
-      <aside
-        aria-label={`House navigation for ${house.name}`}
-        aria-hidden="true"
-        tabIndex={-1}
-        className="hidden"
-      >
-        {shell}
-      </aside>
     </>
   );
 }
