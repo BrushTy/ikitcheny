@@ -112,7 +112,7 @@ export default function AdminItemsPanel({ houseId, items }: { houseId: string; i
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     onClick={() => setEditingId(item.id)}
-                    className="rounded-lg px-2 py-1 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:hover:bg-zinc-100"
+                    className="rounded-lg px-2 py-1 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 dark:hover:bg-[#3d2e24] dark:hover:text-[#f3e9da]"
                   >
                     Edit
                   </button>

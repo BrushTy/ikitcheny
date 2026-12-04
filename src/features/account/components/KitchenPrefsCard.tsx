@@ -137,7 +137,7 @@ export default function KitchenPrefsCard() {
                 className={`min-h-9 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
                   prefs.spice === option.value
                     ? "bg-caramel text-paper shadow-sm"
-                    : "text-cocoa-soft hover:bg-white dark:hover:bg-zinc-100"
+                    : "text-cocoa-soft hover:bg-white dark:hover:bg-[#3d2e24] dark:hover:text-[#f3e9da]"
                 }`}
               >
                 {option.label}
@@ -165,7 +165,7 @@ export default function KitchenPrefsCard() {
               className={`min-h-9 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
                 prefs.defaultExpiryDays === days
                   ? "bg-caramel text-paper shadow-sm"
-                  : "text-cocoa-soft hover:bg-white dark:hover:bg-zinc-100"
+                  : "text-cocoa-soft hover:bg-white dark:hover:bg-[#3d2e24] dark:hover:text-[#f3e9da]"
               }`}
             >
               {days} days

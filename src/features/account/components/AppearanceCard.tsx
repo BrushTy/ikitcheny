@@ -89,7 +89,7 @@ export default function AppearanceCard() {
               className={`flex min-h-9 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[0.6875rem] font-bold transition ${
                 theme === option.value
                   ? "bg-caramel text-paper shadow-sm"
-                  : "text-cocoa-soft hover:bg-white dark:hover:bg-zinc-100"
+                  : "text-cocoa-soft hover:bg-white dark:hover:bg-[#3d2e24] dark:hover:text-[#f3e9da]"
               }`}
             >
               <Icon name={option.icon} size={15} />
@@ -119,7 +119,7 @@ export default function AppearanceCard() {
               className={`min-h-9 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
                 size === option.value
                   ? "bg-caramel text-paper shadow-sm"
-                  : "text-cocoa-soft hover:bg-white dark:hover:bg-zinc-100"
+                  : "text-cocoa-soft hover:bg-white dark:hover:bg-[#3d2e24] dark:hover:text-[#f3e9da]"
               }`}
             >
               {option.label}
