@@ -93,7 +93,7 @@ export default function HomeActions({ signedIn }: { signedIn: boolean }) {
   return (
     <div ref={createRef} className="scroll-mt-20 flex flex-col gap-8">
       {signedIn ? (
-        <form action={createHousehold} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
+        <form action={createHousehold} data-tour="create" className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
           <p className="text-sm font-semibold uppercase tracking-wider text-green-700">Create a house</p>
           <label htmlFor="name" className="text-sm font-medium">
             Name your house
@@ -115,7 +115,7 @@ export default function HomeActions({ signedIn }: { signedIn: boolean }) {
           </p>
         </form>
       ) : (
-        <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
+        <div data-tour="create" className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
           <p className="text-sm font-semibold uppercase tracking-wider text-green-700">Create a house</p>
           <p className="text-sm text-zinc-600">
             Sign in to create your own shared kitchen — it takes a minute and your housemates don&apos;t need accounts
@@ -134,7 +134,7 @@ export default function HomeActions({ signedIn }: { signedIn: boolean }) {
           it. The 0fr→1fr grid-rows trick animates the height smoothly. The
           form is only mounted while open, so nothing hidden is focusable or
           announced to screen readers. */}
-      <div id="join" className="scroll-mt-20">
+      <div id="join" data-tour="join" className="scroll-mt-20">
         <div
           className="grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
           style={{ gridTemplateRows: joinOpen ? "1fr" : "0fr" }}

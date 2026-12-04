@@ -8,13 +8,18 @@ import AppHeader from "@/components/AppHeader";
 import { PublicAppFooter } from "@/components/PublicAppFooter";
 import HomeActions, { HeroActions } from "@/components/HomeActions";
 import { getSignedInUser } from "@/database/auth-server";
+import MisoTour from "@/features/onboarding/components/MisoTour";
+
+/** Accounts created from this moment get Miso's homepage tour (older
+ * accounts already know the app). ?tour=1 shows it to anyone signed in. */
+const TOUR_SINCE = new Date("2026-12-04T15:00:00Z");
 
 /** Homepage: hero → Your houses (signed in) → create form + join form →
  * How it works → Features. Guests see the same tour, with a
  * sign-in prompt in place of the create form — house links still work for
  * them. The hero buttons dispatch window events that HomeActions (client)
  * listens for to scroll/focus/expand. */
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       <AppHeader />
@@ -72,7 +77,7 @@ export default function Home() {
 
         {/* 4. How it works */}
         <section id="how-it-works" aria-labelledby="how-title" className="flex flex-col gap-4">
-          <h2 id="how-title" className="flex items-center gap-2 font-heading text-xl font-semibold lg:text-2xl">
+          <h2 id="how-title" data-tour="how" className="flex items-center gap-2 self-start pr-2 font-heading text-xl font-semibold lg:text-2xl">
             <Icon name="COOK" size={22} className="text-terracotta" /> How it works
           </h2>
           <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
@@ -113,6 +118,13 @@ export default function Home() {
         </section>
 
       </main>
+      {isConfigured() && (
+        <Suspense fallback={null}>
+          {searchParams.then((query) => (
+            <HomeTour force={query.tour === "1"} />
+          ))}
+        </Suspense>
+      )}
       <PublicAppFooter />
     </>
   );
@@ -143,6 +155,19 @@ function YourHousesSection() {
 
 function ActionsSection() {
   return <SessionGate>{(signedIn) => <HomeActions signedIn={signedIn} />}</SessionGate>;
+}
+
+/** Miso's first-time homepage tour: signed-in new accounts only, once
+ * (home_tour_done on the account), or anyone signed in with ?tour=1. */
+async function HomeTour({ force }: { force: boolean }) {
+  await connection();
+  const user = await getSignedInUser();
+  if (!user) return null;
+  const isNew = new Date(user.created_at) >= TOUR_SINCE && !user.user_metadata?.home_tour_done;
+  if (!isNew && !force) return null;
+  const firstName =
+    user.user_metadata?.display_name?.split(" ")[0] ?? user.user_metadata?.full_name?.split(" ")[0] ?? "";
+  return <MisoTour variant="home" firstName={firstName} force={force} />;
 }
 
 /** Same footprint as the hero buttons so nothing jumps when they stream in. */

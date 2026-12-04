@@ -6,12 +6,18 @@ import Image from "next/image";
 import { createAuthClient } from "@/database/auth-client";
 import { Icon } from "@/components/icons";
 
-/** First-time welcome tour: Miso points at the 4 things that matter most
- * (add/scan groceries, "Use these soon", recipe ideas, inviting housemates).
- * The server decides who sees it (new accounts only, once); finishing or
- * skipping saves tour_done on the account so it never shows again. */
+/** First-time welcome tours with Miso.
+ * - "house": inside a house, the 4 things that matter most (add/scan
+ *   groceries, "Use these soon", recipe ideas, inviting housemates).
+ * - "home": on the homepage, how to get started (create a house, join one
+ *   with an invite, how the app works).
+ * The server decides who sees each one (new accounts only, once); finishing
+ * or skipping saves a flag on the account so it never shows again. */
 
-const DONE_KEY = "ikitcheny:tour-done";
+const VARIANTS = {
+  house: { doneKey: "ikitcheny:tour-done", metaKey: "tour_done" },
+  home: { doneKey: "ikitcheny:home-tour-done", metaKey: "home_tour_done" },
+} as const;
 
 type Step = {
   /** data-tour value of the element to spotlight; null = centred welcome. */
@@ -23,16 +29,41 @@ type Step = {
 };
 
 export default function MisoTour({
-  houseName,
+  variant = "house",
+  houseName = "",
   firstName,
   force,
 }: {
-  houseName: string;
+  variant?: keyof typeof VARIANTS;
+  houseName?: string;
   firstName: string;
   /** ?tour=1: show even if this device/account already finished it. */
   force: boolean;
 }) {
-  const steps: Step[] = [
+  const { doneKey: DONE_KEY, metaKey } = VARIANTS[variant];
+  const homeSteps: Step[] = [
+    {
+      target: null,
+      title: firstName ? `Hi ${firstName}, I'm Miso!` : "Hi, I'm Miso!",
+      text: "Welcome to iKitcheny, your shared kitchen with your housemates. Let me show you how to get started.",
+    },
+    {
+      target: "create",
+      title: "Start your own kitchen",
+      text: "Give your house a name and tap Create. You'll be the owner, and you get a private link to share.",
+    },
+    {
+      target: "join",
+      title: "Got an invite?",
+      text: "If a housemate already made a house, tap here and paste their link or code, or scan their QR code.",
+    },
+    {
+      target: "how",
+      title: "Then I'll help out",
+      text: "Add your groceries, and I'll warn you before food expires and suggest what to cook with it.",
+    },
+  ];
+  const houseSteps: Step[] = [
     {
       target: null,
       title: firstName ? `Hi ${firstName}, I'm Miso!` : "Hi, I'm Miso!",
@@ -60,6 +91,7 @@ export default function MisoTour({
       phoneText: "Tap More, then Members, to share your house link or QR code, so everyone sees the same kitchen.",
     },
   ];
+  const steps = variant === "home" ? homeSteps : houseSteps;
 
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
@@ -80,7 +112,7 @@ export default function MisoTour({
     if (done && !force) return;
     const timer = setTimeout(() => setOpen(true), 600);
     return () => clearTimeout(timer);
-  }, [force]);
+  }, [force, DONE_KEY]);
 
   // The visible element for this step (the invite target exists twice:
   // the sidebar Members link on desktop and the More tab on phones).
@@ -140,7 +172,7 @@ export default function MisoTour({
     };
   }, [open]);
 
-  const finish = useCallback(() => {
+  const finish = useCallback((completed = false) => {
     setOpen(false);
     try {
       window.localStorage.setItem(DONE_KEY, "1");
@@ -150,9 +182,12 @@ export default function MisoTour({
     // Remember on the account too, so it doesn't come back on another device.
     const supabase = createAuthClient();
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) supabase.auth.updateUser({ data: { tour_done: true } }).catch(() => {});
+      if (data.user) supabase.auth.updateUser({ data: { [metaKey]: true } }).catch(() => {});
     });
-  }, []);
+    // Homepage tour finished (not skipped): take them straight to the
+    // create form, ready to type a house name.
+    if (completed && variant === "home") window.dispatchEvent(new CustomEvent("ikitcheny:goto-create"));
+  }, [DONE_KEY, metaKey, variant]);
 
   useEffect(() => {
     if (!open) return;
@@ -258,7 +293,7 @@ export default function MisoTour({
         {/* Always-visible way out: a close button in the corner on every step. */}
         <button
           type="button"
-          onClick={finish}
+          onClick={() => finish()}
           aria-label="Skip tour"
           title="Skip tour"
           className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-cocoa dark:hover:bg-[#3d2e24]"
@@ -297,7 +332,7 @@ export default function MisoTour({
             {!last && (
               <button
                 type="button"
-                onClick={finish}
+                onClick={() => finish()}
                 className="rounded-full px-3 py-2 text-xs font-bold text-zinc-500 hover:bg-zinc-100 dark:hover:bg-[#3d2e24]"
               >
                 Skip tour
@@ -315,10 +350,10 @@ export default function MisoTour({
             <button
               ref={nextRef}
               type="button"
-              onClick={() => (last ? finish() : setIndex((i) => i + 1))}
+              onClick={() => (last ? finish(true) : setIndex((i) => i + 1))}
               className="rounded-full bg-caramel px-4 py-2 text-xs font-extrabold text-paper transition hover:brightness-95 active:scale-95"
             >
-              {index === 0 ? "Show me" : last ? "Let's go!" : "Next"}
+              {index === 0 ? "Show me" : last ? (variant === "home" ? "Create my house" : "Let's go!") : "Next"}
             </button>
           </div>
         </div>
