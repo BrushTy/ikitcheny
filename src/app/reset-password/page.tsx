@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
+import { Icon } from "@/components/icons";
 import { friendlyAuthError } from "@/lib/authErrors";
 import AppHeader from "@/components/AppHeader";
 import AppFooter from "@/components/AppFooter";
@@ -98,7 +99,9 @@ export default function ResetPasswordPage() {
       <>
         <AppHeader />
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-5 py-12 text-center">
-          <p className="text-4xl">🔑</p>
+          <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-peach-soft text-terracotta">
+            <Icon name="KEY" size={32} />
+          </span>
           <h1 className="text-2xl font-bold">This reset link has expired</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">Request a new one.</p>
           <Link href="/login" className="mt-2 text-sm font-semibold text-green-700 underline">
@@ -116,7 +119,9 @@ export default function ResetPasswordPage() {
       <>
         <AppHeader />
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-5 py-12 text-center">
-          <p className="text-4xl">✅</p>
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-sage-pale text-sky-700">
+            <Icon name="CHECK" size={32} />
+          </span>
           <h1 className="text-2xl font-bold">Password updated!</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">Redirecting you home…</p>
         </main>

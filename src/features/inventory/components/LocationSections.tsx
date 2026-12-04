@@ -6,6 +6,7 @@ import type { Item } from "@/database/queries";
 import { useRouter } from "next/navigation";
 import { changeQuantityById, deleteItemById, finishItemById } from "@/features/inventory/actions";
 import { useToast } from "@/components/Toast";
+import { Icon } from "@/components/icons";
 import EditItemForm from "./EditItemForm";
 
 const LABELS: Record<string, string> = {
@@ -395,9 +396,9 @@ function ItemRow({
               ) : (
                 <span
                   title="Sign in and join this house to edit or delete items"
-                  className="px-1.5 text-xs text-zinc-400 dark:text-zinc-500"
+                  className="px-1.5 text-zinc-400 dark:text-zinc-500"
                 >
-                  🔒
+                  <Icon name="LOCK" size={16} />
                 </span>
               )}
             </div>

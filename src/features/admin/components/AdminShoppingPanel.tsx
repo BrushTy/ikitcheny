@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { adminAddShoppingEntry, adminEditShoppingEntry, adminDeleteShoppingEntry } from "@/features/admin/actions";
 import { AdminActionForm } from "./AdminActionForm";
+import { Icon } from "@/components/icons";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 
 export type AdminShoppingEntry = { id: string; name: string; addedBy: string; bought: boolean };
@@ -85,9 +86,9 @@ export default function AdminShoppingPanel({ houseId, entries }: { houseId: stri
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="rounded-lg px-1.5 py-1 text-xs font-semibold text-zinc-500"
+                      className="grid h-7 w-7 place-items-center rounded-lg text-zinc-500"
                     >
-                      ✕
+                      <Icon name="X" size={14} />
                     </button>
                   </>
                 )}
@@ -96,7 +97,14 @@ export default function AdminShoppingPanel({ houseId, entries }: { houseId: stri
               <>
                 <span className="min-w-0">
                   <span className="block font-medium">
-                    {entry.bought ? "✅" : "🛒"} {entry.name}
+                    <span className="inline-flex items-center gap-1.5">
+                      <Icon
+                        name={entry.bought ? "CHECK" : "BASKET"}
+                        size={14}
+                        className={entry.bought ? "text-green-700" : "text-cocoa-soft"}
+                      />
+                      {entry.name}
+                    </span>
                   </span>
                   <span className="block text-xs text-zinc-500">
                     {[entry.bought ? "in the trolley" : "to buy", entry.addedBy].filter(Boolean).join(" · ")}

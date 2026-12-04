@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import Image from "next/image";
 import { connection } from "next/server";
 import YourHouses from "@/features/household/components/YourHouses";
@@ -64,19 +64,19 @@ export default function Home() {
           </h2>
           <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             <HowStep
-              icon="🏠"
+              icon="HOME"
               step={1}
               title="Create & share"
               text="Create a house and share the private link with your housemates."
             />
             <HowStep
-              icon="📸"
+              icon="CAMERA"
               step={2}
               title="Add groceries"
               text="Add groceries by typing or snap a photo, and AI lists them with expiry dates."
             />
             <HowStep
-              icon="⏰"
+              icon="CLOCK"
               step={3}
               title="Cook in time"
               text="Get reminded before food expires, and ask AI what to cook with it."
@@ -90,12 +90,12 @@ export default function Home() {
             <Icon name="BASKET" size={22} className="text-terracotta" /> Features
           </h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-            <FeatureCard icon="🧊" title="Shared inventory" text="One live list of everything in the fridge, freezer and pantry." />
-            <FeatureCard icon="⏰" title="Expiry alerts" text="See what expires today or tomorrow before it goes to waste." />
-            <FeatureCard icon="📸" title="AI grocery scan" text="Photograph your groceries and AI adds them with expiry dates." />
-            <FeatureCard icon="🍳" title="Recipe ideas" text="Ask AI what to cook with what you already have." />
-            <FeatureCard icon="🛒" title="Shopping list" text="Missing something? Add it to the shared shopping list." />
-            <FeatureCard icon="📅" title="Weekly meal plan" text="Plan favourite meals for each day of the week." />
+            <FeatureCard icon="FRIDGE" title="Shared inventory" text="One live list of everything in the fridge, freezer and pantry." />
+            <FeatureCard icon="CLOCK" title="Expiry alerts" text="See what expires today or tomorrow before it goes to waste." />
+            <FeatureCard icon="CAMERA" title="AI grocery scan" text="Photograph your groceries and AI adds them with expiry dates." />
+            <FeatureCard icon="COOK" title="Recipe ideas" text="Ask AI what to cook with what you already have." />
+            <FeatureCard icon="BASKET" title="Shopping list" text="Missing something? Add it to the shared shopping list." />
+            <FeatureCard icon="CALENDAR" title="Weekly meal plan" text="Plan favourite meals for each day of the week." />
           </ul>
         </section>
 
@@ -149,11 +149,11 @@ function HeroActionsFallback() {
   );
 }
 
-function HowStep({ icon, title, text, step }: { icon: string; title: string; text: string; step: number }) {
+function HowStep({ icon, title, text, step }: { icon: IconName; title: string; text: string; step: number }) {
   return (
             <li className="flex flex-col gap-2 rounded-3xl border border-zinc-200 bg-white p-5 shadow-[0_4px_16px_rgba(74,46,31,0.06)]">
-      <span aria-hidden="true" className="text-3xl">
-        {icon}
+      <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-[14px] bg-peach-soft text-terracotta">
+        <Icon name={icon} size={22} />
       </span>
       <p className="flex items-center gap-2 font-semibold">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-700 text-xs font-bold text-white">
@@ -166,11 +166,11 @@ function HowStep({ icon, title, text, step }: { icon: string; title: string; tex
   );
 }
 
-function FeatureCard({ icon, title, text }: { icon: string; title: string; text: string }) {
+function FeatureCard({ icon, title, text }: { icon: IconName; title: string; text: string }) {
   return (
     <li className="flex flex-col gap-1.5 rounded-3xl border border-zinc-200 bg-white p-5 shadow-[0_4px_16px_rgba(74,46,31,0.06)]">
-      <span aria-hidden="true" className="text-2xl">
-        {icon}
+      <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-[13px] bg-peach-soft text-terracotta">
+        <Icon name={icon} size={20} />
       </span>
       <p className="font-semibold">{title}</p>
       <p className="text-sm text-zinc-600">{text}</p>

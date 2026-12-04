@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import AppHeader from "@/components/AppHeader";
 import AppFooter from "@/components/AppFooter";
 
@@ -11,7 +12,9 @@ export default function RootError({ reset }: { error: Error & { digest?: string 
     <>
       <AppHeader />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-5 py-12 text-center">
-      <p className="text-4xl">🍳</p>
+      <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-peach-soft text-terracotta">
+        <Icon name="CHEF" size={32} />
+      </span>
       <h1 className="text-2xl font-bold">Something went wrong</h1>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         That action didn&apos;t go through. Your kitchen data is safe — try again.
@@ -27,7 +30,7 @@ export default function RootError({ reset }: { error: Error & { digest?: string 
           href="/"
           className="inline-flex items-center rounded-full border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95 dark:bg-zinc-100 dark:text-zinc-800"
         >
-          🏠 Home
+          <Icon name="HOME" size={16} /> Home
         </Link>
       </div>
     </main>

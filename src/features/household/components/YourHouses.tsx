@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { getMyHouseholds } from "@/features/household/actions";
+import { Icon } from "@/components/icons";
 
 export const STORAGE_KEY = "ikitcheny:houses";
 const MAX_HOUSES = 5;
@@ -112,7 +113,10 @@ export default function YourHouses() {
                 className="flex min-w-0 flex-1 items-center justify-between rounded-xl border border-zinc-200 px-3 py-2.5 text-left hover:border-green-600"
               >
                 <span className="flex min-w-0 items-center">
-                  <span className="truncate">🏠 {house.name}</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                  <Icon name="HOME" size={15} className="shrink-0 text-terracotta" />
+                  <span className="truncate">{house.name}</span>
+                </span>
                 </span>
                 <span className="ml-2 shrink-0 text-xs text-zinc-400">open →</span>
               </button>
@@ -120,15 +124,15 @@ export default function YourHouses() {
                 onClick={() => askRemove(house)}
                 aria-label={`Remove ${house.name} from this device`}
                 title="Remove from this device (the house itself is not deleted)"
-                className="shrink-0 rounded-xl border border-zinc-200 px-3 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50"
+                className="grid shrink-0 place-items-center rounded-xl border border-zinc-200 px-3 py-2.5 text-red-600 hover:bg-red-50"
               >
-                ✕
+                <Icon name="X" size={16} />
               </button>
             </li>
           ))}
         </ul>
         <p className="text-xs text-zinc-400">
-          Saved on this device from your last visits. ✕ only forgets the shortcut — the house and its items stay.
+          Saved on this device from your last visits. The forget button only removes the shortcut — the house and its items stay.
         </p>
       </div>
     );
@@ -154,7 +158,10 @@ export default function YourHouses() {
                 className="flex min-w-0 w-full items-center justify-between rounded-xl border border-zinc-200 px-3 py-2.5 text-left hover:border-green-600"
               >
                 <span className="flex min-w-0 items-center">
-                  <span className="truncate">🏠 {house.name}</span>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <Icon name="HOME" size={15} className="shrink-0 text-terracotta" />
+                    <span className="truncate">{house.name}</span>
+                  </span>
                   <span
                     className={`ml-1.5 shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                       house.role === "owner"

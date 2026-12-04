@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/icons";
 
 /** Collapsible explainer for the item action buttons, aimed at first-time
  * users. Collapsed by default so it doesn't clutter the page. */
@@ -13,8 +14,10 @@ export default function ButtonsHelp() {
         onClick={() => setOpen(!open)}
         className="flex w-full items-center justify-between text-sm font-semibold text-zinc-700 dark:text-zinc-600"
       >
-        <span>❓ What do these buttons do?</span>
-        <span className="text-zinc-400">{open ? "▲" : "▼"}</span>
+        <span className="flex items-center gap-1.5">
+          <Icon name="HELP" size={15} className="text-terracotta" /> What do these buttons do?
+        </span>
+        <span className="text-zinc-400"><Icon name="CHEVRON" size={14} className={open ? "rotate-90 transition-transform" : "transition-transform"} /></span>
       </button>
 
       {open && (
@@ -25,11 +28,11 @@ export default function ButtonsHelp() {
           </p>
           <p>
             <span className="mr-1 rounded-lg bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-800">Eaten</span>
-            <span>All finished and someone enjoyed it. Counts toward <b>eaten</b> — the good number. 🎉</span>
+            <span>All finished and someone enjoyed it. Counts toward <b>eaten</b> — the good number.</span>
           </p>
           <p>
             <span className="mr-1 rounded-lg bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-600">Thrown / Expired</span>
-            <span>Had to be thrown away — expired or spoiled. Counts toward <b>thrown away</b> — the number we want to keep low. 🗑️</span>
+            <span>Had to be thrown away — expired or spoiled. Counts toward <b>thrown away</b> — the number we want to keep low.</span>
           </p>
           <p>
             <span className="mr-1 font-semibold text-zinc-700">Edit</span>

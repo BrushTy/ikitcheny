@@ -142,8 +142,8 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
                         {ingredient.unit ? ` ${ingredient.unit}` : ""})
                       </span>
                       {have && (
-                        <span className="text-[10px] text-zinc-400">
-                          in kitchen ✓ ({have.quantity}
+                        <span className="inline-flex items-center gap-0.5 text-[10px] text-zinc-400">
+                          in kitchen <Icon name="CHECK" size={10} /> ({have.quantity}
                           {have.unit ? ` ${have.unit}` : ""})
                         </span>
                       )}

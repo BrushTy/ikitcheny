@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { adminUpdateUserName, adminDeleteUser } from "@/features/admin/actions";
 import { AdminActionForm } from "./AdminActionForm";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
+import { Icon } from "@/components/icons";
 
 /** Manage card for one user: edit display name, delete the account
  * (typed-name confirmation). Adding to houses happens via the add-to-house
@@ -34,9 +35,15 @@ export default function AdminUserManagePanel({
         <button
           type="button"
           onClick={() => setEditingName((value) => !value)}
-          className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
         >
-          {editingName ? "Close" : "✎ Edit name"}
+          {editingName ? (
+            "Close"
+          ) : (
+            <>
+              <Icon name="EDIT" size={14} /> Edit name
+            </>
+          )}
         </button>
       </div>
 

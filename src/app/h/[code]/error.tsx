@@ -11,7 +11,9 @@ export default function HouseError({ reset }: { error: Error & { digest?: string
   return (
     <>
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center gap-4 px-5 py-12 text-center">
-        <p className="text-4xl">🧊</p>
+        <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-peach-soft text-terracotta">
+          <Icon name="FRIDGE" size={32} />
+        </span>
         <h1 className="font-heading text-2xl font-bold">That didn&apos;t go through</h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           Something hiccuped while updating your kitchen. Your data is safe — try again.

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState, startTransition } from "react";
 import { cookRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/features/ai/actions";
 import { saveFavourite } from "@/features/favourites/actions";
+import { Icon } from "@/components/icons";
 
 const MEALS = ["any", "breakfast", "lunch", "dinner", "snack"] as const;
 type Meal = (typeof MEALS)[number];
@@ -126,17 +127,27 @@ function StarButton({ code, recipe }: { code: string; recipe: Recipe }) {
     }
   }
 
-  if (state === "saved") return <span className="shrink-0 text-sm text-amber-600" title="Saved to favourites">★ Saved</span>;
-  if (state === "duplicate") return <span className="shrink-0 text-xs text-zinc-500">Already ★</span>;
+  if (state === "saved")
+    return (
+      <span className="inline-flex shrink-0 items-center gap-1 text-sm text-amber-600" title="Saved to favourites">
+        <Icon name="HEART_FILLED" size={14} /> Saved
+      </span>
+    );
+  if (state === "duplicate")
+    return (
+      <span className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-500">
+        Already <Icon name="HEART_FILLED" size={12} />
+      </span>
+    );
   return (
     <button
       onClick={save}
       disabled={state === "busy"}
       aria-label={`Save ${recipe.name} to favourites`}
       title="Save to favourites"
-      className="shrink-0 rounded-lg px-2 py-1 text-lg leading-none hover:bg-amber-100 disabled:opacity-50"
+      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-amber-600 hover:bg-amber-100 disabled:opacity-50"
     >
-      {state === "busy" ? "…" : "☆"}
+      {state === "busy" ? "…" : <Icon name="HEART" size={16} />}
     </button>
   );
 }
@@ -191,7 +202,9 @@ function RecipeCard({ code, recipe }: { code: string; recipe: Recipe }) {
         </button>
       ) : (
         <div className="mt-2 rounded-lg bg-white p-2 text-xs">
-          <p className="font-semibold text-green-800">Kitchen updated 🍽️</p>
+          <p className="flex items-center gap-1.5 font-semibold text-green-800">
+            <Icon name="CHECK" size={14} /> Kitchen updated
+          </p>
           {missing && missing.length > 0 ? (
             <>
               <p className="mt-1 text-zinc-700">

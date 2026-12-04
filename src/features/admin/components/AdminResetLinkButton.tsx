@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { adminResetInviteLink } from "@/features/admin/actions";
+import { Icon } from "@/components/icons";
 import { AdminActionForm } from "./AdminActionForm";
 
 /** "Reset invite link" control for the admin house detail page, with the
@@ -14,9 +15,9 @@ export default function AdminResetLinkButton({ houseId, houseName }: { houseId: 
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-100"
       >
-        🔄 Reset invite link
+        <Icon name="REFRESH" size={14} /> Reset invite link
       </button>
     );
   }

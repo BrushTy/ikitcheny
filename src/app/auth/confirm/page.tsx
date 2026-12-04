@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 
 const errorText =
   "This confirmation link has expired or was already used. If you already confirmed, sign in with your password. Otherwise, sign up again to get a new link.";
@@ -48,7 +49,9 @@ async function ConfirmContent({ searchParams }: Props) {
   if (invalid) {
     return (
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-5 py-12 text-center">
-        <p className="text-4xl">✉️</p>
+        <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-peach-soft text-terracotta">
+          <Icon name="MAIL" size={32} />
+        </span>
         <h1 className="text-2xl font-bold">Can&apos;t confirm your email</h1>
         <p className="text-sm text-red-800">{errorText}</p>
         <Link href="/login" className="mt-2 text-sm font-semibold text-green-700 underline">

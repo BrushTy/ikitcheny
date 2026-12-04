@@ -48,6 +48,12 @@ const PATHS: Record<string, string> = {
   CHEF: '<path d="M6 12a4 4 0 0 1 0-8c1.3 0 2.4.6 3.1 1.6a4 4 0 0 1 7.8 1.2A3.5 3.5 0 0 1 18 13v5H6v-6Zm-1 6h14v3H5z"/>',
   PACKAGE: '<path d="m12 3 9 5v9l-9 5-9-5V8l9-5Z"/><path d="m3 8 9 5 9-5m-9 5v9"/>',
   ARROW: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  MAIL: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  KEY: '<circle cx="8" cy="15" r="4.5"/><path d="m11 12 9-9m-3 3 2.5 2.5M14.5 8.5 17 11"/>',
+  HELP: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.6-2.4 2-2.4 3.3M12 16.5h.01"/>',
+  LOCK: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>',
+  IMAGE: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m3 17 5-4 4 3 4-4 5 5"/>',
+  REFRESH: '<path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M5 3v5h5M19 21v-5h-5"/>',
 };
 
 export type IconName = keyof typeof PATHS;

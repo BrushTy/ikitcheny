@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { type FavouriteMeal, type FavouriteIngredient } from "@/features/favourites/actions";
 import { cookRecipe } from "@/features/ai/actions";
+import { Icon } from "@/components/icons";
 import { addToList } from "@/features/shopping/actions";
 
 /** Adds the missing ingredients of a favourite to the household shopping list. */
@@ -72,7 +73,9 @@ export function CookFavouriteButton({
     const shortfall = result.missing.filter((m) => m.quantity > 0);
     return (
       <div className="rounded-lg bg-green-50 p-2 text-xs">
-        <p className="font-semibold text-green-800">Kitchen updated 🍽️</p>
+        <p className="flex items-center gap-1.5 font-semibold text-green-800">
+          <Icon name="CHECK" size={14} /> Kitchen updated
+        </p>
         {shortfall.length > 0 ? (
           <p className="mt-1 text-zinc-700">
             You were short on: {shortfall.map((m) => `${m.name}${m.quantity > 0 ? ` (${m.quantity}${m.unit ? ` ${m.unit}` : ""})` : ""}`).join(", ")}.

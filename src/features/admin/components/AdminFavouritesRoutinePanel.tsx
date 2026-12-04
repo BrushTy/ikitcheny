@@ -1,6 +1,7 @@
 "use client";
 
 import { adminDeleteFavourite, adminClearRoutineSlot } from "@/features/admin/actions";
+import { Icon } from "@/components/icons";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 
 export type AdminFavourite = { id: string; name: string; addedBy: string; steps: string[] };
@@ -33,7 +34,9 @@ export default function AdminFavouritesRoutinePanel({
           {favourites.map((meal) => (
             <li key={meal.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="min-w-0">
-                <span className="block font-medium">⭐ {meal.name}</span>
+                <span className="flex items-center gap-1.5 font-medium">
+                  <Icon name="HEART" size={14} className="text-terracotta" /> {meal.name}
+                </span>
                 <span className="block text-xs text-zinc-500">
                   {[`${meal.steps.length} steps`, meal.addedBy].filter(Boolean).join(" · ")}
                 </span>

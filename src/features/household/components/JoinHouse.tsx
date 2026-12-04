@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Html5Qrcode } from "html5-qrcode";
 import { lookupByRecoveryCode } from "@/features/household/actions";
+import { Icon } from "@/components/icons";
 
 const CODE_PATTERN = /^[A-Za-z0-9_-]{12}$/;
 
@@ -218,7 +219,9 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
               onClick={startScan}
               className="mt-3 w-full rounded-xl border border-zinc-300 bg-white p-3 text-left transition hover:bg-zinc-50 active:scale-[0.98]"
             >
-              <span className="block text-sm font-semibold text-zinc-900">📷 Use camera</span>
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900">
+                <Icon name="CAMERA" size={16} className="text-cocoa-soft" /> Use camera
+              </span>
               <span className="mt-0.5 block text-xs text-zinc-500">
                 Scan a live QR code. We&apos;ll ask for camera access — only used for scanning.
               </span>
@@ -229,7 +232,9 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
               onClick={chooseFromLibrary}
               className="mt-2 w-full rounded-xl border border-zinc-300 bg-white p-3 text-left transition hover:bg-zinc-50 active:scale-[0.98]"
             >
-              <span className="block text-sm font-semibold text-zinc-900">🖼️ Choose from library</span>
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900">
+                <Icon name="IMAGE" size={16} className="text-cocoa-soft" /> Choose from library
+              </span>
               <span className="mt-0.5 block text-xs text-zinc-500">
                 Scan a QR screenshot someone sent you. We&apos;ll ask you to pick the image.
               </span>

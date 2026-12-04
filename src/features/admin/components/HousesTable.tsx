@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import type { AdminHouseRow } from "@/features/admin/queries";
 import { adminCreateHouse, adminRenameHouse, adminDeleteHouse } from "@/features/admin/actions";
 import { AdminActionForm } from "./AdminActionForm";
@@ -137,9 +138,9 @@ export default function HousesTable({ houses }: { houses: AdminHouseRow[] }) {
                             <button
                               type="button"
                               onClick={() => setEditingId(null)}
-                              className="rounded-lg px-1.5 py-1 text-xs font-semibold text-zinc-500"
+                              className="grid h-7 w-7 place-items-center rounded-lg text-zinc-500"
                             >
-                              ✕
+                              <Icon name="X" size={14} />
                             </button>
                           </>
                         )}
@@ -152,10 +153,10 @@ export default function HousesTable({ houses }: { houses: AdminHouseRow[] }) {
                         <button
                           onClick={() => setEditingId(house.id)}
                           aria-label={`Rename ${house.name}`}
-                          className="ml-1.5 rounded px-1 text-xs text-zinc-400 hover:text-zinc-600"
+                          className="ml-1.5 grid h-6 w-6 place-items-center rounded text-zinc-400 hover:text-zinc-600"
                           title="Rename house"
                         >
-                          ✎
+                          <Icon name="EDIT" size={14} />
                         </button>
                       </>
                     )}

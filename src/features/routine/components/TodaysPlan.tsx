@@ -2,7 +2,8 @@ import { getFavourites } from "@/features/favourites/actions";
 import { getRoutine } from "@/features/routine/actions";
 import MissingListButtons from "@/features/favourites/components/MissingListButtons";
 import type { Item } from "@/database/queries";
-import { DAY_NAMES, MEAL_EMOJI } from "@/features/routine/routine";
+import { DAY_NAMES, MEAL_ICON } from "@/features/routine/routine";
+import { Icon } from "@/components/icons";
 
 const MEAL_ORDER = ["breakfast", "lunch", "dinner", "snack"] as const;
 
@@ -42,7 +43,7 @@ export default async function TodaysPlan({ code, items }: { code: string; items:
       </div>
 
       {todays.length === 0 ? (
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Nothing planned for today — enjoy the free day! 🗓️</p>
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Nothing planned for today — enjoy the free day!</p>
       ) : (
         <div className="mt-2 flex flex-col gap-2">
         {todays.map((entry) => {
@@ -56,12 +57,17 @@ export default async function TodaysPlan({ code, items }: { code: string; items:
           return (
             <div key={`${entry.dayOfWeek}-${entry.meal}`} className="rounded-xl bg-white p-3">
               <p className="text-sm font-medium">
-                {MEAL_EMOJI[entry.meal]} {entry.meal[0].toUpperCase() + entry.meal.slice(1)}:{" "}
+                <span className="inline-flex items-center gap-1 align-baseline">
+                  <Icon name={MEAL_ICON[entry.meal as keyof typeof MEAL_ICON] ?? "COOK"} size={14} className="text-terracotta" />
+                  {entry.meal[0].toUpperCase() + entry.meal.slice(1)}:
+                </span>{" "}
                 <span className="font-semibold">{entry.favouriteName}</span>{" "}
                 {!fav || lines.length === 0 ? (
                   <span className="text-xs text-zinc-400">(no ingredient info)</span>
                 ) : ok ? (
-                  <span className="text-xs font-semibold text-green-700">✓ all ingredients in stock</span>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700">
+                    <Icon name="CHECK" size={12} /> all ingredients in stock
+                  </span>
                 ) : (
                   <span className="text-xs font-semibold text-red-600">
                     missing {missing.length} ingredient{missing.length === 1 ? "" : "s"}

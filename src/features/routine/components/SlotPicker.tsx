@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { setRoutineSlot, clearRoutineSlot } from "@/features/routine/actions";
 import { useToast } from "@/components/Toast";
+import { Icon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 
 type Fav = { id: string; name: string };
@@ -82,9 +83,9 @@ export default function SlotPicker({
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Cancel"
-          className="shrink-0 rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600"
+          className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-zinc-100 text-zinc-600"
         >
-          ✕
+          <Icon name="X" size={14} />
         </button>
       </div>
     );

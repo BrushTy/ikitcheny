@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { getAdminUser, getAdminHouses } from "@/features/admin/queries";
 import AdminTableSkeleton from "@/features/admin/components/AdminTableSkeleton";
 import { ErrorState } from "@/features/admin/components/ErrorState";
@@ -32,7 +33,9 @@ async function UserDetail({ id }: { id: string }) {
   if (!data) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
-        <p className="text-4xl">🔍</p>
+        <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-peach-soft text-terracotta">
+          <Icon name="SEARCH" size={32} />
+        </span>
         <h2 className="text-xl font-bold">User not found</h2>
         <p className="text-sm text-zinc-600">No account with that id exists.</p>
         <Link
