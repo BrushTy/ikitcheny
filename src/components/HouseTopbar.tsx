@@ -102,8 +102,8 @@ export function HouseTopbar({
                 <Icon name="USERS" size={15} />
               </span>
               <span>
-                <strong className="block text-[11px] leading-tight">{current.name}</strong>
-                <small className="block text-[9px] leading-tight text-zinc-500">Shared kitchen</small>
+                <strong className="block text-[0.6875rem] leading-tight">{current.name}</strong>
+                <small className="block text-[0.5625rem] leading-tight text-zinc-500">Shared kitchen</small>
               </span>
               <span className="text-zinc-400">
                 <Icon name="CHEVRON" size={14} />

@@ -70,7 +70,7 @@ export default function ResetLinkCard({
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-100">
-      <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400 dark:text-zinc-400">
+      <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400 dark:text-zinc-400">
         <Icon name="CHECKLIST" size={13} className="text-terracotta" />
         Security
       </p>

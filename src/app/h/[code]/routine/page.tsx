@@ -36,7 +36,7 @@ async function Routine({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
     <div className="flex flex-col gap-4">
       <header>
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+        <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
           Small habits, happy kitchen
         </p>
         <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Kitchen routine</h1>
@@ -64,7 +64,7 @@ async function Routine({ code }: { code: string }) {
         <section className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">This week</p>
+              <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">This week</p>
               <h2 className="mt-0.5 font-heading text-lg font-bold text-cocoa">One day at a time.</h2>
               <p className="mt-0.5 text-xs text-zinc-500">Every planned day is a small win.</p>
             </div>
@@ -84,7 +84,7 @@ async function Routine({ code }: { code: string }) {
                       <input type="hidden" name="code" value={code} />
                       <input type="hidden" name="day" value={day} />
                       <input type="hidden" name="meal" value="" />
-                      <button className="rounded-md px-2 py-1 text-[11px] font-bold text-zinc-400 hover:bg-zinc-50 hover:text-zinc-600">
+                      <button className="rounded-md px-2 py-1 text-[0.6875rem] font-bold text-zinc-400 hover:bg-zinc-50 hover:text-zinc-600">
                         Clear day
                       </button>
                     </form>
@@ -95,7 +95,7 @@ async function Routine({ code }: { code: string }) {
                     const entry = planned.get(`${day}-${meal}`);
                     return (
                       <div key={meal} className="flex items-center gap-2">
-                        <span className="w-20 shrink-0 text-[11px] font-bold text-zinc-400">
+                        <span className="w-20 shrink-0 text-[0.6875rem] font-bold text-zinc-400">
                           {meal[0].toUpperCase() + meal.slice(1)}
                         </span>
                         <SlotPicker
@@ -119,7 +119,7 @@ async function Routine({ code }: { code: string }) {
         <aside className="grid gap-3.5 lg:sticky lg:top-24">
           <div className="rounded-[18px] border border-[#dce7d4] bg-[#eaf0e4] p-5 text-center dark:border-zinc-200 dark:bg-zinc-100">
             <Image src="/showcase/miso-app-icon.jpg" alt="Miso the chef cat" width={102} height={102} className="mx-auto h-[102px] w-[102px] rounded-[25px] border-4 border-[#fffdf6] object-cover dark:border-zinc-200" />
-            <p className="font-accent mt-1 text-[15px] text-[#81976d]">Miso says</p>
+            <p className="font-accent mt-1 text-[0.9375rem] text-[#81976d]">Miso says</p>
             <h3 className="mt-1 font-heading text-lg font-bold leading-tight text-cocoa">Little by little, your kitchen blooms.</h3>
             <p className="mt-2 text-xs leading-relaxed text-zinc-500">
               You don&apos;t have to do it all at once. A happy kitchen is built one small step at a time.
@@ -127,8 +127,8 @@ async function Routine({ code }: { code: string }) {
           </div>
           <div className="rounded-[15px] bg-[#fbf0d6] p-4 text-center dark:border-zinc-200 dark:bg-zinc-100">
             <span aria-hidden="true" className="font-accent block text-4xl leading-none text-[#c69752]">“</span>
-            <p className="font-accent mt-1 text-[15px] text-[#886844]">Cooking is love made visible.</p>
-            <small className="mt-1 block text-[10px] text-zinc-400">— A little kitchen wisdom</small>
+            <p className="font-accent mt-1 text-[0.9375rem] text-[#886844]">Cooking is love made visible.</p>
+            <small className="mt-1 block text-[0.625rem] text-zinc-400">— A little kitchen wisdom</small>
           </div>
         </aside>
       </div>
@@ -153,7 +153,7 @@ function RoutineProgress({ plannedDays }: { plannedDays: number }) {
       >
         <span className="block h-full rounded-full bg-gradient-to-r from-sage to-[#adc18f] transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
-      <b className="whitespace-nowrap text-[10px] text-[#8c9b74]">
+      <b className="whitespace-nowrap text-[0.625rem] text-[#8c9b74]">
         {plannedDays} of 7 days planned
       </b>
     </div>

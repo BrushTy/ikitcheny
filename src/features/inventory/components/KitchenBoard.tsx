@@ -189,7 +189,7 @@ export default function KitchenBoard({
                 : "border-transparent bg-paper-2 text-cocoa-soft hover:bg-zinc-50"
             }`}
           >
-            <span className="flex items-center gap-1.5 text-[10px] font-bold">
+            <span className="flex items-center gap-1.5 text-[0.625rem] font-bold">
               <Icon name={chip.icon} size={14} /> {chip.label}
             </span>
             <span className="font-heading text-xl font-bold text-cocoa">{chip.value}</span>
@@ -237,7 +237,7 @@ export default function KitchenBoard({
 
       {/* Group heading */}
       <div className="flex items-baseline justify-between">
-        <h2 className="font-heading text-[17px] font-bold text-zinc-700">{groupTitle}</h2>
+        <h2 className="font-heading text-[1.0625rem] font-bold text-zinc-700">{groupTitle}</h2>
         <span className="text-xs text-zinc-500">
           {filtered.length} {filtered.length === 1 ? "ingredient" : "ingredients"} in this little space
         </span>
@@ -285,7 +285,7 @@ export default function KitchenBoard({
                     <Icon name={ingredientIcon(item.name, item.location)} size={21} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-heading text-[13px] font-bold text-cocoa">{item.name}</h3>
+                    <h3 className="truncate font-heading text-[0.8125rem] font-bold text-cocoa">{item.name}</h3>
                     <small className="block text-xs text-zinc-500">{spotLabel(item.location)}</small>
                   </div>
                   {canManage && (
@@ -316,7 +316,7 @@ export default function KitchenBoard({
                     {Number(item.quantity)}
                     {item.unit ? ` ${item.unit}` : ""}
                   </strong>
-                  <span className="rounded-full bg-zinc-50 px-2 py-1 text-[10px] font-bold text-zinc-500">
+                  <span className="rounded-full bg-zinc-50 px-2 py-1 text-[0.625rem] font-bold text-zinc-500">
                     {spotLabel(item.location)}
                   </span>
                 </div>
@@ -428,7 +428,7 @@ export default function KitchenBoard({
 
 /* ---------------------------------- dialogs --------------------------------- */
 
-const fieldLabel = "grid gap-1.5 text-[10px] font-extrabold text-[#866d58]";
+const fieldLabel = "grid gap-1.5 text-[0.625rem] font-extrabold text-[#866d58]";
 const fieldInput =
   "h-9 w-full rounded-lg border border-zinc-200 bg-paper-2 px-2.5 text-sm text-cocoa outline-none focus:border-caramel";
 
@@ -648,7 +648,7 @@ function ScanDialog({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A little help from Miso</p>
+            <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A little help from Miso</p>
             <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Let&apos;s welcome your groceries.</h2>
           </div>
           <button

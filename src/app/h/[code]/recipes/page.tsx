@@ -40,14 +40,14 @@ async function Recipes({ code }: { code: string }) {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+        <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
           A little inspiration for your table
         </p>
         <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">What shall we cook?</h1>
         <p className="mt-1 text-sm text-zinc-500">
           Good things are growing in your kitchen. Let&apos;s make something of them.
         </p>
-        <p className="mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-line-warm bg-white px-3 py-1 text-[11px] font-semibold text-zinc-500 shadow-sm dark:border-zinc-200 dark:bg-zinc-100">
+        <p className="mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-line-warm bg-white px-3 py-1 text-[0.6875rem] font-semibold text-zinc-500 shadow-sm dark:border-zinc-200 dark:bg-zinc-100">
           <Icon name="SPARKLES" size={12} className="text-terracotta" />
           Using your preferences:{" "}
           <span className="font-bold text-cocoa">{prefsLabel(prefs)}</span>

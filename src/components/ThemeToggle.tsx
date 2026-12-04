@@ -62,7 +62,7 @@ export default function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "
         <span className="flex items-center gap-2.5">
           <Icon name={resolvedDark ? "SUN" : "MOON"} size={16} /> Theme
         </span>
-        <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] font-extrabold text-zinc-500">
+        <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[0.625rem] font-extrabold text-zinc-500">
           {badge}
         </span>
       </button>

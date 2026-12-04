@@ -72,10 +72,10 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
       {/* Hero banner */}
       <section className="flex items-center justify-between gap-6 overflow-hidden rounded-[20px] border border-[#efddc7] bg-[#f5e4cf] p-6 max-sm:flex-col sm:min-h-[180px] sm:p-8 dark:border-zinc-200 dark:bg-zinc-100">
         <div className="min-w-0">
-          <span className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#a97952] dark:text-caramel">
+          <span className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-[#a97952] dark:text-caramel">
             Your kitchen, your little cookbook
           </span>
-          <h2 className="mt-2.5 font-heading text-[26px] font-bold leading-none text-cocoa sm:text-3xl">
+          <h2 className="mt-2.5 font-heading text-[1.625rem] font-bold leading-none text-cocoa sm:text-3xl">
             Open the fridge.
             <br />
             <span className="font-accent text-terracotta">Find a favourite.</span>
@@ -246,7 +246,7 @@ function RecipeCard({
     <article className="overflow-hidden rounded-[15px] border border-line-warm bg-paper transition hover:-translate-y-0.5 hover:shadow-[0_12px_38px_rgba(107,74,59,0.075)]">
       <div className={`relative flex h-[110px] items-center justify-center ${tone}`}>
         <Icon name={MEAL_ICONS.any} size={40} className="opacity-70" />
-        <span className="absolute left-2.5 top-2.5 rounded-full bg-[#fff8edeb] px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.08em] text-[#9b704c]">
+        <span className="absolute left-2.5 top-2.5 rounded-full bg-[#fff8edeb] px-2 py-1 text-[0.5625rem] font-extrabold uppercase tracking-[0.08em] text-[#9b704c]">
           Recipe idea
         </span>
         <button
@@ -262,7 +262,7 @@ function RecipeCard({
         </button>
       </div>
       <div className="p-3">
-        <h3 className="font-heading text-[15px] font-bold leading-tight text-cocoa">{recipe.name}</h3>
+        <h3 className="font-heading text-[0.9375rem] font-bold leading-tight text-cocoa">{recipe.name}</h3>
         <p className="mt-1 line-clamp-2 min-h-[27px] text-xs leading-relaxed text-zinc-500">
           Uses {inKitchen} of {total} of your kitchen items.
         </p>
@@ -349,7 +349,7 @@ function RecipeDialog({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
               A little something delicious
             </p>
             <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Let&apos;s make this.</h2>
@@ -397,7 +397,7 @@ function RecipeDialog({
             <ol className="mt-2 grid gap-2.5">
               {recipe.steps.map((step, i) => (
                 <li key={i} className="relative pl-6 text-xs leading-relaxed text-cocoa-soft">
-                  <span className="absolute left-0 top-0 grid h-[17px] w-[17px] place-items-center rounded-full bg-[#f6eadc] text-[9px] font-extrabold text-terracotta">
+                  <span className="absolute left-0 top-0 grid h-[17px] w-[17px] place-items-center rounded-full bg-[#f6eadc] text-[0.5625rem] font-extrabold text-terracotta">
                     {i + 1}
                   </span>
                   {step}

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import FooterJoinLink from "@/components/FooterJoinLink";
+import { ClientFooterAccountColumn } from "@/components/ClientFooterAccountColumn";
 
 const linkClasses =
-  "text-[13px] text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:text-zinc-600 dark:hover:text-zinc-700";
+  "text-[0.8125rem] text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:text-zinc-600 dark:hover:text-zinc-700";
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -38,7 +39,7 @@ export default function AppFooter({
         {/* Brand: logo + tagline on one short line (full row on phone) */}
         <div className="col-span-3 flex flex-col gap-1.5 lg:col-span-1">
           <Logo />
-          <p className="font-heading text-[11px] font-medium leading-snug text-terracotta">
+          <p className="font-heading text-[0.6875rem] font-medium leading-snug text-terracotta">
             Your Personal Kitchen Companion in Your Pocket.
           </p>
         </div>
@@ -55,7 +56,7 @@ export default function AppFooter({
         {/* Account: the signed-in links stream in their own server component. */}
         <nav aria-label="Account" className="flex flex-col gap-1.5">
           <ColumnHeading>Account</ColumnHeading>
-          {account ? accountSlot : <FooterLink href="/login">Sign in</FooterLink>}
+          {account ? accountSlot : <ClientFooterAccountColumn />}
         </nav>
 
         {/* About */}
@@ -69,7 +70,7 @@ export default function AppFooter({
           >
             Source code
           </a>
-          <p className="text-[13px] text-zinc-600">Chefs Team · 2026</p>
+          <p className="text-[0.8125rem] text-zinc-600">Chefs Team · 2026</p>
         </div>
       </div>
 

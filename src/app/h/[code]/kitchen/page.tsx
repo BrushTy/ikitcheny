@@ -45,7 +45,7 @@ async function Kitchen({ code }: { code: string }) {
       {/* Phone: title then the button underneath; sm+: side by side. */}
       <header className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             Everything in its happy place
           </p>
           <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">My kitchen</h1>

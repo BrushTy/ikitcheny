@@ -72,7 +72,7 @@ export function HouseBottomNav({
           className="fixed inset-x-0 bottom-0 z-[56] rounded-t-3xl border-t border-line-warm bg-paper px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-4 shadow-[0_-10px_40px_rgba(69,45,30,0.18)] lg:hidden"
         >
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200" aria-hidden="true" />
-          <p className="px-1 pb-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          <p className="px-1 pb-1 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             Your collection & house
           </p>
           <div className="grid">
@@ -90,7 +90,7 @@ export function HouseBottomNav({
               </Link>
             ))}
           </div>
-          <p className="px-1 pb-1 pt-3 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          <p className="px-1 pb-1 pt-3 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             {houseName}
           </p>
           <div className="grid">
@@ -143,7 +143,7 @@ export function HouseBottomNav({
               >
                 <Icon name={tab.icon} size={18} />
               </span>
-              <small className="text-[9px] font-extrabold">{tab.label}</small>
+              <small className="text-[0.5625rem] font-extrabold">{tab.label}</small>
               <span
                 aria-hidden="true"
                 className={`h-1 w-1 rounded-full bg-terracotta transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
@@ -172,7 +172,7 @@ export function HouseBottomNav({
               >
                 <Icon name="USER" size={18} />
               </span>
-              <small className="text-[9px] font-extrabold">More</small>
+              <small className="text-[0.5625rem] font-extrabold">More</small>
               <span
                 aria-hidden="true"
                 className={`h-1 w-1 rounded-full bg-terracotta transition-opacity ${moreActive ? "opacity-100" : "opacity-0"}`}

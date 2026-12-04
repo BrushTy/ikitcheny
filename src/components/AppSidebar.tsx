@@ -158,7 +158,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
               cross-fade, so nothing mounts, pops or shifts. */}
           <div className="relative h-[30px]">
             <p
-              className={`absolute inset-x-0 bottom-0 whitespace-nowrap px-3 pb-1.5 text-[9px] font-extrabold uppercase leading-none tracking-[0.12em] text-zinc-400 ${fade}`}
+              className={`absolute inset-x-0 bottom-0 whitespace-nowrap px-3 pb-1.5 text-[0.5625rem] font-extrabold uppercase leading-none tracking-[0.12em] text-zinc-400 ${fade}`}
               aria-hidden={!full}
             >
               {group.section}
@@ -222,7 +222,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         </span>
         <span className={`${full ? "min-w-0 flex-1" : "sr-only"} ${fade}`}>
           <strong className="block truncate text-xs">{user ?? "Guest"}</strong>
-          <small className="mt-0.5 block truncate text-[10px] text-zinc-500">
+          <small className="mt-0.5 block truncate text-[0.625rem] text-zinc-500">
             {user ? (house.isOwner ? "Owner" : "Member") : "Not signed in"}
           </small>
         </span>
@@ -298,7 +298,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           <strong className="block truncate font-heading text-xl font-extrabold tracking-tight text-cocoa">
             iKitcheny
           </strong>
-          <small className="mt-1 block whitespace-nowrap text-[8px] font-extrabold uppercase tracking-[0.14em] text-zinc-400">
+          <small className="mt-1 block whitespace-nowrap text-[0.5rem] font-extrabold uppercase tracking-[0.14em] text-zinc-400">
             Your happy little kitchen
           </small>
         </span>
@@ -334,8 +334,8 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
             className="h-10 w-10 max-w-none shrink-0 rounded-full object-cover"
           />
           <div className="min-w-0">
-            <strong className="block whitespace-nowrap font-heading text-[13px] font-bold text-cocoa">Miso&apos;s little note</strong>
-            <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-zinc-500">
+            <strong className="block whitespace-nowrap font-heading text-[0.8125rem] font-bold text-cocoa">Miso&apos;s little note</strong>
+            <p className="mt-0.5 line-clamp-2 text-[0.625rem] leading-snug text-zinc-500">
               Check what expires soon — let&apos;s cook it in time!
             </p>
           </div>
@@ -348,7 +348,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           stays put when the sidebar opens or closes. */}
       <p
         aria-hidden={!full}
-        className={`h-[22px] shrink-0 overflow-hidden whitespace-nowrap pt-2.5 text-center text-[8px] leading-3 tracking-[0.06em] text-zinc-400 ${fade}`}
+        className={`h-[22px] shrink-0 overflow-hidden whitespace-nowrap pt-2.5 text-center text-[0.5rem] leading-3 tracking-[0.06em] text-zinc-400 ${fade}`}
       >
         A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.08em]">EST. 2026</span>
       </p>

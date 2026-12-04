@@ -28,7 +28,7 @@ async function ShoppingList({ code }: { code: string }) {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+        <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
           A little list for your next shop
         </p>
         <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Shopping list</h1>

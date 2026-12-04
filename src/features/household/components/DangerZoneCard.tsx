@@ -36,7 +36,7 @@ export default function DangerZoneCard({ code, canDelete }: { code: string; canD
 
   return (
     <section className="rounded-2xl border border-red-300 bg-red-50 p-4 dark:border-zinc-300 dark:bg-zinc-100">
-      <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-red-700">
+      <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-red-700">
         <Icon name="TRASH" size={13} />
         Danger zone
       </p>

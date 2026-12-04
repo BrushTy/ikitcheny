@@ -10,7 +10,6 @@ import KitchenPrefsCard from "@/features/account/components/KitchenPrefsCard";
 import { Icon } from "@/components/icons";
 import SettingsCard from "@/features/account/components/SettingsCard";
 import AppHeader from "@/components/AppHeader";
-import AppFooter from "@/components/AppFooter";
 
 /** Settings (the /account route): account info + password, appearance
  * (theme & text size) and kitchen preferences (recipes & default expiry),
@@ -41,7 +40,7 @@ export default function SettingsPage() {
       <AppHeader />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-10 lg:max-w-2xl">
         <header>
-          <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             <Icon name="SETTINGS" size={13} className="text-terracotta" />
             Make it yours
           </p>
@@ -77,7 +76,6 @@ export default function SettingsPage() {
 
         <KitchenPrefsCard />
       </main>
-      <AppFooter account={false} />
     </>
   );
 }

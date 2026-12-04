@@ -117,7 +117,7 @@ export default function KitchenPrefsCard() {
             placeholder="e.g. peanuts, eggplant"
             className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 dark:bg-transparent"
           />
-          <span className="mt-1 block text-[11px] text-zinc-400">{prefs.allergies.length}/100</span>
+          <span className="mt-1 block text-[0.6875rem] text-zinc-400">{prefs.allergies.length}/100</span>
         </label>
 
         <div className="mt-3">
@@ -149,7 +149,7 @@ export default function KitchenPrefsCard() {
 
       <div className="border-t border-zinc-200 pt-4 dark:border-zinc-300">
         <p className="text-sm font-medium">Default expiry</p>
-        <p className="mt-0.5 text-xs text-zinc-500">New items added without a date expire after this many days.</p>
+        <p className="mt-0.5 text-xs text-zinc-500">The Add stock form fills in this expiry for you. Clear the date for things that don&apos;t expire, like rice or salt.</p>
         <div
           role="radiogroup"
           aria-label="Default expiry days"

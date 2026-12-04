@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
 import {
@@ -8,7 +8,6 @@ import {
   readTextSize,
   setTheme,
   setTextSize,
-  applyTextSize,
   TEXT_SIZES,
   type ThemeChoice,
   type TextSize,
@@ -56,26 +55,16 @@ export default function AppearanceCard() {
   // true only after hydration so the initial read matches the init script.
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const theme = useAppearanceValue(readTheme, "system");
-  const savedSize = useAppearanceValue(readTextSize, "normal");
-  // Preview choice (applied live, saved on button press).
-  const [previewSize, setPreviewSize] = useState<TextSize | null>(null);
-  const size = previewSize ?? savedSize;
-  const dirty = size !== savedSize;
+  const size = useAppearanceValue(readTextSize, "normal");
 
   function pickTheme(value: ThemeChoice) {
     setTheme(value);
     toast("Saved!");
   }
 
-  function previewTextSize(value: TextSize) {
-    setPreviewSize(value);
-    // Live preview: applies immediately; "Save" persists it.
-    applyTextSize(value);
-  }
-
-  function saveTextSize() {
-    setTextSize(size);
-    setPreviewSize(null);
+  function pickTextSize(value: TextSize) {
+    // Applies and persists straight away, like the theme option above.
+    setTextSize(value);
     toast("Saved!");
   }
 
@@ -97,7 +86,7 @@ export default function AppearanceCard() {
               role="radio"
               aria-checked={theme === option.value}
               onClick={() => pickTheme(option.value)}
-              className={`flex min-h-9 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-bold transition ${
+              className={`flex min-h-9 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[0.6875rem] font-bold transition ${
                 theme === option.value
                   ? "bg-caramel text-paper shadow-sm"
                   : "text-cocoa-soft hover:bg-white dark:hover:bg-zinc-100"
@@ -126,7 +115,7 @@ export default function AppearanceCard() {
               type="button"
               role="radio"
               aria-checked={size === option.value}
-              onClick={() => previewTextSize(option.value)}
+              onClick={() => pickTextSize(option.value)}
               className={`min-h-9 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
                 size === option.value
                   ? "bg-caramel text-paper shadow-sm"
@@ -144,18 +133,9 @@ export default function AppearanceCard() {
         >
           Milk expires in 3 days — let&apos;s cook it in time!
         </p>
-        <div className="mt-2 flex items-center justify-between gap-2">
-          <p className="text-xs text-zinc-500">
-            {size === "large" ? "Easier to read, less on screen." : size === "small" ? "More fits on screen." : "The default size."}
-          </p>
-          <button
-            onClick={saveTextSize}
-            disabled={!dirty}
-            className="rounded-full bg-caramel px-4 py-2 text-xs font-extrabold text-paper transition hover:brightness-95 active:scale-95 disabled:opacity-50"
-          >
-            {dirty ? "Save" : "Saved"}
-          </button>
-        </div>
+        <p className="mt-2 text-xs text-zinc-500">
+          {size === "large" ? "Easier to read, less on screen." : size === "small" ? "More fits on screen." : "The default size."}
+        </p>
       </div>
     </SettingsCard>
   );

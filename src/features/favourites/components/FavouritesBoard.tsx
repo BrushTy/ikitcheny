@@ -56,17 +56,17 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
             >
               <div className="relative flex h-[96px] items-center justify-center bg-peach-soft text-terracotta">
                 <Icon name="CHEF" size={36} className="opacity-70" />
-                <span className="absolute left-2.5 top-2.5 rounded-full bg-[#fff8edeb] px-2 py-1 text-[9px] font-extrabold uppercase tracking-[0.08em] text-[#9b704c]">
+                <span className="absolute left-2.5 top-2.5 rounded-full bg-[#fff8edeb] px-2 py-1 text-[0.5625rem] font-extrabold uppercase tracking-[0.08em] text-[#9b704c]">
                   Favourite
                 </span>
                 {missingCount === 0 && row.lines.length > 0 && (
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-sage-pale px-2 py-1 text-[9px] font-extrabold text-sky-700">
+                  <span className="absolute right-2.5 top-2.5 rounded-full bg-sage-pale px-2 py-1 text-[0.5625rem] font-extrabold text-sky-700">
                     All set
                   </span>
                 )}
               </div>
               <div className="p-3">
-                <h2 className="font-heading text-[15px] font-bold leading-tight text-cocoa">{row.meal.name}</h2>
+                <h2 className="font-heading text-[0.9375rem] font-bold leading-tight text-cocoa">{row.meal.name}</h2>
                 <p className="mt-1 text-xs text-zinc-500">
                   {row.meal.steps.length} step{row.meal.steps.length === 1 ? "" : "s"} ·{" "}
                   {row.lines.length === 0
@@ -75,7 +75,7 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
                       ? "everything in your kitchen"
                       : `${missingCount} missing`}
                 </p>
-                {row.meal.added_by && <p className="mt-0.5 text-[11px] text-zinc-400">saved by {row.meal.added_by}</p>}
+                {row.meal.added_by && <p className="mt-0.5 text-[0.6875rem] text-zinc-400">saved by {row.meal.added_by}</p>}
                 <div className="mt-2.5 flex items-center justify-between border-t border-zinc-100 pt-2.5">
                   <button type="button" onClick={() => setOpen(row)} className="text-xs font-extrabold text-terracotta hover:underline">
                     View recipe →
@@ -112,7 +112,7 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">From your cookbook</p>
+                <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">From your cookbook</p>
                 <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">{open.meal.name}</h2>
               </div>
               <button
@@ -142,7 +142,7 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
                         {ingredient.unit ? ` ${ingredient.unit}` : ""})
                       </span>
                       {have && (
-                        <span className="inline-flex items-center gap-0.5 text-[10px] text-zinc-400">
+                        <span className="inline-flex items-center gap-0.5 text-[0.625rem] text-zinc-400">
                           in kitchen <Icon name="CHECK" size={10} /> ({have.quantity}
                           {have.unit ? ` ${have.unit}` : ""})
                         </span>
@@ -157,7 +157,7 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
                 <ol className="mt-2 grid gap-2.5">
                   {open.meal.steps.map((step, i) => (
                     <li key={i} className="relative pl-6 text-xs leading-relaxed text-cocoa-soft">
-                      <span className="absolute left-0 top-0 grid h-[17px] w-[17px] place-items-center rounded-full bg-[#f6eadc] text-[9px] font-extrabold text-terracotta">
+                      <span className="absolute left-0 top-0 grid h-[17px] w-[17px] place-items-center rounded-full bg-[#f6eadc] text-[0.5625rem] font-extrabold text-terracotta">
                         {i + 1}
                       </span>
                       {step}

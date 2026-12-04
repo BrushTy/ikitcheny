@@ -70,7 +70,7 @@ async function HouseMembers({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
         <header>
-          <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             <Icon name="USERS" size={13} className="text-terracotta" />
             Your housemates
           </p>
@@ -93,7 +93,7 @@ async function HouseMembers({ code }: { code: string }) {
         )}
 
         <section className="rounded-[18px] border border-line-warm bg-white p-4 shadow-sm dark:bg-zinc-100">
-          <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             <Icon name="PACKAGE" size={13} className="text-terracotta" />
             Invite housemates
           </p>

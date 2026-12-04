@@ -146,7 +146,7 @@ export default function ShoppingBoard({
       <section className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">Your market basket</p>
+            <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">Your market basket</p>
             <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">What are we picking up?</h2>
           </div>
           <span className="grid h-[43px] w-[43px] shrink-0 place-items-center rounded-[14px] bg-[#faeee0] text-[#ae805a]">
@@ -185,7 +185,7 @@ export default function ShoppingBoard({
             {toBuy.length} {toBuy.length === 1 ? "thing" : "things"} to pick up · {bought.length} ticked off
           </span>
           {bought.length > 0 && (
-            <button type="button" onClick={clearTicked} className="text-[11px] font-extrabold text-terracotta hover:underline">
+            <button type="button" onClick={clearTicked} className="text-[0.6875rem] font-extrabold text-terracotta hover:underline">
               Clear ticked items
             </button>
           )}
@@ -215,7 +215,7 @@ export default function ShoppingBoard({
                 <span className={`min-w-0 flex-1 truncate text-sm font-bold ${row.bought ? "text-zinc-400 line-through" : "text-zinc-700"}`}>
                   {row.name}
                 </span>
-                {row.added_by && <small className="shrink-0 text-[10px] text-zinc-400">{row.added_by}</small>}
+                {row.added_by && <small className="shrink-0 text-[0.625rem] text-zinc-400">{row.added_by}</small>}
                 {!row.bought && (
                   <button
                     type="button"
@@ -269,14 +269,14 @@ export default function ShoppingBoard({
             height={92}
             className="mx-auto h-[92px] w-[92px] rotate-[-4deg] rounded-[22px] border-4 border-[#fff7eb] object-cover dark:border-zinc-200"
           />
-          <p className="font-accent mt-1 text-[15px] text-[#bc835e] dark:text-caramel">Don&apos;t forget…</p>
+          <p className="font-accent mt-1 text-[0.9375rem] text-[#bc835e] dark:text-caramel">Don&apos;t forget…</p>
           <h3 className="mt-1.5 font-heading text-lg font-bold leading-tight text-cocoa">
             A little list makes a lovely shop.
           </h3>
           <p className="mt-2 text-xs leading-relaxed text-zinc-500">
             When a kitchen favourite runs low, pop it here. You can also add missing ingredients straight from a recipe.
           </p>
-          <p aria-hidden="true" className="mt-3 text-[17px] text-[#b98661] dark:text-cocoa-soft">
+          <p aria-hidden="true" className="mt-3 text-[1.0625rem] text-[#b98661] dark:text-cocoa-soft">
             ✿　♡　✦
           </p>
         </div>
@@ -285,7 +285,7 @@ export default function ShoppingBoard({
             <Icon name="SPARKLES" size={19} />
           </span>
           <div>
-            <strong className="font-heading text-[13px] font-bold">A little tip</strong>
+            <strong className="font-heading text-[0.8125rem] font-bold">A little tip</strong>
             <p className="mt-1 text-xs leading-relaxed text-sky-700">
               Have a peek at your pantry before heading out. You might already have what you need.
             </p>

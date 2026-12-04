@@ -41,7 +41,7 @@ async function Favourites({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
         <header>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             Your personal recipe collection
           </p>
           <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Little favourites</h1>
@@ -51,7 +51,7 @@ async function Favourites({ code }: { code: string }) {
         <div className="flex items-center gap-3.5 rounded-[15px] border border-[#f0ded4] bg-[#f7e9e0] p-4 dark:border-zinc-200 dark:bg-zinc-100">
           <span aria-hidden="true" className="text-3xl text-[#c47d66]">♡</span>
           <div>
-            <strong className="font-heading text-[15px] font-bold text-[#765341] dark:text-zinc-800">
+            <strong className="font-heading text-[0.9375rem] font-bold text-[#765341] dark:text-zinc-800">
               Saved with a little love.
             </strong>
             <p className="mt-0.5 text-xs text-zinc-500">

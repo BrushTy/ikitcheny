@@ -106,7 +106,7 @@ async function HomeDashboard({ code }: { code: string }) {
         {/* Greeting + date eyebrow */}
         <header className="flex items-end justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
               {dateEyebrow} <span className="text-caramel">✦</span>
             </p>
             <h1 className="mt-1.5 font-heading text-3xl font-bold leading-tight text-cocoa lg:text-4xl">
@@ -115,7 +115,7 @@ async function HomeDashboard({ code }: { code: string }) {
             </h1>
             <p className="mt-1.5 text-sm text-zinc-500">Your kitchen is looking lovely. What shall we make today?</p>
           </div>
-          <div className="hidden shrink-0 items-center gap-2 rounded-full border border-line-warm bg-paper px-3 py-2 text-[10px] font-extrabold text-zinc-500 sm:flex">
+          <div className="hidden shrink-0 items-center gap-2 rounded-full border border-line-warm bg-paper px-3 py-2 text-[0.625rem] font-extrabold text-zinc-500 sm:flex">
             <Image
               src="/showcase/miso-app-icon.jpg"
               alt=""
@@ -130,7 +130,7 @@ async function HomeDashboard({ code }: { code: string }) {
         {/* Inspiration hero: today's planned meal wins over the generic one */}
         <section className="grid overflow-hidden rounded-[22px] border border-[#f0dcc3] bg-[#f6e4ce] shadow-[0_8px_24px_rgba(120,78,44,0.045)] sm:grid-cols-[1.05fr_.95fr] dark:border-zinc-200 dark:bg-zinc-100">
           <div className="p-7 lg:p-8">
-            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#a8754e] dark:text-caramel">
+            <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-[#a8754e] dark:text-caramel">
               ✦ A little inspiration for today
             </p>
             <h2 className="mt-3 font-heading text-3xl leading-[0.98] text-[#674936] dark:text-zinc-800">
@@ -171,7 +171,7 @@ async function HomeDashboard({ code }: { code: string }) {
               className="object-cover [mask-image:linear-gradient(90deg,transparent_0%,#000_24%)]"
             />
             <div className="absolute bottom-4 right-6 rotate-[-4deg] rounded-xl border border-dashed border-[#dcb991] bg-[#fff8ed] px-3 py-2 text-center shadow-[0_5px_14px_rgba(101,67,50,0.07)] dark:border-zinc-200 dark:bg-zinc-100">
-              <span className="font-accent block text-[10px] text-[#9b7457]">made with</span>
+              <span className="font-accent block text-[0.625rem] text-[#9b7457]">made with</span>
               <strong className="block font-heading text-xs font-bold text-[#b36f43]">♡ what you have</strong>
             </div>
           </div>
@@ -181,7 +181,7 @@ async function HomeDashboard({ code }: { code: string }) {
         <section>
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+              <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
                 A quick little check-in
               </p>
               <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Your kitchen at a glance</h2>
@@ -200,9 +200,9 @@ async function HomeDashboard({ code }: { code: string }) {
                 <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/60">
                   <Icon name={count.icon} size={16} />
                 </span>
-                <span className="text-[10px] font-bold text-zinc-600">{count.label}</span>
+                <span className="text-[0.625rem] font-bold text-zinc-600">{count.label}</span>
                 <span className="font-heading text-3xl font-bold leading-none text-cocoa">{count.value}</span>
-                <span className="text-[10px] text-zinc-500">{count.sub}</span>
+                <span className="text-[0.625rem] text-zinc-500">{count.sub}</span>
               </Link>
             ))}
           </div>
@@ -213,7 +213,7 @@ async function HomeDashboard({ code }: { code: string }) {
           <section className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A gentle reminder</p>
+                <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A gentle reminder</p>
                 <h2 className="mt-0.5 font-heading text-lg font-bold text-cocoa">Use a little, waste a little less.</h2>
               </div>
               <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-sage-pale text-sky-700">
@@ -259,7 +259,7 @@ async function HomeDashboard({ code }: { code: string }) {
                           {item.unit ? ` ${item.unit}` : ""}
                         </small>
                       </div>
-                      <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-extrabold ${pill}`}>
+                      <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[0.6875rem] font-extrabold ${pill}`}>
                         {freshnessLabel(item.expires_on, today)}
                       </span>
                     </div>
@@ -278,7 +278,7 @@ async function HomeDashboard({ code }: { code: string }) {
           <section className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+                <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
                   Make yourself at home
                 </p>
                 <h2 className="mt-0.5 font-heading text-lg font-bold text-cocoa">Little things, made easy.</h2>
@@ -314,7 +314,7 @@ async function HomeDashboard({ code }: { code: string }) {
         <section>
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+              <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
                 A little something to look forward to
               </p>
               <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Picked for your kitchen</h2>
@@ -343,7 +343,7 @@ async function HomeDashboard({ code }: { code: string }) {
                     <Icon name="CHEF" size={24} />
                   </span>
                   <span className="min-w-0 py-0.5">
-                    <span className="block text-[9px] font-extrabold uppercase tracking-[0.08em] text-[#b38d6d]">
+                    <span className="block text-[0.5625rem] font-extrabold uppercase tracking-[0.08em] text-[#b38d6d]">
                       Favourite
                     </span>
                     <strong className="mt-0.5 block truncate font-heading text-sm font-bold text-cocoa">
