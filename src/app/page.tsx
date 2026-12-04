@@ -167,7 +167,7 @@ async function HomeTour({ force }: { force: boolean }) {
   if (!isNew && !force) return null;
   const firstName =
     user.user_metadata?.display_name?.split(" ")[0] ?? user.user_metadata?.full_name?.split(" ")[0] ?? "";
-  return <MisoTour variant="home" firstName={firstName} force={force} />;
+  return <MisoTour variant="home" firstName={firstName} userId={user.id} force={force} />;
 }
 
 /** Same footprint as the hero buttons so nothing jumps when they stream in. */

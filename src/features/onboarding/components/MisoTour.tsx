@@ -32,15 +32,20 @@ export default function MisoTour({
   variant = "house",
   houseName = "",
   firstName,
+  userId = "",
   force,
 }: {
   variant?: keyof typeof VARIANTS;
+  /** The signed-in account: the device's "done" note is kept per account,
+   * so a new account on a browser that already did the tour still gets it. */
+  userId?: string;
   houseName?: string;
   firstName: string;
   /** ?tour=1: show even if this device/account already finished it. */
   force: boolean;
 }) {
-  const { doneKey: DONE_KEY, metaKey } = VARIANTS[variant];
+  const { doneKey, metaKey } = VARIANTS[variant];
+  const DONE_KEY = `${doneKey}:${userId || "guest"}`;
   const homeSteps: Step[] = [
     {
       target: null,

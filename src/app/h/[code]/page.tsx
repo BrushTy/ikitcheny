@@ -144,7 +144,7 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
           </div>
         </header>
 
-        {showTour && <MisoTour houseName={household.name} firstName={firstName} force={forceTour} />}
+        {showTour && <MisoTour houseName={household.name} firstName={firstName} userId={user?.id} force={forceTour} />}
 
         {!membership && (
           <JoinHouseCard
