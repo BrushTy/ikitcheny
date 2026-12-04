@@ -1,83 +1,93 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import AppHeader from "@/components/AppHeader";
 import AppSidebar from "@/components/AppSidebar";
+import { HouseTopbar } from "@/components/HouseTopbar";
+import { HouseBottomNav } from "@/components/HouseBottomNav";
+import { ToastProvider } from "@/components/Toast";
 import { SkeletonLine } from "@/components/Skeleton";
 import { getHousehold } from "@/database/queries";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
+import { getMyHouseholds } from "@/features/household/actions";
 
-/** Shared shell for every house page (/h/[code]/*): sticky header plus the
- * house sidebar (desktop column / phone drawer). The header and page content
- * render immediately; the sidebar — including reading the URL's code from
- * params — streams inside Suspense so navigations stay instant. The lg:pl-60
- * wrapper reserves the sidebar's column for the page content. */
+/** Showcase-style shell for every house page (/h/[code]/*): fixed sidebar on
+ * desktop, top bar with breadcrumb + house switcher, and a phone bottom nav
+ * with a "More" sheet. Everything house-specific streams inside Suspense so
+ * navigations stay instant. */
 export default function HouseLayout({
   children,
   params,
 }: LayoutProps<"/h/[code]">) {
   return (
-    <>
-      <AppHeader showSidebarToggle />
-      <Suspense fallback={<SidebarSkeleton />}>
-        <HouseSidebar params={params} />
-      </Suspense>
-      <div className="lg:pl-60">{children}</div>
-    </>
+    <Suspense fallback={<ShellSkeleton />}>
+      <HouseShell params={params}>{children}</HouseShell>
+    </Suspense>
   );
 }
 
-/** Loads the house name and the viewer's role. Unknown codes keep the
- * existing notFound() behaviour. */
-async function HouseSidebar({ params }: { params: Promise<{ code: string }> }) {
+async function HouseShell({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ code: string }>;
+}) {
   const { code } = await params;
   const household = await getHousehold(code);
   if (!household) notFound();
 
   const user = await getSignedInUser();
   const role = user ? await getMembership(household.id, user.id) : null;
+  const isOwner = role === "owner";
 
-  return <AppSidebar house={{ code, name: household.name, isOwner: role === "owner" }} />;
+  let myHouses: { code: string; name: string; isCurrent: boolean }[] = [];
+  try {
+    myHouses = (await getMyHouseholds()).map((house) => ({
+      code: house.code,
+      name: house.name,
+      isCurrent: house.code === code,
+    }));
+    // Guests see at least the current house in the switcher.
+    if (!myHouses.some((house) => house.isCurrent)) {
+      myHouses = [{ code, name: household.name, isCurrent: true }, ...myHouses];
+    }
+  } catch {
+    myHouses = [{ code, name: household.name, isCurrent: true }];
+  }
+
+  return (
+    <ToastProvider>
+      <AppSidebar house={{ code, name: household.name, isOwner }} />
+      <div className="lg:pl-[250px] max-[780px]:pb-[76px]">
+        <HouseTopbar current={{ code, name: household.name }} houses={myHouses} />
+        {children}
+      </div>
+      <HouseBottomNav code={code} isOwner={isOwner} houseName={household.name} />
+
+    </ToastProvider>
+  );
 }
 
-/** Sidebar-shaped placeholder (no links) shown while the house data streams
- * in, matching the real sidebar's desktop column and phone drawer. */
-function SidebarSkeleton() {
+/** Shell-shaped placeholder shown while the house data streams in. */
+function ShellSkeleton() {
   return (
-    <>
-      {/* Desktop placeholder column */}
-      <aside
+    <div className="lg:pl-[250px] max-[780px]:pb-[76px]">
+      <div className="border-b border-zinc-200 bg-cream/95">
+        <div className="mx-auto flex h-[60px] max-w-[1600px] items-center px-5 lg:h-[76px] lg:px-10">
+          <SkeletonLine className="h-4 w-40" />
+        </div>
+      </div>
+      <div className="p-5 lg:px-10">
+        <SkeletonLine className="h-8 w-64" />
+        <SkeletonLine className="mt-4 h-40 w-full rounded-2xl" />
+      </div>
+      <nav
         aria-hidden="true"
-        className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-zinc-200 bg-[var(--background)] px-3 pb-5 pt-24 lg:flex dark:border-zinc-200"
+        className="fixed inset-x-0 bottom-0 z-[45] flex justify-around border-t border-zinc-200 bg-paper px-1 pb-[calc(5px+env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
       >
-        <div className="flex flex-1 flex-col gap-2 overflow-y-auto">
-          {[112, 96, 104, 88, 72].map((width, i) => (
-            <SkeletonLine
-              key={i}
-              className={`h-9 rounded-lg ${i === 0 ? "bg-green-100 dark:bg-green-100" : ""}`}
-              style={{ width }}
-            />
-          ))}
-        </div>
-        <div className="border-t border-zinc-200 pt-3 dark:border-zinc-200">
-          <SkeletonLine className="h-3 w-24" />
-          <SkeletonLine className="mt-2 h-9 rounded-lg" />
-        </div>
-      </aside>
-      {/* Phone drawer placeholder (closed, same position as the real one) */}
-      <aside
-        aria-hidden="true"
-        className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col gap-2 bg-[var(--background)] px-3 pb-5 pt-4 shadow-xl transition-transform duration-200 -translate-x-full lg:hidden"
-      >
-        <div className="flex flex-1 flex-col gap-2 overflow-y-auto">
-          {[112, 96, 104, 88, 72].map((width, i) => (
-            <SkeletonLine
-              key={i}
-              className={`h-9 rounded-lg ${i === 0 ? "bg-green-100 dark:bg-green-100" : ""}`}
-              style={{ width }}
-            />
-          ))}
-        </div>
-      </aside>
-    </>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <SkeletonLine key={i} className="h-9 w-12 rounded-lg" />
+        ))}
+      </nav>
+    </div>
   );
 }

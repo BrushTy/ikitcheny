@@ -1,233 +1,166 @@
 import { Suspense, ViewTransition } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import AddItemForm from "@/features/inventory/components/AddItemForm";
-import WhatToCook from "@/features/ai/components/WhatToCook";
-import TodaysPlan from "@/features/routine/components/TodaysPlan";
-import RememberVisit from "@/features/household/components/RememberVisit";
-import ShareHouse from "@/features/household/components/ShareHouse";
-import ButtonsHelp from "@/features/inventory/components/ButtonsHelp";
-import LocationSections from "@/features/inventory/components/LocationSections";
-import { db } from "@/database/client";
-import { getActiveItems, getFinishedCounts, getHousehold } from "@/database/queries";
-import { addDays, freshness, freshnessLabel, todayISO } from "@/lib/dates";
-import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-server";
-import { getMainOwnerId } from "@/features/household/actions";
+import { Icon } from "@/components/icons";
+import { getActiveItems, getHousehold } from "@/database/queries";
+import { getSignedInUser, getMembership } from "@/database/auth-server";
+import { freshness, todayISO } from "@/lib/dates";
 import StatusStrip from "@/features/household/components/StatusStrip";
-import RemindHouse from "@/features/inventory/components/RemindHouse";
-import ScanGroceries from "@/features/ai/components/ScanGroceries";
 
-export default function KitchenPage({
-  params,
-  searchParams,
-}: PageProps<"/h/[code]">) {
+/** Home dashboard (showcase "Home" screen, part 1): greeting, four storage /
+ * expiry counts, the gentle expiry reminder and quick actions. The featured
+ * recipe photo and recipe cards arrive in part 2–3. */
+export default function HomePage({ params }: PageProps<"/h/[code]">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
       <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your kitchen…</p>}>
-        {Promise.all([params, searchParams]).then(([{ code }, sp]) => (
-          <Kitchen code={code} justScanned={sp.new === "1"} />
-        ))}
+        {params.then(({ code }) => <HomeDashboard code={code} />)}
       </Suspense>
     </main>
   );
 }
 
-async function Kitchen({ code, justScanned }: { code: string; justScanned: boolean }) {
+async function HomeDashboard({ code }: { code: string }) {
   const household = await getHousehold(code);
   if (!household) notFound();
 
-  const [items, counts, user] = await Promise.all([
-    getActiveItems(household.id),
-    getFinishedCounts(household.id),
-    getSignedInUser(),
-  ]);
+  const [items, user] = await Promise.all([getActiveItems(household.id), getSignedInUser()]);
   const membership = user ? await getMembership(household.id, user.id) : null;
-  const role: "guest" | "member" | "owner" | "outsider" =
-    membership === "owner" ? "owner" : membership === "member" ? "member" : user ? "outsider" : "guest";
-  // Does this house have an owner? (For the "Claim this house" strip. There
-  // may be several owners now, so limit to 1 and check.)
-  const { data: ownerRows } = await db()
-    .from("household_members")
-    .select("user_id")
-    .eq("household_id", household.id)
-    .eq("role", "owner")
-    .limit(1);
-  const hasOwner = (ownerRows?.length ?? 0) > 0;
-  // Total people in the house (members + owners): the main owner deleting the
-  // house is only offered when they're the only one in it.
-  const { count: memberCount } = await db()
-    .from("household_members")
-    .select("user_id", { count: "exact", head: true })
-    .eq("household_id", household.id);
-  // The main owner is the earliest owner; used for the status strip wording.
-  const mainOwnerId = role === "owner" && user ? await getMainOwnerId(household.id) : null;
-  const isMainOwner = mainOwnerId !== null && mainOwnerId === user?.id;
-  // Signed-in users' items are attributed to their account name; guests type
-  // their own (null here means "guest, let them type").
-  const myName = user ? getDisplayName(user) : null;
   const today = todayISO();
-  // Overview numbers: to-buy count and today's first planned meal.
-  const [{ data: shoppingRows }, { data: routineRows }] = await Promise.all([
-    db().from("shopping_list").select("bought").eq("household_id", household.id),
-    db()
-      .from("meal_routine")
-      .select("meal, favourite:favourite_meals (name)")
-      .eq("household_id", household.id)
-      .eq("day_of_week", todayDowMY()),
-  ]);
-  const toBuyCount = (shoppingRows ?? []).filter((row) => !row.bought).length;
-  const todaysMeal =
-    (routineRows ?? []).map((row) => {
-      const favourite = Array.isArray(row.favourite) ? row.favourite[0] : row.favourite;
-      return favourite?.name ?? null;
-    }).find(Boolean) ?? null;
+
+  const fridge = items.filter((item) => item.location === "fridge").length;
+  const freezer = items.filter((item) => item.location === "freezer").length;
+  const pantry = items.filter((item) => item.location === "pantry").length;
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
-  const expiringFirst = useSoon.map(
-    (item) => `${item.id.slice(0, 8)} ${item.name} (${freshnessLabel(item.expires_on, today).toLowerCase()})`,
-  );
-  const otherItems = items
-    .filter((item) => !useSoon.includes(item))
-    .map((item) => `${item.id.slice(0, 8)} ${item.name} (${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""})`);
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+  const counts = [
+    { icon: "FRIDGE" as const, label: "In the fridge", value: fridge, href: `/h/${code}/kitchen`, tone: "bg-peach-soft text-terracotta" },
+    { icon: "SNOW" as const, label: "In the freezer", value: freezer, href: `/h/${code}/kitchen`, tone: "bg-sage-pale text-sky-700" },
+    { icon: "PANTRY" as const, label: "In the pantry", value: pantry, href: `/h/${code}/kitchen`, tone: "bg-[#f8eadb] text-cocoa-soft" },
+    { icon: "CLOCK" as const, label: "Use these soon", value: useSoon.length, href: `/h/${code}/kitchen`, tone: "bg-[#fbf0d4] text-[#a37c2e]" },
+  ];
+
+  const quickActions = [
+    { href: `/h/${code}/kitchen`, icon: "PLUS" as const, title: "Add new groceries", text: "Keep your kitchen up to date", tone: "bg-peach-soft text-terracotta" },
+    { href: `/h/${code}/recipes`, icon: "SCAN" as const, title: "Cook with what you have", text: "Lovely ideas from your items", tone: "bg-sage-pale text-sky-700" },
+    { href: `/h/${code}/shopping`, icon: "BASKET" as const, title: "Shopping list", text: "Everything you need to pick up", tone: "bg-[#fbf0d6] text-[#b79041]" },
+  ];
 
   return (
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
-      <header>
-        <div className="flex items-center gap-2">
-          {/* Same name as the house name on the shopping/favourites/routine
-              pages: it stays put while the rest of the page crossfades. */}
-          <ViewTransition name="house-name" default="none">
-            <h1 className="font-heading text-2xl font-semibold">🥕 {household.name}</h1>
-          </ViewTransition>
-          {/* One-line role badge: which standing the viewer has in this house. */}
-          {(role === "owner" || role === "member") && (
-            <span
-              className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                isMainOwner
-                  ? "bg-green-700 text-white"
-                  : role === "owner"
-                    ? "bg-green-100 text-green-800"
-                    : "bg-zinc-100 text-zinc-600"
-              }`}
+        <header className="flex items-end justify-between gap-4">
+          <div>
+            <h1 className="font-heading text-3xl font-bold leading-tight text-cocoa">
+              {greeting}!
+            </h1>
+            <p className="mt-1.5 text-sm text-zinc-500">
+              {household.name} · {items.length} {items.length === 1 ? "item" : "items"} in the kitchen
+            </p>
+          </div>
+          <Link
+            href={`/h/${code}/kitchen`}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line-warm bg-paper px-3 py-2 text-xs font-bold text-cocoa-soft hover:bg-cream"
+          >
+            <Icon name="FRIDGE" size={14} /> My kitchen
+          </Link>
+        </header>
+
+        {/* Four storage / expiry counts */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {counts.map((count) => (
+            <Link
+              key={count.label}
+              href={count.href}
+              className={`flex flex-col gap-1.5 rounded-2xl border border-transparent p-4 transition hover:-translate-y-0.5 hover:shadow-[0_12px_38px_rgba(107,74,59,0.075)] ${count.tone}`}
             >
-              {isMainOwner ? "Main owner" : role === "owner" ? "Owner" : "Member"}
-            </span>
-          )}
-          {/* The invite link is for people in the house — guests and signed-in
-              non-members don't see it. */}
-          {(role === "owner" || role === "member") && <ShareHouse code={code} name={household.name} />}
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/60">
+                <Icon name={count.icon} size={16} />
+              </span>
+              <span className="font-heading text-2xl font-bold leading-none text-cocoa">{count.value}</span>
+              <span className="text-xs font-bold text-zinc-600">{count.label}</span>
+            </Link>
+          ))}
         </div>
-        <p className="mt-1 text-sm text-zinc-600">
-          {items.length} {items.length === 1 ? "item" : "items"} in the kitchen · {counts.used} eaten ·{" "}
-          {counts.wasted} thrown away
-        </p>
-      </header>
-
-      {/* Overview: four small cards linking into each module. */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <OverviewCard href={`/h/${code}`} label="Items in kitchen" value={String(items.length)} />
-        <OverviewCard
-          href={`/h/${code}`}
-          label="Expiring ≤2 days"
-          value={String(items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today))).length)}
-          tone={useSoon.length > 0 ? "amber" : undefined}
-        />
-        <OverviewCard href={`/h/${code}/shopping`} label="To buy" value={String(toBuyCount)} tone="sky" />
-        <OverviewCard href={`/h/${code}/routine`} label="Today's meal" value={todaysMeal ?? "—"} tone="green" />
-      </div>
-
-      <RememberVisit code={code} name={household.name} />
 
         <StatusStrip
           code={code}
-          role={role}
-          hasOwner={hasOwner}
+          role={membership === "owner" ? "owner" : membership === "member" ? "member" : user ? "outsider" : "guest"}
+          hasOwner={true}
           houseName={household.name}
-          isMainOwner={isMainOwner}
-          memberCount={memberCount ?? 1}
+          isMainOwner={false}
+          memberCount={1}
         />
 
-        {/* Members and security management live on the House settings page;
-            the kitchen keeps a one-line role badge only. */}
+        {/* Gentle expiry reminder */}
+        <section className="rounded-[18px] border border-line-warm bg-paper p-[17px] shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
+          <div className="flex items-center gap-3">
+            <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-peach-soft text-terracotta">
+              <Icon name="CLOCK" size={18} />
+            </span>
+            <div>
+              <h2 className="font-heading text-lg font-bold text-cocoa">Use these first</h2>
+              <p className="text-xs text-zinc-500">Expired, expiring today or in the next few days.</p>
+            </div>
+          </div>
+          <div className="mt-3 grid gap-1.5">
+            {useSoon.length === 0 ? (
+              <p className="font-accent px-1 py-2 text-sm text-zinc-500">
+                All quiet — nothing needs saving today. ✿
+              </p>
+            ) : (
+              useSoon.slice(0, 5).map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center gap-2.5 rounded-xl bg-paper-2 px-2.5 py-2 text-sm"
+                >
+                  <span className="min-w-0 flex-1 truncate font-bold text-cocoa">{item.name}</span>
+                  <span className="whitespace-nowrap rounded-full bg-[#fae9d4] px-2 py-1 text-[11px] font-extrabold text-[#a76a37]">
+                    {freshness(item.expires_on, today) === "expired"
+                      ? "Past date"
+                      : freshness(item.expires_on, today) === "today"
+                        ? "Today"
+                        : "Soon"}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+          <Link
+            href={`/h/${code}/kitchen`}
+            className="mt-2 inline-block px-1 text-xs font-extrabold text-terracotta hover:underline"
+          >
+            Open my kitchen →
+          </Link>
+        </section>
 
-        {/* Desktop dashboard: forms and actions on the left, live inventory on
-          the right. Phone keeps the simple single-column flow. */}
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
-        <div className="flex flex-col gap-6">
-          {useSoon.length > 0 && (
-            <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4">
-              <h2 className="font-semibold text-amber-900">Use these first</h2>
-              <p className="text-sm text-amber-800">{useSoon.map((item) => item.name).join(", ")}</p>
-              <RemindHouse code={code} items={useSoon} today={today} />
-            </section>
-          )}
-
-          <AddItemForm code={code} defaultExpiry={addDays(today, 5)} myName={myName} />
-
-          <TodaysPlan code={code} items={items} />
-
-          <WhatToCook
-            code={code}
-            expiringFirst={expiringFirst}
-            otherItems={otherItems}
-            autoRun={justScanned}
-          />
-
-          <ScanGroceries code={code} myName={myName} />
-        </div>
-
-        <div className="flex flex-col gap-4 lg:sticky lg:top-6">
-          {items.length > 0 && <ButtonsHelp />}
-
-          {items.length > 0 ? (
-            <LocationSections items={items} code={code} today={today} role={role} />
-          ) : (
-            <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
-              Your fridge is empty — time to go shopping! 🛒
-            </p>
-          )}
-        </div>
+        {/* Quick actions */}
+        <section className="rounded-[18px] border border-line-warm bg-paper p-[17px] shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
+          <h2 className="font-heading text-lg font-bold text-cocoa">Quick actions</h2>
+          <div className="mt-2 grid">
+            {quickActions.map((action) => (
+              <Link
+                key={action.title}
+                href={action.href}
+                className="flex items-center gap-2.5 border-t border-zinc-100 px-0.5 py-2.5 text-sm transition first:border-t-0 hover:bg-cream"
+              >
+                <span className={`grid h-[34px] w-[34px] shrink-0 place-items-center rounded-xl ${action.tone}`}>
+                  <Icon name={action.icon} size={17} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <strong className="block font-bold text-cocoa">{action.title}</strong>
+                  <small className="mt-0.5 block text-xs text-zinc-500">{action.text}</small>
+                </span>
+                <span className="text-zinc-400">
+                  <Icon name="CHEVRON" size={14} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
-    </div>
     </ViewTransition>
-  );
-}
-
-/** Today's day-of-week (0-6) in Malaysia, matching the routine's convention. */
-function todayDowMY(): number {
-  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kuala_Lumpur", weekday: "short" })
-    .formatToParts(new Date())
-    .find((p) => p.type === "weekday")?.value;
-  const MAP: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  return MAP[weekday ?? ""] ?? 0;
-}
-
-/** One small summary card in the overview row. Tinted like the module it
- * links to; the default tone is the plain white card. */
-function OverviewCard({
-  href,
-  label,
-  value,
-  tone,
-}: {
-  href: string;
-  label: string;
-  value: string;
-  tone?: "amber" | "sky" | "green";
-}) {
-  const tones = {
-    amber: "bg-amber-100 text-amber-900 hover:bg-amber-200",
-    sky: "bg-sky-100 text-sky-900 hover:bg-sky-200",
-    green: "bg-green-100 text-green-900 hover:bg-green-200",
-  } as const;
-  return (
-    <a
-      href={href}
-      className={`flex flex-col gap-0.5 rounded-xl px-3 py-2.5 text-center shadow-sm transition ${
-        tone ? tones[tone] : "bg-white hover:bg-zinc-50"
-      }`}
-    >
-      <span className="text-lg font-bold leading-tight">{value}</span>
-      <span className="text-xs font-medium opacity-90">{label}</span>
-    </a>
   );
 }

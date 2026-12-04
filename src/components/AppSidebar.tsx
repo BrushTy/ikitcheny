@@ -1,121 +1,280 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
+import { createAuthClient } from "@/database/auth-client";
+import { checkIsAdmin } from "@/features/admin/actions";
+import { Icon } from "@/components/icons";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export type SidebarHouse = { code: string; name: string; isOwner: boolean };
 
-/** House navigation, rendered by the /h/[code] layout. Desktop (lg+): fixed
- * column on the left. Phone: hidden until the header's ☰ opens it as a
- * slide-in drawer with a backdrop; closes on link, backdrop or Escape.
- * Order: "All my houses" button, house card, divider, module links. */
+/** Showcase-style house sidebar (desktop column / phone drawer). Brand block,
+ * "YOUR KITCHEN" links with count badges, "YOUR COLLECTION", "YOUR HOUSE",
+ * a "Miso's little note" card, and a profile chip opening a menu (All my
+ * houses, Account settings, Admin for admins, theme toggle, Sign out). */
 export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState<{ label: string; email: string } | null>(null);
+  const [admin, setAdmin] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  // The header's ☰ toggles the drawer (one-shot custom event).
+  // Session + admin state for the profile chip (same as AccountMenu).
   useEffect(() => {
-    function onToggle() {
-      setOpen((value) => !value);
-    }
-    window.addEventListener("ikitcheny:sidebar", onToggle);
-    return () => window.removeEventListener("ikitcheny:sidebar", onToggle);
+    const supabase = createAuthClient();
+    supabase.auth.getUser().then(({ data }) => {
+      const u = data.user;
+      setUser(
+        u
+          ? {
+              label: u.user_metadata?.display_name ?? u.user_metadata?.full_name ?? u.email ?? "account",
+              email: u.email ?? "",
+            }
+          : null,
+      );
+      if (u) {
+        checkIsAdmin().then(setAdmin).catch(() => setAdmin(false));
+      } else {
+        setAdmin(false);
+      }
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const u = session?.user ?? null;
+      setUser(u ? { label: u.user_metadata?.display_name ?? u.email ?? "account", email: u.email ?? "" } : null);
+      if (u) checkIsAdmin().then(setAdmin).catch(() => setAdmin(false));
+      else setAdmin(false);
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
-  // Escape closes the drawer.
+  // Close the profile menu on outside click / Escape.
   useEffect(() => {
-    if (!open) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+    if (!menuOpen) return;
+    function onClick(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
     }
-    document.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
-  const links = [
-    { href: `/h/${house.code}`, label: "Kitchen", emoji: "🧊", exact: true },
-    { href: `/h/${house.code}/shopping`, label: "Shopping", emoji: "🛒" },
-    { href: `/h/${house.code}/favourites`, label: "Favourites", emoji: "★" },
-    { href: `/h/${house.code}/routine`, label: "Routine", emoji: "📅" },
-    { href: `/h/${house.code}/members`, label: "Members", emoji: "👥" },
-    ...(house.isOwner ? [{ href: `/h/${house.code}/settings`, label: "House settings", emoji: "⚙️" }] : []),
+  async function signOut() {
+    setMenuOpen(false);
+    const supabase = createAuthClient();
+    await supabase.auth.signOut();
+    router.push("/");
+    router.refresh();
+  }
+
+  const links: { section: string; items: { href: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; exact?: boolean }[] }[] = [
+    {
+      section: "YOUR KITCHEN",
+      items: [
+        { href: `/h/${house.code}`, label: "Home", icon: "HOME", exact: true },
+        { href: `/h/${house.code}/kitchen`, label: "My kitchen", icon: "FRIDGE" },
+        { href: `/h/${house.code}/recipes`, label: "Discover recipes", icon: "COOK" },
+        { href: `/h/${house.code}/shopping`, label: "Shopping list", icon: "BASKET" },
+      ],
+    },
+    {
+      section: "YOUR COLLECTION",
+      items: [
+        { href: `/h/${house.code}/favourites`, label: "Favourite recipes", icon: "HEART" },
+        { href: `/h/${house.code}/routine`, label: "Kitchen routine", icon: "CHECKLIST" },
+      ],
+    },
+    {
+      section: "YOUR HOUSE",
+      items: [
+        { href: `/h/${house.code}/members`, label: "Members", icon: "USERS" },
+        ...(house.isOwner
+          ? [{ href: `/h/${house.code}/settings`, label: "House settings", icon: "SETTINGS" }]
+          : []),
+      ],
+    },
   ];
 
-  const isActive = (link: (typeof links)[number]) =>
-    link.exact ? pathname === link.href : pathname === link.href || pathname.startsWith(`${link.href}/`);
+  const isActive = (href: string, exact?: boolean) =>
+    exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-1 overflow-y-auto" aria-label={`House navigation for ${house.name}`}>
-      {links.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          onClick={() => setOpen(false)}
-          aria-current={isActive(link) ? "page" : undefined}
-          className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-            isActive(link)
-              ? "bg-green-100 text-green-900 dark:bg-green-100"
-              : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-600 dark:hover:bg-zinc-100"
-          }`}
-        >
-          <span aria-hidden="true" className="w-5 text-center">
-            {link.emoji}
-          </span>
-          {link.label}
-        </Link>
+      {links.map((group) => (
+        <div key={group.section}>
+          <p className="px-3 pb-2 pt-4 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            {group.section}
+          </p>
+          <div className="grid gap-1">
+            {group.items.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMenuOpen(false)}
+                aria-current={isActive(link.href, link.exact) ? "page" : undefined}
+                className={`flex h-[43px] items-center gap-3 rounded-xl px-3 text-sm font-bold transition ${
+                  isActive(link.href, link.exact)
+                    ? "bg-peach-soft font-extrabold text-terracotta"
+                    : "text-cocoa-soft hover:bg-cream hover:text-cocoa"
+                }`}
+              >
+                <span className="grid w-[18px] place-items-center">
+                  <Icon name={link.icon} size={18} />
+                </span>
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </div>
       ))}
     </nav>
   );
 
-  const header = (
-    <div className="flex flex-col gap-3">
-      <Link
-        href="/"
-        onClick={() => setOpen(false)}
-        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-100 hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:text-zinc-800"
+  const profileChip = (
+    <div className="mt-3" ref={menuRef}>
+      <button
+        type="button"
+        onClick={() => setMenuOpen((value) => !value)}
+        aria-expanded={menuOpen}
+        aria-haspopup="menu"
+        className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition hover:bg-cream"
       >
-        <span aria-hidden="true">←</span> All my houses
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sage-pale text-sky-700">
+          <Icon name="USER" size={16} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <strong className="block truncate text-xs">{user?.label ?? "Guest"}</strong>
+          <small className="mt-0.5 block truncate text-[10px] text-zinc-500">{user?.email ?? "Not signed in"}</small>
+        </span>
+        <span className="text-zinc-400">
+          <Icon name="SETTINGS" size={15} />
+        </span>
+      </button>
+      {menuOpen && (
+        <div
+          role="menu"
+          aria-label="Account menu"
+          className="absolute bottom-full left-0 right-0 z-10 mb-2 rounded-2xl border border-line-warm bg-paper p-2 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
+        >
+          <Link
+            href="/"
+            role="menuitem"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-cream"
+          >
+            <Icon name="HOME" size={16} /> All my houses
+          </Link>
+          <Link
+            href="/account"
+            role="menuitem"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-cream"
+          >
+            <Icon name="SETTINGS" size={16} /> Account settings
+          </Link>
+          {admin && (
+            <Link
+              href="/admin"
+              role="menuitem"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-cream"
+            >
+              <Icon name="CHECKLIST" size={16} /> Admin
+            </Link>
+          )}
+          <div className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft">
+            <span className="flex items-center gap-2.5">
+              <Icon name="SUN" size={16} /> Theme
+            </span>
+            <ThemeToggle />
+          </div>
+          {user && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={signOut}
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-bold text-cocoa-soft hover:bg-cream"
+            >
+              <Icon name="LOGOUT" size={16} /> Sign out
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  const shell = (
+    <div className="flex h-full flex-col">
+      {/* Brand block */}
+      <Link href="/" className="flex items-center gap-3 px-1.5 pb-6 pt-1">
+        <Image
+          src="/showcase/miso-app-icon.jpg"
+          alt=""
+          width={49}
+          height={49}
+          className="rounded-[15px] border border-[#f0d9be] object-cover"
+        />
+        <span className="min-w-0">
+          <strong className="block truncate font-heading text-xl font-extrabold tracking-tight text-cocoa">
+            iKitcheny
+          </strong>
+          <small className="mt-1 block text-[8px] font-extrabold uppercase tracking-[0.14em] text-zinc-400">
+            Your happy little kitchen
+          </small>
+        </span>
       </Link>
-      <div className="min-w-0 px-1">
-        <p className="truncate font-heading text-base font-semibold" title={house.name}>
-          {house.name}
-        </p>
-        <p className="mt-0.5">
-          <span className="inline-flex items-center rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-600">
-            {house.isOwner ? "Owner" : "Member"}
-          </span>
-        </p>
+      {nav}
+      {/* Miso's little note */}
+      <div className="mt-4 flex items-center gap-2.5 rounded-[15px] border border-[#eee5d4] bg-zinc-50 p-2.5 dark:!bg-zinc-100">
+        <Image
+          src="/showcase/miso-app-icon.jpg"
+          alt="Miso the kitchen cat"
+          width={42}
+          height={42}
+          className="h-[42px] w-[42px] shrink-0 rounded-xl object-cover"
+        />
+        <div className="min-w-0">
+          <strong className="font-heading text-[13px] font-bold text-cocoa">Miso&apos;s little note</strong>
+          <p className="mt-0.5 text-[10px] leading-snug text-zinc-500">
+            Check what expires soon — let&apos;s cook it in time!
+          </p>
+        </div>
       </div>
-      <div className="border-t border-zinc-200 dark:border-zinc-200" aria-hidden="true" />
+      {profileChip}
+      <p className="pt-3 text-center text-[8px] tracking-[0.1em] text-zinc-400">
+        A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.12em]">EST. 2026</span>
+      </p>
     </div>
   );
 
   return (
     <>
       {/* Desktop: fixed left column, content flows beside it via the layout's padding. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-zinc-200 bg-[var(--background)] px-3 pb-5 pt-24 lg:flex dark:border-zinc-200">
-        {header}
-        {nav}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[250px] flex-col border-r border-zinc-200 bg-paper px-[17px] pb-4 pt-6 lg:flex dark:border-zinc-200 dark:bg-zinc-100">
+        {shell}
       </aside>
 
-      {/* Phone: slide-in drawer + backdrop. */}
-      <div
-        onClick={() => setOpen(false)}
-        aria-hidden="true"
-        className={`fixed inset-0 z-50 bg-black/40 transition-opacity lg:hidden ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-      />
+      {/* Phone: bottom navigation (HouseBottomNav) replaces the drawer; the
+          phone aside below is kept only as an accessible off-canvas fallback
+          for the profile menu's deeper links on mid-size screens. */}
       <aside
         aria-label={`House navigation for ${house.name}`}
-        aria-hidden={!open}
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-[var(--background)] px-3 pb-5 pt-4 shadow-xl transition-transform duration-200 lg:hidden ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
+        aria-hidden="true"
+        tabIndex={-1}
+        className="hidden"
       >
-        {header}
-        {nav}
+        {shell}
       </aside>
     </>
   );

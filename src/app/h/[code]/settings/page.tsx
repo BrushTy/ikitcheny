@@ -1,4 +1,5 @@
 import { Suspense, ViewTransition } from "react";
+import { Icon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import MembersCard from "@/features/members/components/MembersCard";
@@ -67,9 +68,9 @@ async function HouseSettings({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
         <header>
-          <h1 className="font-heading text-2xl font-semibold">⚙️ House settings</h1>
+          <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold"><Icon name="SETTINGS" size={22} className="text-terracotta" /> House settings</h1>
           <p className="mt-1 text-sm text-zinc-600">
-            ⚙️ Manage members, the invite link and security for {household.name}.
+            Manage members, the invite link and security for {household.name}.
           </p>
         </header>
 

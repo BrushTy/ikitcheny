@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { buyListEntry, removeListEntry, toggleBought } from "@/features/shopping/actions";
+import { useToast } from "@/components/Toast";
 import { useRouter } from "next/navigation";
 
 type Status = "idle" | "busy" | "done" | "error";
@@ -26,6 +27,7 @@ export default function ListRow({
   const router = useRouter();
   const [prompting, setPrompting] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
+  const toast = useToast();
   const [addedSpot, setAddedSpot] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -49,7 +51,10 @@ export default function ListRow({
     fd.set("id", id);
     setStatus("busy");
     void removeListEntry(fd)
-      .then(() => router.refresh())
+      .then(() => {
+        toast("Removed from your shopping list.");
+        router.refresh();
+      })
       .catch(() => {
         setErrorMsg("Couldn't remove. Try again.");
         setStatus("error");

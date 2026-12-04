@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff7ea" />
+  <meta name="description" content="iKitcheny — your personal kitchen companion in your pocket." />
+  <title>iKitcheny — A little kitchen magic, every day</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/miso-app-icon.jpg" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" data-page="home">
+        <img src="assets/miso-app-icon.jpg" alt="iKitcheny chef cat" class="brand-icon" />
+        <span class="brand-copy"><strong>iKitcheny<span class="brand-heart">♥</span></strong><small>YOUR HAPPY LITTLE KITCHEN</small></span>
+      </a>
+
+      <div class="sidebar-section-label">YOUR KITCHEN</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-page="home"><span class="nav-icon">{HOME}</span><span>Home</span><kbd>⌂</kbd></button>
+        <button class="nav-link" data-page="kitchen"><span class="nav-icon">{FRIDGE}</span><span>My kitchen</span><i class="nav-count" id="nav-stock-count">8</i></button>
+        <button class="nav-link" data-page="recipes"><span class="nav-icon">{COOK}</span><span>Discover recipes</span></button>
+        <button class="nav-link" data-page="shopping"><span class="nav-icon">{BASKET}</span><span>Shopping list</span><i class="nav-count" id="nav-shopping-count">3</i></button>
+      </nav>
+
+      <div class="sidebar-section-label sidebar-label-spaced">YOUR COLLECTION</div>
+      <nav class="side-nav">
+        <button class="nav-link" data-page="favourites"><span class="nav-icon">{HEART}</span><span>Favourite recipes</span></button>
+        <button class="nav-link" data-page="routine"><span class="nav-icon">{CHECKLIST}</span><span>Kitchen routine</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-miso-card">
+          <div class="miso-mini-wrap"><img src="assets/miso-app-icon.jpg" alt="Miso the kitchen cat" /></div>
+          <div><strong>Miso's little note</strong><p>Good food starts with what you have. ♡</p></div>
+        </div>
+        <button class="profile-link" data-action="profile"><span class="profile-avatar">{USER}</span><span><strong>My kitchen</strong><small>Our shared kitchen</small></span><span class="profile-more">{SETTINGS}</span></button>
+        <div class="sidebar-est">A LITTLE KITCHEN MAGIC, EVERY DAY <span>EST. 2026</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><img src="assets/miso-app-icon.jpg" alt=""/><span>iKitcheny</span></div>
+        <div class="breadcrumb"><span>My kitchen</span><b>/</b><strong id="breadcrumb-current">Home</strong></div>
+        <div class="topbar-actions">
+          <button class="icon-button search-open" title="Search" data-action="search">{SEARCH}</button>
+          <button class="icon-button notification-button" title="Notifications" data-action="notifications">{BELL}<i></i></button>
+          <div class="topbar-divider"></div>
+          <button class="household-switch" data-action="household"><span class="household-avatar">{USERS}</span><span><strong>Home kitchen</strong><small>Shared kitchen</small></span>{CHEVRON}</button>
+        </div>
+      </header>
+
+      <!-- HOME -->
+      <section class="page active" id="page-home">
+        <div class="welcome-header">
+          <div>
+            <p class="overline">FRIDAY, 4 DECEMBER 2026 <span class="overline-spark">✦</span></p>
+            <h1 id="greeting">Good morning!<span class="title-sun">☀</span></h1>
+            <p class="page-intro">Your kitchen is looking lovely. What shall we make today?</p>
+          </div>
+          <div class="welcome-pill"><img class="welcome-mini-mascot" src="assets/miso-app-icon.jpg" alt=""/> Your home kitchen <span class="pill-leaf">✿</span></div>
+        </div>
+
+        <div class="hero-feature">
+          <div class="hero-text">
+            <div class="hero-kicker"><span class="kicker-star">✦</span> A LITTLE INSPIRATION FOR TODAY</div>
+            <h2>Something delicious<br><em>starts right here.</em></h2>
+            <p>We've found a lovely recipe using ingredients already waiting in your kitchen.</p>
+            <div class="hero-actions"><button class="button button-cocoa" data-action="open-featured">See today's recipe <span>↗</span></button><span class="hero-meta"><span class="tiny-clock">◷</span> 20 min · Easy</span></div>
+          </div>
+          <div class="hero-photo-wrap">
+            <img src="assets/tomato-spinach-pasta.jpg" alt="Creamy tomato and spinach pasta in a ceramic bowl" class="hero-photo" />
+            <div class="photo-sticker"><span>made with</span><strong>♡ what you have</strong></div>
+            <div class="hero-flower flower-one">✿</div><div class="hero-flower flower-two">✦</div>
+          </div>
+          <div class="hero-stitch"></div>
+        </div>
+
+        <div class="section-head overview-head">
+          <div><p class="overline">A QUICK LITTLE CHECK-IN</p><h2>Your kitchen at a glance</h2></div>
+          <button class="subtle-link" data-page="kitchen">See all ingredients {ARROW}</button>
+        </div>
+        <div class="overview-grid">
+          <button class="overview-card fridge-card" data-page="kitchen" data-filter="Fridge">
+            <span class="overview-icon">{FRIDGE}</span><span class="overview-label">In the fridge</span><strong id="count-fridge">4</strong><small>fresh & ready</small><span class="card-corner">✿</span>
+          </button>
+          <button class="overview-card freezer-card" data-page="kitchen" data-filter="Freezer">
+            <span class="overview-icon">{SNOW}</span><span class="overview-label">In the freezer</span><strong id="count-freezer">2</strong><small>keeping cool</small><span class="card-corner">✧</span>
+          </button>
+          <button class="overview-card pantry-card" data-page="kitchen" data-filter="Pantry">
+            <span class="overview-icon">{PANTRY}</span><span class="overview-label">In the pantry</span><strong id="count-pantry">5</strong><small>cupboard favourites</small><span class="card-corner">✿</span>
+          </button>
+          <button class="overview-card soon-card" data-page="kitchen" data-filter="Soon">
+            <span class="overview-icon">{CLOCK}</span><span class="overview-label">Use these soon</span><strong id="count-soon">2</strong><small>let's save them</small><span class="card-corner">♡</span>
+          </button>
+        </div>
+
+        <div class="content-grid home-lower-grid">
+          <section class="surface-panel expiring-panel">
+            <div class="section-head panel-head"><div><p class="overline">A GENTLE REMINDER</p><h2>Use a little, waste a little less.</h2></div><span class="round-illustration sage-round">{SPROUT}</span></div>
+            <p class="panel-description">These ingredients would love to be part of your next meal.</p>
+            <div class="expiring-list" id="expiry-list">
+              <div class="expiry-row"><span class="item-illustration">{CARROT}</span><div class="expiry-details"><strong>Baby spinach</strong><small>Fridge · 1 bunch</small></div><span class="expiry-badge urgent">1 day left</span></div>
+              <div class="expiry-row"><span class="item-illustration">{MILK}</span><div class="expiry-details"><strong>Fresh milk</strong><small>Fridge · 1 carton</small></div><span class="expiry-badge">2 days left</span></div>
+            </div>
+            <button class="panel-footer-link" data-page="kitchen">Take a look at your kitchen {ARROW}</button>
+          </section>
+
+          <section class="surface-panel quick-panel">
+            <div class="section-head panel-head"><div><p class="overline">MAKE YOURSELF AT HOME</p><h2>Little things, made easy.</h2></div><span class="round-illustration peach-round">{SPARKLES}</span></div>
+            <div class="quick-action-list">
+              <button class="quick-action" data-action="add-stock"><span class="quick-action-icon orange-icon">{PLUS}</span><span><strong>Add new groceries</strong><small>Keep your kitchen up to date</small></span>{CHEVRON}</button>
+              <button class="quick-action" data-action="scan"><span class="quick-action-icon green-icon">{SCAN}</span><span><strong>Scan a grocery photo</strong><small>Let Miso help recognise your items</small></span>{CHEVRON}</button>
+              <button class="quick-action" data-page="recipes"><span class="quick-action-icon yellow-icon">{COOK}</span><span><strong>Find something to cook</strong><small>Lovely ideas from what you have</small></span>{CHEVRON}</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="section-head recipe-section-head"><div><p class="overline">A LITTLE SOMETHING TO LOOK FORWARD TO</p><h2>Picked for your kitchen</h2></div><button class="subtle-link" data-page="recipes">Explore all recipes {ARROW}</button></div>
+        <div class="recipe-row" id="home-recipes">
+          <article class="mini-recipe"><img src="assets/tomato-spinach-pasta.jpg" alt="Creamy tomato and spinach pasta"><div class="mini-recipe-copy"><span class="recipe-type">LUNCH</span><strong>Creamy tomato & spinach pasta</strong><small>{CLOCK} 20 min · Easy</small><button data-recipe="pasta">Take a peek →</button></div></article>
+          <article class="mini-recipe"><img src="assets/chicken-rice-bowl.jpg" alt="Herby chicken rice bowl"><div class="mini-recipe-copy"><span class="recipe-type">DINNER</span><strong>Herby chicken rice bowl</strong><small>{CLOCK} 35 min · Easy</small><button data-recipe="chicken">Take a peek →</button></div></article>
+          <article class="mini-recipe"><img src="assets/garden-omelette.jpg" alt="Garden spinach omelette"><div class="mini-recipe-copy"><span class="recipe-type">BREAKFAST</span><strong>Garden spinach omelette</strong><small>{CLOCK} 12 min · Easy</small><button data-recipe="omelette">Take a peek →</button></div></article>
+        </div>
+        <div class="bottom-note"><span class="note-heart">♡</span><span><strong>A happy kitchen isn't about having everything.</strong> It's about making something lovely with what you have.</span><span class="note-flower">✿</span></div>
+      </section>
+
+      <!-- KITCHEN -->
+      <section class="page" id="page-kitchen">
+        <div class="page-topline"><div><p class="overline">EVERYTHING IN ITS HAPPY PLACE</p><h1>My kitchen</h1><p class="page-intro">A little home for every ingredient you bring in.</p></div><button class="button button-orange" data-action="add-stock">{PLUS} Add new stock</button></div>
+        <div class="inventory-summary" id="inventory-summary"></div>
+        <div class="inventory-toolbar"><div class="filter-tabs" id="storage-filters"><button class="filter-tab active" data-filter="All">All ingredients <span id="all-count">11</span></button><button class="filter-tab" data-filter="Fridge">{FRIDGE} Fridge</button><button class="filter-tab" data-filter="Freezer">{SNOW} Freezer</button><button class="filter-tab" data-filter="Pantry">{PANTRY} Pantry</button><button class="filter-tab" data-filter="Soon">{CLOCK} Use soon</button></div><label class="inventory-search">{SEARCH}<input id="inventory-search" type="search" placeholder="Find an ingredient…" /></label></div>
+        <div class="inventory-group-heading"><h2 id="inventory-title">Everything in your kitchen</h2><span id="inventory-subtitle">A little look at what you have</span></div>
+        <div class="inventory-grid" id="inventory-grid"></div>
+      </section>
+
+      <!-- RECIPES -->
+      <section class="page" id="page-recipes">
+        <div class="page-topline"><div><p class="overline">A LITTLE INSPIRATION FOR YOUR TABLE</p><h1>What shall we cook?</h1><p class="page-intro">Good things are growing in your kitchen. Let's make something of them.</p></div></div>
+        <div class="recipe-intro-banner"><div><span class="banner-label">YOUR KITCHEN, YOUR LITTLE COOKBOOK</span><h2>Open the fridge.<br><em>Find a favourite.</em></h2><p>Discover recipes that start with the ingredients you already have.</p><button class="button button-cocoa" id="use-what-have">{SPARKLES} Use what I have</button></div><div class="banner-art"><img src="assets/miso-app-icon.jpg" alt="Miso the chef cat"/><span class="banner-doodle doodle-a">✿</span><span class="banner-doodle doodle-b">✦</span></div></div>
+        <div class="recipe-filter-row"><div class="filter-tabs" id="recipe-filters"><button class="filter-tab active" data-category="All">All recipes</button><button class="filter-tab" data-category="Breakfast">Breakfast</button><button class="filter-tab" data-category="Lunch">Lunch</button><button class="filter-tab" data-category="Dinner">Dinner</button><button class="filter-tab" data-category="Snacks">Little bites</button></div><span class="results-count" id="recipe-count">6 lovely ideas</span></div>
+        <div class="recipe-grid" id="recipe-grid"></div>
+        <div class="recipe-bottom-tip"><span>{HEART}</span><p><strong>Cook with what you have.</strong> Your best next meal might already be in your kitchen.</p></div>
+      </section>
+
+      <!-- SHOPPING -->
+      <section class="page" id="page-shopping">
+        <div class="page-topline"><div><p class="overline">A LITTLE LIST FOR YOUR NEXT SHOP</p><h1>Shopping list</h1><p class="page-intro">The little things that will make your kitchen complete.</p></div></div>
+        <div class="shopping-layout">
+          <section class="surface-panel shopping-main"><div class="shopping-title-row"><div><p class="overline">YOUR MARKET BASKET</p><h2>What are we picking up?</h2></div><span class="shopping-illustration">{BASKET}</span></div>
+            <form id="shopping-form" class="shopping-add-form"><span>{PLUS}</span><input id="shopping-input" placeholder="Add something to your list…" required/><button class="button button-orange">Add item</button></form>
+            <div class="shopping-progress-row"><span id="shopping-progress-label">0 things to pick up</span><button class="text-button" id="clear-bought">Clear ticked items</button></div><div class="shopping-items" id="shopping-items"></div>
+          </section>
+          <aside class="shopping-aside"><div class="basket-note"><img src="assets/miso-app-icon.jpg" alt="Miso"/><div class="note-script">Don't forget…</div><h3>A little list makes a lovely shop.</h3><p>When a kitchen favourite runs low, pop it here. You can also add missing ingredients straight from a recipe.</p><div class="basket-doodle">✿　♡　✦</div></div><div class="shopping-tip-card"><span>{LIGHTBULB}</span><div><strong>A little tip</strong><p>Have a peek at your pantry before heading out. You might already have what you need.</p></div></div></aside>
+        </div>
+      </section>
+
+      <!-- FAVOURITES -->
+      <section class="page" id="page-favourites">
+        <div class="page-topline"><div><p class="overline">YOUR PERSONAL RECIPE COLLECTION</p><h1>Little favourites</h1><p class="page-intro">The lovely things you'd like to make again.</p></div></div>
+        <div class="favourites-intro"><span class="favourite-big-heart">♡</span><div><strong>Saved with a little love.</strong><p>Keep your favourite recipes close for the next time you're wondering what to cook.</p></div></div>
+        <div class="recipe-grid" id="favourites-grid"></div>
+      </section>
+
+      <!-- ROUTINE -->
+      <section class="page" id="page-routine">
+        <div class="page-topline"><div><p class="overline">SMALL HABITS, HAPPY KITCHEN</p><h1>Kitchen routine</h1><p class="page-intro">A few gentle reminders to keep your kitchen feeling lovely.</p></div></div>
+        <div class="routine-layout"><section class="surface-panel routine-main"><div class="routine-heading"><div><p class="overline">TODAY'S LITTLE CHECKLIST</p><h2>One thing at a time.</h2><p>Every small step makes a difference.</p></div><span class="routine-flower">✿</span></div><div class="routine-progress"><div class="progress-track"><span id="routine-progress-bar"></span></div><b id="routine-progress-text">0 of 5 done</b></div><div class="routine-list" id="routine-list"></div><form class="routine-add" id="routine-form"><span>{PLUS}</span><input id="routine-input" placeholder="Add a little kitchen task…"/><button aria-label="Add task">{ARROW}</button></form></section><aside class="routine-aside"><div class="routine-cat-card"><img src="assets/miso-app-icon.jpg" alt="Miso the chef cat"/><div class="routine-script">Miso says</div><h3>Little by little, your kitchen blooms.</h3><p>You don't have to do it all at once. A happy kitchen is built one small step at a time.</p></div><div class="routine-quote"><span>“</span><p>Cooking is love made visible.</p><small>— A little kitchen wisdom</small></div></aside></div>
+      </section>
+
+      <footer class="app-footer"><span>iKitcheny <b>♥</b></span><span>Your Personal Kitchen Companion in Your Pocket</span><span>EST. 2026</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation"><button class="active" data-page="home"><span>{HOME}</span><small>Home</small></button><button data-page="kitchen"><span>{FRIDGE}</span><small>Kitchen</small></button><button data-page="recipes"><span>{COOK}</span><small>Recipes</small></button><button data-page="shopping"><span>{BASKET}</span><small>List</small></button><button data-page="favourites"><span>{HEART}</span><small>Saved</small></button></nav>
+
+  <!-- Add/edit stock dialog -->
+  <dialog class="modal" id="stock-dialog"><form id="stock-form"><div class="modal-heading"><div><p class="overline">A NEW LITTLE ADDITION</p><h2 id="stock-modal-title">Add to your kitchen</h2></div><button type="button" class="modal-close" data-close="stock">{X}</button></div><p class="modal-intro">Every ingredient has its own little place. Let's make room for this one.</p><input type="hidden" id="stock-id"/><label class="field-label">Ingredient name<input id="stock-name" required placeholder="e.g. Cherry tomatoes"/></label><div class="field-grid"><label class="field-label">Quantity<input id="stock-qty" type="number" min="0.1" step="0.1" value="1" required/></label><label class="field-label">Unit<input id="stock-unit" placeholder="pcs, kg, packs" value="pcs"/></label></div><div class="field-grid"><label class="field-label">Keep it in<select id="stock-storage"><option>Fridge</option><option>Freezer</option><option>Pantry</option></select></label><label class="field-label">Best before<input id="stock-expiry" type="date"/></label></div><label class="field-label">Category<select id="stock-category"><option>Vegetables</option><option>Fruits</option><option>Dairy</option><option>Meat & seafood</option><option>Grains & pasta</option><option>Condiments</option><option>Other</option></select></label><div class="modal-actions"><button type="button" class="button button-quiet" data-close="stock">Maybe later</button><button class="button button-orange">Save ingredient {CHECK}</button></div></form></dialog>
+
+  <!-- Photo scan dialog -->
+  <dialog class="modal scan-modal" id="scan-dialog"><div class="modal-heading"><div><p class="overline">A LITTLE HELP FROM MISO</p><h2>Let's welcome your groceries.</h2></div><button class="modal-close" data-close="scan">{X}</button></div><div class="scan-miso"><img src="assets/miso-app-icon.jpg" alt="Miso the chef cat"/><div><strong>Ready when you are!</strong><p>Take a photo of your groceries and review the items before they join your kitchen.</p></div></div><label class="upload-drop"><span>{CAMERA}</span><strong>Choose a grocery photo</strong><small>Take a picture or select one from your device</small><input type="file" id="scan-file" accept="image/*" capture="environment"/></label><img id="scan-preview" class="scan-preview" alt="Grocery photo preview" hidden/><div class="scan-disclaimer">This showcase includes the photo-selection experience. Live AI recognition needs your existing secure AI endpoint to be connected.</div><div class="modal-actions"><button class="button button-quiet" data-close="scan">Close</button><button class="button button-orange" id="scan-add-manual">Add items manually {ARROW}</button></div></dialog>
+
+  <!-- Recipe details -->
+  <dialog class="modal recipe-modal" id="recipe-dialog"><div id="recipe-detail"></div></dialog>
+  <!-- Notification popover -->
+  <dialog class="modal notifications-modal" id="notifications-dialog"><div class="modal-heading"><div><p class="overline">A LITTLE TAP ON THE SHOULDER</p><h2>Your kitchen notes</h2></div><button class="modal-close" data-close="notifications">{X}</button></div><div id="notifications-list"></div></dialog>
+  <dialog class="modal profile-modal" id="profile-dialog"><div class="modal-heading"><div><p class="overline">YOUR LITTLE KITCHEN SPACE</p><h2>Profile & preferences</h2></div><button class="modal-close" data-close="profile">{X}</button></div><div class="profile-summary"><span class="profile-avatar-large">{USER}</span><div><strong>Kitchen keeper</strong><small>Your personal iKitcheny space</small></div></div><div class="settings-list"><div class="settings-row"><span>{BELL}</span><div><strong>Kitchen reminders</strong><small>Expiry nudges and helpful notes</small></div><i>On</i></div><div class="settings-row"><span>{USERS}</span><div><strong>Shared kitchen</strong><small>Household members and access</small></div><i>Demo</i></div><div class="settings-row"><span>{SETTINGS}</span><div><strong>Kitchen preferences</strong><small>Units, storage and app settings</small></div><i>›</i></div></div><p class="dialog-footnote">Showcase profile only. Connect your real account and preferences in the production app.</p><div class="modal-actions"><button class="button button-orange" data-close="profile">Lovely, thanks</button></div></dialog>
+
+  <dialog class="modal household-modal" id="household-dialog"><div class="modal-heading"><div><p class="overline">A KITCHEN IS BETTER SHARED</p><h2>Your kitchen team</h2></div><button class="modal-close" data-close="household">{X}</button></div><p class="modal-intro">Everyone can help keep this little kitchen organised.</p><div class="member-row"><span class="member-avatar member-peach">M</span><div><strong>You</strong><small>Kitchen organiser</small></div><i>Owner</i></div><div class="member-row"><span class="member-avatar member-sage">A</span><div><strong>Family member</strong><small>Can update shared stock</small></div><i>Member</i></div><div class="member-row"><span class="member-avatar member-yellow">R</span><div><strong>Family member</strong><small>Can manage the shopping list</small></div><i>Member</i></div><div class="household-note">{USERS} These are sample members for the design showcase. The live version should use your existing household access rules.</div><div class="modal-actions"><button class="button button-orange" data-close="household">Got it</button></div></dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

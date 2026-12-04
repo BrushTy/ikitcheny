@@ -1,0 +1,140 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Icon } from "@/components/icons";
+
+export type HouseSwitcherHouse = { code: string; name: string; isCurrent: boolean };
+
+/** Showcase-style house top bar: breadcrumb ("My kitchen / <Page>") on the
+ * left; search icon (→ My kitchen, search focused) and a house-switcher chip
+ * (current house; dropdown lists the user's houses + "All my houses") on the
+ * right. Hidden on phones (the bottom nav's house chip covers switching). */
+export function HouseTopbar({
+  current,
+  houses,
+}: {
+  current: { code: string; name: string };
+  houses: HouseSwitcherHouse[];
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!open) return;
+    function onClick(event: MouseEvent) {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  // Current page from the URL: the segment after the house code, mapped to
+  // the showcase's friendly names.
+  const PAGE_NAMES: Record<string, string> = {
+    "": "Home",
+    kitchen: "My kitchen",
+    recipes: "Discover recipes",
+    shopping: "Shopping list",
+    favourites: "Favourite recipes",
+    routine: "Kitchen routine",
+    members: "Members",
+    settings: "House settings",
+  };
+  const segment = pathname.split("/").slice(3).join("/") || "";
+  const page = PAGE_NAMES[segment] ?? "My kitchen";
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-cream/95 backdrop-blur dark:border-zinc-200">
+      <div className="mx-auto flex h-[60px] max-w-[1600px] items-center justify-between gap-3 px-5 lg:h-[76px] lg:px-10">
+        {/* Breadcrumb */}
+        <p className="flex items-center gap-2.5 text-xs text-zinc-500 max-[780px]:hidden">
+          <span className="font-medium">My kitchen</span>
+          <span aria-hidden="true" className="font-medium text-zinc-300">
+            /
+          </span>
+          <strong className="font-extrabold text-cocoa">{page}</strong>
+        </p>
+        {/* Mobile brand */}
+        <Link href={`/h/${current.code}`} className="flex items-center gap-2 font-heading text-xl font-extrabold text-cocoa max-[780px]:flex lg:hidden">
+          <Icon name="CHEF" size={20} />
+          iKitcheny
+        </Link>
+
+        <div className="flex items-center gap-3">
+          {/* Search icon → My kitchen with the search box focused */}
+          <Link
+            href={`/h/${current.code}/kitchen?focus=search`}
+            title="Search"
+            aria-label="Search my kitchen"
+            className="grid h-[34px] w-[34px] place-items-center rounded-full text-cocoa-soft transition hover:bg-zinc-50"
+          >
+            <Icon name="SEARCH" size={18} />
+          </Link>
+          {/* House switcher */}
+          <div className="relative max-[780px]:hidden" ref={rootRef}>
+            <button
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              aria-expanded={open}
+              aria-haspopup="menu"
+              className="flex items-center gap-2.5 rounded-xl border border-line-warm bg-paper px-2.5 py-1.5 text-left text-cocoa"
+            >
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-sage-pale text-sky-700">
+                <Icon name="USERS" size={15} />
+              </span>
+              <span>
+                <strong className="block text-[11px] leading-tight">{current.name}</strong>
+                <small className="block text-[9px] leading-tight text-zinc-500">Shared kitchen</small>
+              </span>
+              <span className="text-zinc-400">
+                <Icon name="CHEVRON" size={14} />
+              </span>
+            </button>
+            {open && (
+              <div
+                role="menu"
+                aria-label="Switch house"
+                className="absolute right-0 top-full z-10 mt-2 w-60 rounded-2xl border border-line-warm bg-paper p-2 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
+              >
+                {houses.map((house) => (
+                  <Link
+                    key={house.code}
+                    href={`/h/${house.code}`}
+                    role="menuitem"
+                    onClick={() => setOpen(false)}
+                    aria-current={house.isCurrent ? "true" : undefined}
+                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold transition ${
+                      house.isCurrent ? "bg-peach-soft text-terracotta" : "text-cocoa-soft hover:bg-cream"
+                    }`}
+                  >
+                    <Icon name="USERS" size={16} />
+                    <span className="min-w-0 flex-1 truncate">{house.name}</span>
+                    {house.isCurrent && <Icon name="CHECK" size={14} />}
+                  </Link>
+                ))}
+                <Link
+                  href="/"
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-cream"
+                >
+                  <Icon name="HOME" size={16} /> All my houses
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

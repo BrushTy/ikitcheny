@@ -1,4 +1,5 @@
 import { Suspense, ViewTransition } from "react";
+import { Icon } from "@/components/icons";
 import { notFound } from "next/navigation";
 import SlotPicker from "@/features/routine/components/SlotPicker";
 import { getFavourites } from "@/features/favourites/actions";
@@ -35,7 +36,7 @@ async function Routine({ code }: { code: string }) {
       <header>
         {/* Shared with the house name on the kitchen page. */}
         <ViewTransition name="house-name" default="none">
-          <h1 className="font-heading text-2xl font-semibold">🗓️ {household.name}</h1>
+          <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold">{household.name}<Icon name="CHECKLIST" size={22} className="text-terracotta" /></h1>
         </ViewTransition>
         <p className="mt-1 text-sm text-zinc-600">
           📅 Weekly routine · plan your favourite meals for each day. Tap a slot to pick, again to change.

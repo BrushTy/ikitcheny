@@ -5,62 +5,82 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fbf6ec; /* cream paper */
-  --foreground: #4a2e1f; /* brown ink */
+  --background: #fff7ea; /* showcase kitchen cream */
+  --foreground: #6b4a3b; /* cocoa brown */
   color-scheme: light;
 }
 
 /* Dark mode: "cosy kitchen at night" — warm espresso, never cold grey.
    Driven by .dark on <html>, toggled by the theme button and persisted in
-   localStorage ("ikitcheny:theme"). */
+   localStorage ("ikitcheny:theme"). The showcase colour roles (cream /
+   caramel / terracotta / cocoa / sage / peach / butter) map onto this same
+   espresso palette. */
 .dark {
   --background: #1c1410; /* espresso */
   --foreground: #f3e9da; /* cream */
   color-scheme: dark;
 }
 
-/* ---- warm kitchen palette: override the zinc + green scales ----
+/* ---- showcase design tokens (light mode) ----
+   From DESIGN-HANDOFF.md: cream page, warm-white cards, caramel primary,
+   terracotta accents, cocoa text, sage freshness, peach + butter highlights.
    The app was built with zinc-* (grey) and green-* (brand) utilities; we
-   re-point those scales at warm brown/cream and ginger so every card,
-   border and button warms up at once, light AND dark. */
+   re-point those scales at the showcase palette so every page follows. */
 @theme {
-  /* zinc → warm brown/cream neutrals (light mode) */
-  --color-zinc-50: #faf4e8;
-  --color-zinc-100: #f6ecdc;
-  --color-zinc-200: #eadfcc;
-  --color-zinc-300: #dcc9af;
-  --color-zinc-400: #bfa189;
-  --color-zinc-500: #a2816b;
-  --color-zinc-600: #8a6f5c;
-  --color-zinc-700: #6f5645;
-  --color-zinc-800: #5a3f2f;
-  --color-zinc-900: #4a2e1f;
-  --color-zinc-950: #362117;
+  /* zinc → warm cocoa/cream neutrals (light mode) */
+  --color-zinc-50: #fffaf2;
+  --color-zinc-100: #fdf3e7;
+  --color-zinc-200: #f3e7d4;
+  --color-zinc-300: #e8d6bd;
+  --color-zinc-400: #c9ab8d;
+  --color-zinc-500: #a98d72;
+  --color-zinc-600: #8c6853;
+  --color-zinc-700: #6b4a3b;
+  --color-zinc-800: #593c2e;
+  --color-zinc-900: #49372d;
+  --color-zinc-950: #362620;
 
-  /* green → ginger primary (light mode) */
-  --color-green-50: #fbeee2;
-  --color-green-100: #f8ddc4;
-  --color-green-200: #f2c398;
-  --color-green-300: #eca96f;
-  --color-green-400: #e8924f;
-  --color-green-500: #e07b39;
-  --color-green-600: #d36e2d;
-  --color-green-700: #c9662a;
-  --color-green-800: #a95322;
-  --color-green-900: #87431c;
+  /* green → caramel primary (light mode; hover darkens to terracotta) */
+  --color-green-50: #fdf3e3;
+  --color-green-100: #fcebd8;
+  --color-green-200: #f9d7ae;
+  --color-green-300: #f5a24b;
+  --color-green-400: #ef953f;
+  --color-green-500: #e9974a;
+  --color-green-600: #d98236;
+  --color-green-700: #c96f3d;
+  --color-green-800: #a95c30;
+  --color-green-900: #874a26;
 
-  /* sky → muted warm-friendly blue, kept only where a cool tone helps tell
-     fridge/freezer/pantry apart (chips, "to buy" counters, list accents) */
-  --color-sky-50: #f3f1ea;
-  --color-sky-100: #e3e7e4;
-  --color-sky-200: #ccd8d4;
-  --color-sky-300: #a9bfb9;
-  --color-sky-400: #7fa39b;
-  --color-sky-500: #5f8a81;
-  --color-sky-600: #4d736c;
-  --color-sky-700: #405f59;
-  --color-sky-800: #364d48;
-  --color-sky-900: #2e3f3b;
+  /* sky → sage (freshness, cool storage, progress) */
+  --color-sky-50: #f4f7ef;
+  --color-sky-100: #edf2e7;
+  --color-sky-200: #dbe5d2;
+  --color-sky-300: #c2d3b3;
+  --color-sky-400: #a3bd91;
+  --color-sky-500: #8bae84;
+  --color-sky-600: #75935e;
+  --color-sky-700: #627c54;
+  --color-sky-800: #526547;
+  --color-sky-900: #44553c;
+}
+
+/* Showcase accent roles, used directly by the redesigned shell components. */
+@theme {
+  --color-cream: #fff7ea;
+  --color-paper: #fffdf8;
+  --color-paper-2: #fffaf2;
+  --color-caramel: #f5a24b;
+  --color-caramel-deep: #d98236;
+  --color-terracotta: #c96f3d;
+  --color-cocoa: #6b4a3b;
+  --color-cocoa-soft: #8c6853;
+  --color-sage: #8bae84;
+  --color-sage-pale: #edf2e7;
+  --color-peach: #f7c9b6;
+  --color-peach-soft: #fcebd8;
+  --color-butter: #fad97b;
+  --color-line-warm: #eee2d2;
 }
 
 @theme inline {
@@ -68,13 +88,19 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-nunito);
   --font-mono: var(--font-mono-warm);
-  --font-heading: var(--font-fredoka);
 }
 
-/* Headings and the wordmark use Fredoka (the logo's rounded lettering). */
+/* Headings and the wordmark use Baloo 2 (the showcase's rounded type). */
 h1, h2, h3, h4 {
-  font-family: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
-  letter-spacing: 0.01em;
+  font-family: var(--font-heading-font), var(--font-nunito), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Sparing editorial accent (Fraunces italic): "starts right here.", quotes. */
+.font-accent {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
 }
 
 body {

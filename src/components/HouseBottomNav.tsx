@@ -1,0 +1,170 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { createAuthClient } from "@/database/auth-client";
+import { Icon } from "@/components/icons";
+import ThemeToggle from "@/components/ThemeToggle";
+
+/** Showcase-style phone bottom nav (<760px): Home, Kitchen, Recipes,
+ * Shopping, More. "More" opens a bottom sheet with Favourites, Routine,
+ * Members, House settings (owners only), All my houses, Account settings,
+ * theme toggle and Sign out. Respects safe-area insets. */
+export function HouseBottomNav({
+  code,
+  isOwner,
+  houseName,
+}: {
+  code: string;
+  isOwner: boolean;
+  houseName: string;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!sheetOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setSheetOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [sheetOpen]);
+
+  async function signOut() {
+    setSheetOpen(false);
+    const supabase = createAuthClient();
+    await supabase.auth.signOut();
+    router.push("/");
+    router.refresh();
+  }
+
+  const isActive = (href: string, exact?: boolean) =>
+    exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+
+  const tabs = [
+    { href: `/h/${code}`, label: "Home", icon: "HOME" as const, exact: true },
+    { href: `/h/${code}/kitchen`, label: "Kitchen", icon: "FRIDGE" as const },
+    { href: `/h/${code}/recipes`, label: "Recipes", icon: "COOK" as const },
+    { href: `/h/${code}/shopping`, label: "List", icon: "BASKET" as const },
+  ];
+
+  const moreItems = [
+    { href: `/h/${code}/favourites`, label: "Favourite recipes", icon: "HEART" as const },
+    { href: `/h/${code}/routine`, label: "Kitchen routine", icon: "CHECKLIST" as const },
+    { href: `/h/${code}/members`, label: "Members", icon: "USERS" as const },
+    ...(isOwner ? [{ href: `/h/${code}/settings`, label: "House settings", icon: "SETTINGS" as const }] : []),
+  ];
+
+  return (
+    <>
+      {sheetOpen && (
+        <div
+          className="fixed inset-0 z-[55] bg-black/40 lg:hidden"
+          onClick={() => setSheetOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      {sheetOpen && (
+        <div
+          role="dialog"
+          aria-label="More options"
+          ref={sheetRef}
+          className="fixed inset-x-0 bottom-0 z-[56] rounded-t-3xl border-t border-line-warm bg-paper px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-4 shadow-[0_-10px_40px_rgba(69,45,30,0.18)] lg:hidden"
+        >
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200" aria-hidden="true" />
+          <p className="px-1 pb-1 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            Your collection & house
+          </p>
+          <div className="grid">
+            {moreItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setSheetOpen(false)}
+                className={`flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold transition ${
+                  isActive(item.href) ? "bg-peach-soft text-terracotta" : "text-cocoa-soft hover:bg-cream"
+                }`}
+              >
+                <Icon name={item.icon} size={18} />
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <p className="px-1 pb-1 pt-3 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            {houseName}
+          </p>
+          <div className="grid">
+            <Link
+              href="/"
+              onClick={() => setSheetOpen(false)}
+              className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-cocoa-soft hover:bg-cream"
+            >
+              <Icon name="HOME" size={18} /> All my houses
+            </Link>
+            <Link
+              href="/account"
+              onClick={() => setSheetOpen(false)}
+              className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-cocoa-soft hover:bg-cream"
+            >
+              <Icon name="SETTINGS" size={18} /> Account settings
+            </Link>
+            <div className="flex h-11 items-center justify-between rounded-xl px-3 text-sm font-bold text-cocoa-soft">
+              <span className="flex items-center gap-3">
+                <Icon name="SUN" size={18} /> Theme
+              </span>
+              <ThemeToggle />
+            </div>
+            <button
+              type="button"
+              onClick={signOut}
+              className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-cocoa-soft hover:bg-cream"
+            >
+              <Icon name="LOGOUT" size={18} /> Sign out
+            </button>
+          </div>
+        </div>
+      )}
+      <nav
+        aria-label="House navigation"
+        className="fixed inset-x-0 bottom-0 z-[45] flex justify-around border-t border-zinc-200 bg-paper px-1 pb-[calc(5px+env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
+      >
+        {tabs.map((tab) => (
+          <Link
+            key={tab.href}
+            href={tab.href}
+            onClick={() => setSheetOpen(false)}
+            aria-current={isActive(tab.href, tab.exact) ? "page" : undefined}
+            className={`grid min-w-[48px] justify-items-center gap-0.5 px-1.5 py-1 ${
+              isActive(tab.href, tab.exact) ? "text-terracotta" : "text-zinc-500"
+            }`}
+          >
+            <span
+              className={`grid h-[23px] w-[26px] place-items-center rounded-[9px] ${
+                isActive(tab.href, tab.exact) ? "bg-peach-soft" : ""
+              }`}
+            >
+              <Icon name={tab.icon} size={18} />
+            </span>
+            <small className="text-[9px] font-extrabold">{tab.label}</small>
+          </Link>
+        ))}
+        <button
+          type="button"
+          onClick={() => setSheetOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={sheetOpen}
+          className="grid min-w-[48px] justify-items-center gap-0.5 px-1.5 py-1 text-zinc-500"
+        >
+          <span className="grid h-[23px] w-[26px] place-items-center rounded-[9px]">
+            <Icon name="USER" size={18} />
+          </span>
+          <small className="text-[9px] font-extrabold">More</small>
+        </button>
+      </nav>
+    </>
+  );
+}

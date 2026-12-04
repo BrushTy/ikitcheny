@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { addItem } from "@/features/inventory/actions";
 import { LOCATIONS } from "@/lib/locations";
 import { notifyItemAdded } from "./LocationSections";
+import { useToast } from "@/components/Toast";
 
 // State carried between submissions: the last used "Your name" value so
 // housemates adding several items don't have to retype it, plus an error
@@ -24,6 +25,7 @@ export default function AddItemForm({
   const field = "rounded-lg border border-zinc-300 bg-white px-3 py-2.5";
   const [state, formAction, pending] = useActionState<AddItemState | null, FormData>(addItem, null);
   const nameRef = useRef<HTMLInputElement>(null);
+  const toast = useToast();
 
   // Keep the name typed last, clear the item fields, and put focus back on
   // the item name so several things can be added in a row. A successful add
@@ -32,9 +34,13 @@ export default function AddItemForm({
   useEffect(() => {
     if (state) {
       nameRef.current?.focus();
-      if (!state.error && lastNameRef.current) notifyItemAdded(lastNameRef.current);
+      if (!state.error && lastNameRef.current) {
+        notifyItemAdded(lastNameRef.current);
+        toast(`${lastNameRef.current} found its place in your kitchen!`);
+      }
     }
-  }, [state]);
+    // toast is a stable callback from ToastProvider
+  }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <form

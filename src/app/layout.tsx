@@ -1,22 +1,29 @@
 import type { Metadata } from "next";
-import { Fredoka, Nunito, Nunito_Sans } from "next/font/google";
+import { Baloo_2, Nunito, Fraunces, Nunito_Sans } from "next/font/google";
 import { ViewTransition } from "react";
 import "./globals.css";
 import AppFooter from "@/components/AppFooter";
 
-/** Fredoka: chunky rounded headings, matching the logo's hand-drawn
- * lettering. Nunito: soft friendly body text. Nunito Sans stands in for the
- * mono font on codes/ids (invite codes, ids) — keeps the warm feel. */
-const fredoka = Fredoka({
-  variable: "--font-fredoka",
+/** Baloo 2: chunky rounded headings/wordmark. Nunito: readable UI text.
+ * Fraunces: italic-only editorial accent ("starts right here.", quotes).
+ * Nunito Sans stands in for mono codes/ids. */
+const baloo = Baloo_2({
+  variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
 });
 
 const nunito = Nunito({
   variable: "--font-nunito",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  style: ["italic"],
+  weight: ["400", "500"],
 });
 
 const nunitoSans = Nunito_Sans({
@@ -53,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${nunito.variable} ${fredoka.variable} ${nunitoSans.variable} h-full antialiased`}
+      className={`${nunito.variable} ${baloo.variable} ${fraunces.variable} ${nunitoSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

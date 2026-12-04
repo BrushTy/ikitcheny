@@ -5,6 +5,7 @@ import { LOCATIONS } from "@/lib/locations";
 import type { Item } from "@/database/queries";
 import { useRouter } from "next/navigation";
 import { changeQuantityById, deleteItemById, finishItemById } from "@/features/inventory/actions";
+import { useToast } from "@/components/Toast";
 import EditItemForm from "./EditItemForm";
 
 const LABELS: Record<string, string> = {
@@ -239,6 +240,7 @@ function ItemRow({
   justAdded?: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [editing, setEditing] = useState(false);
   const days = item.expires_on
     ? Math.round((Date.parse(`${item.expires_on}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
@@ -375,7 +377,10 @@ function ItemRow({
                       e.preventDefault();
                       onRemove();
                       void deleteItemById(code, item.id)
-                        .then(() => router.refresh())
+                        .then(() => {
+                          toast(`${item.name} removed from your kitchen.`);
+                          router.refresh();
+                        })
                         .catch(() => router.refresh());
                     }}
                   >

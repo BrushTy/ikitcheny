@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Icon } from "@/components/icons";
 import Image from "next/image";
 import { connection } from "next/server";
 import YourHouses from "@/features/household/components/YourHouses";
@@ -57,8 +58,8 @@ export default function Home() {
 
         {/* 3. How it works */}
         <section id="how-it-works" aria-labelledby="how-title" className="flex flex-col gap-4">
-          <h2 id="how-title" className="font-heading text-xl font-semibold lg:text-2xl">
-            🍳 How it works
+          <h2 id="how-title" className="flex items-center gap-2 font-heading text-xl font-semibold lg:text-2xl">
+            <Icon name="COOK" size={22} className="text-terracotta" /> How it works
           </h2>
           <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             <HowStep
@@ -84,8 +85,8 @@ export default function Home() {
 
         {/* 4. Features */}
         <section id="features" aria-labelledby="features-title" className="flex flex-col gap-4">
-          <h2 id="features-title" className="font-heading text-xl font-semibold lg:text-2xl">
-            🧺 Features
+          <h2 id="features-title" className="flex items-center gap-2 font-heading text-xl font-semibold lg:text-2xl">
+            <Icon name="BASKET" size={22} className="text-terracotta" /> Features
           </h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
             <FeatureCard icon="🧊" title="Shared inventory" text="One live list of everything in the fridge, freezer and pantry." />

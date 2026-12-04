@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { addToList, findInventoryMatches } from "@/features/shopping/actions";
+import { useToast } from "@/components/Toast";
 
 type Match = { name: string; quantity: number; unit: string | null; location: string };
 
@@ -9,6 +10,7 @@ type Match = { name: string; quantity: number; unit: string | null; location: st
  * already in the house, warn before adding — e.g. "You already have 6 eggs
  * in the fridge" — with add-anyway / cancel options. */
 export default function AddToListForm({ code, myName }: { code: string; myName: string | null }) {
+  const toast = useToast();
   const [matches, setMatches] = useState<Match[] | null>(null);
   const [draft, setDraft] = useState<{ name: string; addedBy: string } | null>(null);
   const [adding, setAdding] = useState(false);
@@ -23,6 +25,7 @@ export default function AddToListForm({ code, myName }: { code: string; myName: 
       await addToList(fd);
       setDraft(null);
       setMatches(null);
+      toast("Added to your little shopping list!");
     } finally {
       setAdding(false);
     }

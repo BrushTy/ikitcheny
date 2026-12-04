@@ -1,4 +1,5 @@
 import { Suspense, ViewTransition } from "react";
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HouseMemberList from "@/features/members/components/HouseMemberList";
@@ -64,9 +65,9 @@ async function HouseMembers({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
         <header>
-          <h1 className="font-heading text-2xl font-semibold">👥 Members</h1>
+          <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold"><Icon name="USERS" size={22} className="text-terracotta" /> Members</h1>
           <p className="mt-1 text-sm text-zinc-600">
-            👥 Everyone in {household.name}. Only owners can change roles or remove people.
+            Everyone in {household.name}. Only owners can change roles or remove people.
           </p>
         </header>
 
@@ -77,7 +78,7 @@ async function HouseMembers({ code }: { code: string }) {
             href={`/h/${code}/settings`}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-zinc-800 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 active:scale-95 dark:bg-zinc-100"
           >
-            ⚙️ Manage in House settings
+            Manage in House settings
           </Link>
         )}
 
