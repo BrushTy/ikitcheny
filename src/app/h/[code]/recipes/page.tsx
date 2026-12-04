@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getActiveItems, getHousehold } from "@/database/queries";
+import { getActiveItems, getCookHistory, getHousehold } from "@/database/queries";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { freshness, todayISO } from "@/lib/dates";
@@ -37,7 +37,16 @@ async function Recipes({ code }: { code: string }) {
   const otherItems = items
     .filter((item) => !useSoon.includes(item))
     .map((item) => `${item.id.slice(0, 8)} ${item.name} (${Number(item.quantity)}${item.unit ? ` ${item.unit}` : ""})`);
-  const prefs = await getKitchenPrefs();
+  const [prefs, cooked] = await Promise.all([getKitchenPrefs(), getCookHistory(household.id)]);
+  const history = cooked.map((entry) => ({
+    id: entry.id,
+    name: entry.recipe_name,
+    by: entry.cooked_by,
+    when: cookedLabel(entry.cooked_at),
+    steps: entry.steps,
+    ingredients: entry.ingredients.map(({ name, quantity, unit }) => ({ name, quantity: Number(quantity) || 1, unit: unit ?? "" })),
+  }));
+  const kitchen = items.map((item) => ({ id: item.id, name: item.name }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -58,7 +67,29 @@ async function Recipes({ code }: { code: string }) {
           </Link>
         </p>
       </header>
-      <DiscoverRecipes code={code} expiringFirst={expiringFirst} otherItems={otherItems} autoRun={false} />
+      <DiscoverRecipes
+        code={code}
+        expiringFirst={expiringFirst}
+        otherItems={otherItems}
+        autoRun={false}
+        kitchen={kitchen}
+        history={history}
+      />
     </div>
   );
+}
+
+/** "Today, 7:42 pm" / "Yesterday, 1:05 pm" / "Wed 2 Dec, 8:10 pm" in Malaysia time. */
+function cookedLabel(iso: string): string {
+  const tz = "Asia/Kuala_Lumpur";
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
+  const date = new Date(iso);
+  const time = new Intl.DateTimeFormat("en-MY", { timeZone: tz, hour: "numeric", minute: "2-digit", hour12: true })
+    .format(date)
+    .toLowerCase();
+  const now = new Date();
+  if (day(date) === day(now)) return `Today, ${time}`;
+  if (day(date) === day(new Date(now.getTime() - 86400000))) return `Yesterday, ${time}`;
+  const label = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(date);
+  return `${label.replace(",", "")}, ${time}`;
 }

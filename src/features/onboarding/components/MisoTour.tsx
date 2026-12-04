@@ -167,13 +167,23 @@ export default function MisoTour({
     const prev = [html.style.overflow, body.style.overflow];
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
-    const block = (event: Event) => event.preventDefault();
-    document.addEventListener("wheel", block, { passive: false });
-    document.addEventListener("touchmove", block, { passive: false });
+    // Block scrolling but never zooming: ctrl/cmd + wheel (and trackpad
+    // pinch, which arrives as ctrl + wheel) and two-finger pinch on phones
+    // still work.
+    const blockWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) event.preventDefault();
+    };
+    const blockTouch = (event: TouchEvent) => {
+      // Two fingers = pinch zoom; once zoomed in, one finger pans around.
+      const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+      if (event.touches.length < 2 && !zoomed) event.preventDefault();
+    };
+    document.addEventListener("wheel", blockWheel, { passive: false });
+    document.addEventListener("touchmove", blockTouch, { passive: false });
     return () => {
       [html.style.overflow, body.style.overflow] = prev;
-      document.removeEventListener("wheel", block);
-      document.removeEventListener("touchmove", block);
+      document.removeEventListener("wheel", blockWheel);
+      document.removeEventListener("touchmove", blockTouch);
     };
   }, [open]);
 

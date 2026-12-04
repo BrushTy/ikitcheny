@@ -3,10 +3,11 @@
 import { useActionState, useEffect, useState, startTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
 import { useEscapeClose } from "@/components/useEscapeClose";
-import { cookRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/features/ai/actions";
+import { cookRecipe, findRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/features/ai/actions";
 import { saveFavourite } from "@/features/favourites/actions";
 
 const MEALS = ["any", "breakfast", "lunch", "dinner", "snack"] as const;
@@ -35,18 +36,50 @@ const MEAL_TONES = [
   "bg-[#f8e4df] text-[#b87565]",
 ] as const;
 
+export type CookHistoryRow = {
+  id: string;
+  name: string;
+  by: string | null;
+  /** Ready-made label from the server, e.g. "Today, 7:42 pm". */
+  when: string;
+  steps: string[];
+  ingredients: { name: string; quantity: number; unit: string }[];
+};
+
 type Props = {
   code: string;
   expiringFirst: string[];
   otherItems: string[];
   autoRun: boolean;
+  /** Kitchen items (in stock) so a recipe from the history can be matched
+   * against what's in the kitchen today. */
+  kitchen?: { id: string; name: string }[];
+  history?: CookHistoryRow[];
 };
+
+/** Matches a recipe ingredient to an in-stock kitchen item by name. */
+function matchKitchen(name: string, kitchen: { id: string; name: string }[]): string | null {
+  const want = name.toLowerCase().trim();
+  if (!want) return null;
+  const hit =
+    kitchen.find((item) => item.name.toLowerCase() === want) ??
+    kitchen.find((item) => item.name.toLowerCase().includes(want) || want.includes(item.name.toLowerCase()));
+  return hit ? hit.id : null;
+}
 
 /** Discover recipes (showcase #page-recipes): hero banner, meal filter chips,
  * "Use what I have" strict-pantry toggle, AI recipe cards with match counts,
  * heart-to-favourite and a detail dialog with ingredients + numbered steps.
  * All AI calls and actions are the existing ones. */
-export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoRun }: Props) {
+export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoRun, kitchen = [], history = [] }: Props) {
+  const [query, setQuery] = useState("");
+  const [found, searchAction, searching] = useActionState<RecipesResult | null, string>(
+    async (_prev, dish) => findRecipe({ query: dish, items: [...expiringFirst, ...otherItems] }),
+    null,
+  );
+  const foundError = found && "error" in found ? found.error : null;
+  const foundRecipe = found && "recipes" in found ? (found.recipes[0] ?? null) : null;
+  const [showAllHistory, setShowAllHistory] = useState(false);
   const [meal, setMeal] = useState<Meal>("any");
   const [onlyHave, setOnlyHave] = useState(false);
   const [nonce, setNonce] = useState(0);
@@ -62,12 +95,77 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
     return () => clearTimeout(timer);
   }, [autoRun, formAction]);
 
+  // Open the recipe as soon as a search comes back.
+  const [lastOpened, setLastOpened] = useState<Recipe | null>(null);
+  if (foundRecipe && foundRecipe !== lastOpened) {
+    setLastOpened(foundRecipe);
+    setOpenRecipe({ recipe: foundRecipe, code });
+  }
+
   const error = ideas && "error" in ideas ? ideas.error : null;
   const recipes = ideas && "recipes" in ideas ? ideas.recipes : null;
   const empty = ideas && "recipes" in ideas && ideas.recipes.length === 0;
 
   return (
     <div className="flex flex-col gap-6">
+      {/* Recipe search: any dish you want to make, Miso shows you how. */}
+      <section className="rounded-[20px] border border-line-warm bg-paper p-4 sm:p-5">
+        <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
+          <Icon name="SEARCH" size={18} className="text-terracotta" /> Know what you want to cook?
+        </h2>
+        <p className="mt-0.5 text-xs text-zinc-500">Type any dish and Miso will show you how to make it, with what you already have ticked off.</p>
+        <form
+          className="mt-3 flex flex-col gap-2 sm:flex-row"
+          action={() => {
+            const dish = query.trim();
+            if (dish.length < 2) return;
+            startTransition(() => searchAction(dish));
+          }}
+        >
+          <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-zinc-200 bg-paper-2 px-3 text-cocoa-soft focus-within:border-caramel">
+            <Icon name="COOK" size={16} />
+            <span className="sr-only">Dish name</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              maxLength={80}
+              placeholder="e.g. Nasi goreng kampung, pancakes…"
+              enterKeyHint="search"
+              className="min-w-0 flex-1 bg-transparent text-sm text-cocoa outline-none placeholder:text-zinc-400"
+            />
+          </label>
+          <button
+            disabled={searching || query.trim().length < 2}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-cocoa px-5 text-sm font-extrabold text-paper transition hover:brightness-110 disabled:opacity-50"
+          >
+            {searching ? "Finding…" : "Find recipe"}
+          </button>
+        </form>
+        {searching && <p className="font-accent mt-2 text-sm text-zinc-500">Miso is flipping through the cookbook…</p>}
+        {foundError && !searching && (
+          <p className="mt-2 rounded-xl bg-[#f8e3df] p-3 text-sm text-[#a84e43] dark:bg-[#3d2620] dark:text-[#e59a8c]">{foundError}</p>
+        )}
+        {foundRecipe && !searching && (
+          <button
+            type="button"
+            onClick={() => setOpenRecipe({ recipe: foundRecipe, code })}
+            className="mt-3 flex w-full items-center gap-3 rounded-xl bg-[#fbf5ec] p-3 text-left transition hover:brightness-[0.98] dark:bg-[#2f231b]"
+          >
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-peach-soft text-terracotta">
+              <Icon name="CHEF" size={18} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-heading text-sm font-bold text-cocoa">{foundRecipe.name}</span>
+              <span className="block text-xs text-zinc-500">
+                {foundRecipe.ingredients.filter((ing) => ing.itemId).length} of {foundRecipe.ingredients.length} ingredients in your kitchen
+              </span>
+            </span>
+            <span className="text-xs font-extrabold text-terracotta">View →</span>
+          </button>
+        )}
+      </section>
+
       {/* One clear panel: pick a meal, optionally "only what I have", then one
           big button. (It used to be a hero banner with a text-looking toggle
           and a small separate button, so it wasn't clear what to press.) */}
@@ -201,6 +299,67 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
         </div>
       )}
 
+      {/* Cook history: what this house has cooked lately. */}
+      <section className="rounded-[20px] border border-line-warm bg-paper p-4 sm:p-5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
+            <Icon name="CLOCK" size={18} className="text-terracotta" /> Cook history
+          </h2>
+          {history.length > 0 && <span className="text-xs text-zinc-500">{history.length === 1 ? "1 dish" : `${history.length} dishes`}</span>}
+        </div>
+        {history.length === 0 ? (
+          <p className="mt-2 text-sm text-zinc-500">
+            Nothing cooked yet. Tap <strong className="text-cocoa">I cooked this</strong> on a recipe and it will show up here.
+          </p>
+        ) : (
+          <>
+            <ul className="mt-2 grid">
+              {(showAllHistory ? history : history.slice(0, 6)).map((entry) => (
+                <li key={entry.id} className="flex items-center gap-3 border-b border-zinc-100 py-2.5 last:border-0 dark:border-[#3d2e24]">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sage-pale text-sky-700">
+                    <Icon name="COOK" size={16} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-bold text-cocoa">{entry.name}</span>
+                    <span className="block truncate text-xs text-zinc-500">
+                      {entry.when}
+                      {entry.by ? ` · by ${entry.by}` : ""}
+                    </span>
+                  </span>
+                  {entry.steps.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenRecipe({
+                          code,
+                          recipe: {
+                            name: entry.name,
+                            steps: entry.steps,
+                            ingredients: entry.ingredients.map((ing) => ({ ...ing, itemId: matchKitchen(ing.name, kitchen) })),
+                          },
+                        })
+                      }
+                      className="shrink-0 rounded-lg bg-peach-soft px-2.5 py-1.5 text-xs font-bold text-terracotta hover:brightness-95"
+                    >
+                      Cook again
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {history.length > 6 && (
+              <button
+                type="button"
+                onClick={() => setShowAllHistory((value) => !value)}
+                className="mt-2 text-xs font-extrabold text-terracotta hover:underline"
+              >
+                {showAllHistory ? "Show less" : `Show all ${history.length}`}
+              </button>
+            )}
+          </>
+        )}
+      </section>
+
       {/* Detail dialog */}
       {openRecipe && (
         <RecipeDialog code={openRecipe.code} recipe={openRecipe.recipe} onClose={() => setOpenRecipe(null)} />
@@ -301,6 +460,7 @@ function RecipeDialog({
   onClose: () => void;
 }) {
   const toast = useToast();
+  const router = useRouter();
   const setOverlayRef = useEscapeClose(true, onClose);
   const [cooked, setCooked] = useState(false);
   const [missing, setMissing] = useState<{ name: string; quantity: number; unit: string }[] | null>(null);
@@ -313,13 +473,36 @@ function RecipeDialog({
       const deductions = recipe.ingredients
         .filter((ing) => ing.itemId !== null)
         .map((ing) => ({ itemId: ing.itemId as string, quantity: ing.quantity, name: ing.name, unit: ing.unit }));
-      const result = await cookRecipe({ code, deductions });
+      const result = await cookRecipe({ code, deductions, recipe });
       setMissing(result.missing);
       setCooked(true);
+      router.refresh(); // kitchen quantities and cook history changed
     } catch (err) {
       setMissing([{ name: err instanceof Error ? err.message : "Something went wrong.", quantity: 0, unit: "" }]);
     } finally {
       setBusy(false);
+    }
+  }
+
+  // Before cooking: put everything the kitchen doesn't have in the basket.
+  const notInKitchen = recipe.ingredients.filter((ing) => !ing.itemId);
+  const [basketed, setBasketed] = useState(false);
+  async function addNotInKitchen() {
+    const { addToList } = await import("@/features/shopping/actions");
+    setBasketed(true);
+    try {
+      for (const ing of notInKitchen) {
+        const fd = new FormData();
+        fd.set("code", code);
+        fd.set("name", ing.name.slice(0, 80));
+        fd.set("quantity", String(ing.quantity || 1));
+        fd.set("unit", ing.unit);
+        await addToList(fd);
+      }
+      toast(`${notInKitchen.length} ${notInKitchen.length === 1 ? "ingredient" : "ingredients"} added to your shopping list.`);
+    } catch {
+      setBasketed(false);
+      toast("Couldn't add to the list. Try again.");
     }
   }
 
@@ -410,6 +593,15 @@ function RecipeDialog({
           </div>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
+          {!cooked && notInKitchen.length > 0 && !basketed && (
+            <button
+              type="button"
+              onClick={addNotInKitchen}
+              className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-peach-soft px-4 text-xs font-extrabold text-terracotta transition hover:brightness-95"
+            >
+              <Icon name="BASKET" size={14} /> Add {notInKitchen.length} missing to shopping list
+            </button>
+          )}
           {!cooked ? (
             <button
               type="button"

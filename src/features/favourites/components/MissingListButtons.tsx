@@ -59,7 +59,11 @@ export function CookFavouriteButton({
   async function cook() {
     setBusy(true);
     try {
-      const out = await cookRecipe({ code, deductions });
+      const out = await cookRecipe({
+        code,
+        deductions,
+        recipe: { name: meal.name, steps: meal.steps, ingredients: meal.ingredients },
+      });
       setResult(out);
       router.refresh(); // kitchen quantities changed
     } catch (err) {
