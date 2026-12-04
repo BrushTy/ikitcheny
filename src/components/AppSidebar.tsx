@@ -29,6 +29,9 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const [expanded, setExpanded] = useState(false);
   const [full, setFull] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Whether the cursor is over the sidebar: losing focus (e.g. after clicking
+  // a page) must not close it while the cursor is still there.
+  const hovering = useRef(false);
   const contentTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function expand() {
@@ -43,14 +46,12 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       contentTimer.current = setTimeout(() => setFull(false), 210);
     }, 150);
   }
-  /** A page was picked: close the overlay (same smooth close as mouse-out)
-   * and drop focus so focus-within doesn't hold it open. */
+  /** A page was picked: the sidebar stays open while the cursor is still on
+   * it (mouse-out closes it as usual). Focus is dropped so the focused link
+   * doesn't hold it open after the cursor leaves. */
   function collapseAfterClick(event: React.MouseEvent<HTMLElement>) {
     setMenuOpen(false);
     event.currentTarget.blur();
-    cancelCollapse();
-    setExpanded(false);
-    contentTimer.current = setTimeout(() => setFull(false), 210);
   }
   function cancelCollapse() {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -145,20 +146,30 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
+  // Text fades with `expanded` (starts the moment closing starts, so the
+  // shrinking edge never slices it); layout switches with `full` at the end.
+  const fade = `transition-opacity duration-100 ${expanded ? "opacity-100" : "opacity-0"}`;
+
   const nav = (
     <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-label={`House navigation for ${house.name}`}>
       {links.map((group) => (
         <div key={group.section}>
-          {full ? (
-            <p className="whitespace-nowrap px-3 pb-1.5 pt-3 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          {/* Section title and the rail's thin divider share one 30px box and
+              cross-fade, so nothing mounts, pops or shifts. */}
+          <div className="relative h-[30px]">
+            <p
+              className={`absolute inset-x-0 bottom-0 whitespace-nowrap px-3 pb-1.5 text-[9px] font-extrabold uppercase leading-none tracking-[0.12em] text-zinc-400 ${fade}`}
+              aria-hidden={!full}
+            >
               {group.section}
             </p>
-          ) : (
-            // Rail: a thin divider in place of the section title (same height).
-            <div aria-hidden="true" className="flex h-[30px] items-center justify-center">
-              <span className="h-px w-6 bg-zinc-200" />
-            </div>
-          )}
+            <span
+              aria-hidden="true"
+              className={`absolute left-[9px] top-1/2 h-px w-6 bg-zinc-200 transition-opacity duration-150 ${
+                expanded ? "opacity-0" : "opacity-100"
+              }`}
+            />
+          </div>
           <div className="grid gap-0.5">
             {group.items.map((link) => (
               <Link
@@ -184,7 +195,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
                 </span>
                 {/* Collapsed rail: the label leaves the layout (sr-only) so only the
                     icon is centred in the 72px column; the title gives a tooltip. */}
-                <span className={full ? "whitespace-nowrap" : "sr-only"}>{link.label}</span>
+                <span className={`${full ? "whitespace-nowrap" : "sr-only"} ${fade}`}>{link.label}</span>
                 <NavPendingMarker />
               </Link>
             ))}
@@ -203,20 +214,20 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         aria-haspopup="menu"
         title={full ? undefined : (user ?? "Guest")}
         className={`flex w-full items-center gap-2.5 rounded-xl py-2 text-left transition hover:bg-zinc-50 ${
-          full ? "px-2" : "justify-center px-0"
+          full ? "px-[5px]" : "justify-center px-0"
         }`}
       >
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sage-pale text-sky-700">
           <Icon name="USER" size={16} />
         </span>
-        <span className={full ? "min-w-0 flex-1" : "sr-only"}>
+        <span className={`${full ? "min-w-0 flex-1" : "sr-only"} ${fade}`}>
           <strong className="block truncate text-xs">{user ?? "Guest"}</strong>
           <small className="mt-0.5 block truncate text-[10px] text-zinc-500">
             {user ? (house.isOwner ? "Owner" : "Member") : "Not signed in"}
           </small>
         </span>
         {full && (
-          <span className="text-zinc-400">
+          <span className={`text-zinc-400 ${fade}`}>
             <Icon name="SETTINGS" size={15} />
           </span>
         )}
@@ -271,20 +282,18 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
 
   const shell = (
     <div className="flex h-full flex-col">
-      {/* Brand block: logo keeps its square shape and is centred in the rail;
-          wordmark + tagline fade in when the sidebar expands. */}
-      <Link href="/" className="flex items-center gap-3 pb-4 pt-1" title="iKitcheny">
+      {/* Brand block: fixed height and the logo in the same spot whether the
+          sidebar is open or closed, so nothing jumps when it switches. */}
+      <Link href="/" className="flex h-[64px] shrink-0 items-center gap-3 pb-4 pt-1" title="iKitcheny">
         <Image
           src="/showcase/miso-app-icon.jpg"
           alt=""
           width={40}
           height={40}
-          className={`h-10 w-10 max-w-none shrink-0 rounded-[13px] border border-[#f0d9be] object-contain ${full ? "" : "mx-auto"}`}
+          className="ml-px h-10 w-10 max-w-none shrink-0 rounded-[13px] border border-[#f0d9be] object-contain"
         />
         <span
-          className={`min-w-0 flex-1 whitespace-nowrap transition-opacity duration-150 ${
-            full ? "opacity-100" : "pointer-events-none absolute opacity-0"
-          }`}
+          className={`min-w-0 flex-1 whitespace-nowrap ${full ? "" : "pointer-events-none absolute"} ${fade}`}
         >
           <strong className="block truncate font-heading text-xl font-extrabold tracking-tight text-cocoa">
             iKitcheny
@@ -294,29 +303,26 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           </small>
         </span>
       </Link>
-      {/* Compact link back to the house list: a round icon button in the rail,
-          a labelled chip when full. */}
+      {/* Back to the house list: one button whose width glides between the
+          labelled pill (open) and a circle (rail); the arrow never moves. */}
       <Link
         href="/"
         title="All my houses"
         aria-label="All my houses"
-        className={`mb-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel dark:text-zinc-800 ${
-          full ? "h-8 self-start px-3" : "h-9 w-9 self-center"
+        className={`mb-3 ml-[3px] inline-flex h-9 shrink-0 items-center gap-1.5 self-start overflow-hidden rounded-full border border-zinc-300 bg-white pl-[11px] text-xs font-semibold text-zinc-800 transition-[width,background-color,color] duration-200 hover:bg-zinc-100 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel motion-reduce:transition-none dark:text-zinc-800 ${
+          expanded ? "w-[124px]" : "w-9"
         }`}
       >
         <span aria-hidden="true">←</span>
-        {full && <span className="whitespace-nowrap">All my houses</span>}
+        <span aria-hidden="true" className={`whitespace-nowrap ${fade}`}>All my houses</span>
       </Link>
       {nav}
-      {/* Miso's little note: small round avatar in the rail, full card with a
-          two-line note when full — never stretched. */}
+      {/* Miso's little note: only in the open sidebar. It fades out as soon as
+          closing starts and fades in when opening; the rail keeps its 62px
+          space empty so the profile below never moves. */}
       {full ? (
-        // Fades out as soon as closing starts, so the shrinking edge never
-        // slices through the card.
         <div
-          className={`mt-3 flex min-w-[216px] items-center gap-2.5 overflow-hidden rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5 transition-opacity duration-100 ${
-            expanded ? "opacity-100" : "opacity-0"
-          }`}
+          className={`mt-3 flex h-[62px] min-w-[220px] shrink-0 animate-[vt-content-in_150ms_ease-out] items-center gap-2.5 overflow-hidden rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5 motion-reduce:animate-none ${fade}`}
           title="Miso's little note"
         >
           <Image
@@ -335,25 +341,17 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           </div>
         </div>
       ) : (
-        <div className="mt-3 flex justify-center" title="Miso's little note">
-          {/* Fixed 36px circle; max-w-none stops the 42px rail column from
-              squeezing it into an oval. */}
-          <Image
-            src="/showcase/miso-app-icon.jpg"
-            alt="Miso the kitchen cat"
-            width={36}
-            height={36}
-            sizes="36px"
-            className="h-9 w-9 max-w-none shrink-0 rounded-full object-cover ring-1 ring-[#f0d9be]"
-          />
-        </div>
+        <div aria-hidden="true" className="mt-3 h-[62px] shrink-0" />
       )}
       {profileChip}
-      {full && (
-        <p className="whitespace-nowrap pt-2.5 text-center text-[8px] tracking-[0.1em] text-zinc-400">
-          A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.12em]">EST. 2026</span>
-        </p>
-      )}
+      {/* Always takes its space (invisible in the rail) so the profile above
+          stays put when the sidebar opens or closes. */}
+      <p
+        aria-hidden={!full}
+        className={`h-[22px] shrink-0 overflow-hidden whitespace-nowrap pt-2.5 text-center text-[8px] leading-3 tracking-[0.06em] text-zinc-400 ${fade}`}
+      >
+        A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.08em]">EST. 2026</span>
+      </p>
     </div>
   );
 
@@ -362,16 +360,22 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       {/* Desktop: fixed left column, content flows beside it via the layout's padding. */}
       <aside
         style={{ viewTransitionName: "house-sidebar" }}
-        onMouseEnter={expand}
-        onMouseLeave={scheduleCollapse}
+        onMouseEnter={() => {
+          hovering.current = true;
+          expand();
+        }}
+        onMouseLeave={() => {
+          hovering.current = false;
+          scheduleCollapse();
+        }}
         onFocus={expand}
         onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node)) scheduleCollapse();
+          if (!hovering.current && !event.currentTarget.contains(event.relatedTarget as Node)) scheduleCollapse();
         }}
         aria-label={`House navigation for ${house.name}`}
         className={`fixed inset-y-0 left-0 hidden flex-col overflow-hidden border-r border-zinc-200 bg-paper pb-4 pt-6 transition-[width] duration-200 lg:flex dark:border-zinc-200 dark:bg-zinc-100 motion-reduce:transition-none ${
           expanded
-            ? "z-50 w-[250px] px-[17px] shadow-[12px_0_38px_rgba(69,45,30,0.14)]"
+            ? "z-50 w-[250px] px-[15px] shadow-[12px_0_38px_rgba(69,45,30,0.14)]"
             : "z-40 w-[72px] px-[15px] focus-within:z-50 focus-within:shadow-[12px_0_38px_rgba(69,45,30,0.14)]"
         }`}
       >
