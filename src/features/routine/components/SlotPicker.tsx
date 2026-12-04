@@ -1,43 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useRef, useState } from "react";
 import { setRoutineSlot, clearRoutineSlot } from "@/features/routine/actions";
+import { useToast } from "@/components/Toast";
+import { useRouter } from "next/navigation";
 
 type Fav = { id: string; name: string };
 
-function PickControls({ favourites }: { favourites: Fav[] }) {
-  const { pending } = useFormStatus();
-  return (
-    <>
-      <select
-        name="favourite_id"
-        aria-label="Choose a favourite meal"
-        className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-xs"
-        defaultValue=""
-        disabled={pending}
-      >
-        <option value="" disabled>
-          Pick a meal…
-        </option>
-        {favourites.map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.name}
-          </option>
-        ))}
-      </select>
-      <button
-        disabled={pending}
-        className="shrink-0 rounded-full bg-green-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
-      >
-        {pending ? "…" : "Plan"}
-      </button>
-    </>
-  );
-}
-
 /** One routine slot: shows the planned favourite, or a picker to plan one.
- * Planned slots can be swapped (Plan again) or cleared. */
+ * Planning wraps the setRoutineSlot action — on success the picker closes
+ * and a toast confirms, without a full reload. */
 export default function SlotPicker({
   code,
   day,
@@ -51,20 +23,65 @@ export default function SlotPicker({
   current: { favouriteId: string; name: string } | null;
   favourites: Fav[];
 }) {
+  const toast = useToast();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const selectRef = useRef<HTMLSelectElement>(null);
+
+  async function plan(formData: FormData) {
+    const favouriteId = String(formData.get("favourite_id") ?? "");
+    const favourite = favourites.find((f) => f.id === favouriteId);
+    if (!favourite) return;
+    setBusy(true);
+    try {
+      await setRoutineSlot(formData);
+      setOpen(false);
+      toast(`${favourite.name} planned for ${meal}.`);
+      router.refresh();
+    } catch {
+      toast("Couldn't plan the meal. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   if (open) {
     return (
       <div className="flex min-w-0 flex-1 items-center gap-1">
-        <form action={setRoutineSlot} className="flex min-w-0 flex-1 items-center gap-1">
+        <form action={plan} className="flex min-w-0 flex-1 items-center gap-1">
           <input type="hidden" name="code" value={code} />
           <input type="hidden" name="day" value={day} />
           <input type="hidden" name="meal" value={meal} />
-          <PickControls favourites={favourites} />
+          <select
+            ref={selectRef}
+            name="favourite_id"
+            aria-label="Choose a favourite meal"
+            autoFocus
+            className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-xs"
+            defaultValue=""
+            disabled={busy}
+          >
+            <option value="" disabled>
+              Pick a meal…
+            </option>
+            {favourites.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+          <button
+            disabled={busy}
+            className="shrink-0 rounded-full bg-green-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+          >
+            {busy ? "…" : "Plan"}
+          </button>
         </form>
         <button
           type="button"
           onClick={() => setOpen(false)}
+          aria-label="Cancel"
           className="shrink-0 rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600"
         >
           ✕
@@ -79,10 +96,11 @@ export default function SlotPicker({
         type="button"
         onClick={() => favourites.length > 0 && setOpen(true)}
         disabled={favourites.length === 0}
+        aria-label={`Plan ${meal}`}
         className={`min-w-0 flex-1 rounded-lg border border-dashed px-2 py-1.5 text-left text-xs ${
           favourites.length === 0
             ? "border-zinc-200 text-zinc-300"
-            : "border-zinc-300 text-zinc-500 hover:border-green-600 hover:text-green-700"
+            : "border-zinc-300 text-zinc-500 hover:border-caramel hover:text-terracotta"
         }`}
       >
         + Plan a meal
@@ -92,7 +110,7 @@ export default function SlotPicker({
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1">
-      <span className="min-w-0 flex-1 truncate rounded-lg bg-green-50 px-2 py-1.5 text-xs font-semibold text-green-900">
+      <span className="min-w-0 flex-1 truncate rounded-lg bg-peach-soft px-2 py-1.5 text-xs font-semibold text-terracotta">
         {current.name}
       </span>
       <button

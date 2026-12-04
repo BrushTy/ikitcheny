@@ -9,6 +9,7 @@ import SignInForm from "@/features/account/components/SignInForm";
 import SignUpForm from "@/features/account/components/SignUpForm";
 import ForgotPasswordForm from "@/features/account/components/ForgotPasswordForm";
 import AppHeader from "@/components/AppHeader";
+import AppFooter from "@/components/AppFooter";
 import Image from "next/image";
 
 type Mode = "signin" | "signup";
@@ -268,6 +269,7 @@ export default function LoginPage() {
           </button>
         </div>
       </main>
+      <AppFooter account={false} />
       </>
     );
   }
@@ -294,6 +296,7 @@ export default function LoginPage() {
           </button>
         </ForgotPasswordForm>
       </main>
+      <AppFooter account={false} />
       </>
     );
   }
@@ -335,6 +338,7 @@ export default function LoginPage() {
           {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
         </div>
       </main>
+      <AppFooter account={false} />
       </>
     );
   }
@@ -434,6 +438,7 @@ export default function LoginPage() {
         </p>
       </div>
     </main>
+      <AppFooter account={false} />
     </>
   );
 }

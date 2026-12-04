@@ -267,16 +267,16 @@ export default function ShoppingBoard({
             alt="Miso the kitchen cat"
             width={92}
             height={92}
-            className="mx-auto h-[92px] w-[92px] rotate-[-4deg] rounded-[22px] border-4 border-[#fff7eb] object-cover"
+            className="mx-auto h-[92px] w-[92px] rotate-[-4deg] rounded-[22px] border-4 border-[#fff7eb] object-cover dark:border-zinc-200"
           />
-          <p className="font-accent mt-1 text-[15px] text-[#bc835e]">Don&apos;t forget…</p>
+          <p className="font-accent mt-1 text-[15px] text-[#bc835e] dark:text-caramel">Don&apos;t forget…</p>
           <h3 className="mt-1.5 font-heading text-lg font-bold leading-tight text-cocoa">
             A little list makes a lovely shop.
           </h3>
           <p className="mt-2 text-xs leading-relaxed text-zinc-500">
             When a kitchen favourite runs low, pop it here. You can also add missing ingredients straight from a recipe.
           </p>
-          <p aria-hidden="true" className="mt-3 text-[17px] text-[#b98661]">
+          <p aria-hidden="true" className="mt-3 text-[17px] text-[#b98661] dark:text-cocoa-soft">
             ✿　♡　✦
           </p>
         </div>

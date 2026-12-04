@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { forgetHouse } from "@/features/household/components/YourHouses";
 import AppHeader from "@/components/AppHeader";
+import { Icon } from "@/components/icons";
+import AppFooter from "@/components/AppFooter";
 import Image from "next/image";
 
 /** Global 404 page. Dead house links (/h/...) get the house-specific message
@@ -41,9 +43,10 @@ export default function NotFound() {
             href="/"
             className="mt-2 inline-flex items-center rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
           >
-            🏠 Back to home
+            <span className="inline-flex items-center gap-1.5"><Icon name="HOME" size={14} /> Back to home</span>
           </Link>
         </main>
+      <AppFooter account={false} />
       </>
     );
   }
@@ -67,9 +70,10 @@ export default function NotFound() {
           href="/"
           className="mt-2 inline-flex items-center rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
         >
-          🏠 Back to home
+            <span className="inline-flex items-center gap-1.5"><Icon name="HOME" size={14} /> Back to home</span>
         </Link>
       </main>
+      <AppFooter account={false} />
     </>
   );
 }

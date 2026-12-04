@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
+import { useEscapeClose } from "@/components/useEscapeClose";
 import type { FavouriteMeal, FavouriteIngredient } from "@/features/favourites/actions";
 import MissingListButtons from "./MissingListButtons";
 import { CookFavouriteButton } from "./MissingListButtons";
@@ -22,6 +23,8 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
   const [open, setOpen] = useState<Row | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Row | null>(null);
   const [busy, setBusy] = useState(false);
+  const setViewOverlayRef = useEscapeClose(open !== null, () => setOpen(null));
+  const setDeleteOverlayRef = useEscapeClose(confirmDelete !== null, () => setConfirmDelete(null));
 
   async function remove(row: Row) {
     setBusy(true);
@@ -96,6 +99,7 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
       {/* View dialog */}
       {open && (
         <div
+          ref={setViewOverlayRef}
           className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4 backdrop-blur-[2px]"
           onClick={() => setOpen(null)}
           role="dialog"
@@ -175,6 +179,7 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
       {/* Delete confirm */}
       {confirmDelete && (
         <div
+          ref={setDeleteOverlayRef}
           className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
           onClick={() => setConfirmDelete(null)}
           role="dialog"

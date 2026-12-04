@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createAuthClient } from "@/database/auth-client";
 import DisplayNameForm from "@/features/account/components/DisplayNameForm";
 import AppHeader from "@/components/AppHeader";
+import AppFooter from "@/components/AppFooter";
 
 /** Account page: shows the signed-in user's email and how they sign in, and
  * lets them change the display name other members see. The /account route is
@@ -55,6 +56,7 @@ export default function AccountPage() {
           </Link>
         </div>
       </main>
+      <AppFooter account={false} />
     </>
   );
 }

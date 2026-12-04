@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AppHeader from "@/components/AppHeader";
+import AppFooter from "@/components/AppFooter";
 
 /** Root error boundary: catches any unhandled server component or action
  * error and shows a friendly recovery screen instead of a crash page. */
@@ -30,6 +31,7 @@ export default function RootError({ reset }: { error: Error & { digest?: string 
         </Link>
       </div>
     </main>
+    <AppFooter account={false} />
     </>
   );
 }

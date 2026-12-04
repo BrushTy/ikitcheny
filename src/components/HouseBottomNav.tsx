@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { Icon } from "@/components/icons";
+import { useEscapeClose } from "@/components/useEscapeClose";
 import ThemeToggle from "@/components/ThemeToggle";
 
 /** Showcase-style phone bottom nav (<760px): Home, Kitchen, Recipes,
@@ -25,14 +26,7 @@ export function HouseBottomNav({
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!sheetOpen) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setSheetOpen(false);
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [sheetOpen]);
+  const setSheetOverlayRef = useEscapeClose(sheetOpen, () => setSheetOpen(false));
 
   async function signOut() {
     setSheetOpen(false);
@@ -63,6 +57,7 @@ export function HouseBottomNav({
     <>
       {sheetOpen && (
         <div
+          ref={setSheetOverlayRef}
           className="fixed inset-0 z-[55] bg-black/40 lg:hidden"
           onClick={() => setSheetOpen(false)}
           aria-hidden="true"

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
+import { useEscapeClose } from "@/components/useEscapeClose";
 import { cookRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/features/ai/actions";
 import { saveFavourite } from "@/features/favourites/actions";
 
@@ -102,7 +103,7 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
             alt="Miso the chef cat"
             width={120}
             height={120}
-            className="rotate-3 rounded-[26px] border-4 border-[#fff4e4] object-cover shadow-[0_10px_22px_rgba(108,71,46,0.12)]"
+            className="rotate-3 rounded-[26px] border-4 border-[#fff4e4] object-cover shadow-[0_10px_22px_rgba(108,71,46,0.12)] dark:border-zinc-200"
           />
           <span aria-hidden="true" className="absolute -left-4 top-4 text-2xl text-[#d9954e]">✿</span>
           <span aria-hidden="true" className="absolute -right-1 bottom-4 text-xl text-[#d9954e]">✦</span>
@@ -177,7 +178,6 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
               key={`${recipe.name}-${index}`}
               code={code}
               recipe={recipe}
-              stock={new Set([...expiringFirst, ...otherItems].map((entry) => entry.replace(/^[a-z0-9]+ /i, "").toLowerCase()))}
               tone={MEAL_TONES[index % MEAL_TONES.length]}
               onOpen={() => setOpenRecipe({ recipe, code })}
             />
@@ -206,34 +206,23 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
   );
 }
 
-/** How many of the recipe's ingredients look present in the kitchen. The
- * stock strings include an id prefix ("a1b2 eggs (3 pcs)") — strip it. */
-function matchCount(recipe: Recipe, stock: Set<string>): { matched: number; total: number } {
-  const total = recipe.ingredients.length;
-  const matched = recipe.ingredients.filter((ing) => {
-    const n = ing.name.toLowerCase();
-    for (const entry of stock) if (entry.includes(n) || n.includes(entry)) return true;
-    return false;
-  }).length;
-  return { matched, total };
-}
-
 function RecipeCard({
   code,
   recipe,
-  stock,
   tone,
   onOpen,
 }: {
   code: string;
   recipe: Recipe;
-  stock: Set<string>;
   tone: string;
   onOpen: () => void;
 }) {
   const toast = useToast();
   const [saved, setSaved] = useState(false);
-  const { matched, total } = matchCount(recipe, stock);
+  // Same rule the detail dialog uses: an ingredient is "in your kitchen"
+  // when the AI resolved it to an inventory item (itemId !== null).
+  const inKitchen = recipe.ingredients.filter((ing) => ing.itemId !== null).length;
+  const total = recipe.ingredients.length;
 
   async function save() {
     const result = await saveFavourite({
@@ -275,14 +264,14 @@ function RecipeCard({
       <div className="p-3">
         <h3 className="font-heading text-[15px] font-bold leading-tight text-cocoa">{recipe.name}</h3>
         <p className="mt-1 line-clamp-2 min-h-[27px] text-xs leading-relaxed text-zinc-500">
-          Uses {recipe.ingredients.length} ingredient{recipe.ingredients.length === 1 ? "" : "s"} from your kitchen list.
+          Uses {inKitchen} of {total} of your kitchen items.
         </p>
         <div className="mt-2.5 flex items-center gap-2.5 text-xs text-zinc-500">
           <span className="flex items-center gap-1">
             <Icon name="CHECKLIST" size={11} /> {recipe.steps.length} steps
           </span>
           <span className="ml-auto font-extrabold text-sky-700">
-            {matched}/{total} in kitchen
+            {inKitchen}/{total} in kitchen
           </span>
         </div>
         <div className="mt-2.5 border-t border-zinc-100 pt-2.5">
@@ -309,6 +298,7 @@ function RecipeDialog({
   onClose: () => void;
 }) {
   const toast = useToast();
+  const setOverlayRef = useEscapeClose(true, onClose);
   const [cooked, setCooked] = useState(false);
   const [missing, setMissing] = useState<{ name: string; quantity: number; unit: string }[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -346,6 +336,7 @@ function RecipeDialog({
 
   return (
     <div
+      ref={setOverlayRef}
       className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4 backdrop-blur-[2px]"
       onClick={onClose}
       role="dialog"

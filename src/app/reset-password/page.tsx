@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { friendlyAuthError } from "@/lib/authErrors";
 import AppHeader from "@/components/AppHeader";
+import AppFooter from "@/components/AppFooter";
 
 const field =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 dark:bg-transparent";
@@ -104,6 +105,7 @@ export default function ResetPasswordPage() {
             Back to sign in
           </Link>
         </main>
+      <AppFooter account={false} />
       </>
     );
   }
@@ -118,6 +120,7 @@ export default function ResetPasswordPage() {
           <h1 className="text-2xl font-bold">Password updated!</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">Redirecting you home…</p>
         </main>
+      <AppFooter account={false} />
       </>
     );
   }
@@ -170,6 +173,7 @@ export default function ResetPasswordPage() {
         </form>
       )}
     </main>
+      <AppFooter account={false} />
     </>
   );
 }

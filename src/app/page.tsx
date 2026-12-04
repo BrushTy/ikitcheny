@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import YourHouses from "@/features/household/components/YourHouses";
 import { isConfigured } from "@/database/client";
 import AppHeader from "@/components/AppHeader";
+import { PublicAppFooter } from "@/components/PublicAppFooter";
 import HomeActions, { HeroActions } from "@/components/HomeActions";
 import { getSignedInUser } from "@/database/auth-server";
 
@@ -109,6 +110,7 @@ export default function Home() {
           <SetupNotice />
         )}
       </main>
+      <PublicAppFooter />
     </>
   );
 }

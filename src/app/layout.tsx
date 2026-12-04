@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Baloo_2, Nunito, Fraunces, Nunito_Sans } from "next/font/google";
 import { ViewTransition } from "react";
 import "./globals.css";
-import { AppFooterSwitch } from "@/components/AppFooterSwitch";
-import AppFooter from "@/components/AppFooter";
+
 
 /** Baloo 2: chunky rounded headings/wordmark. Nunito: readable UI text.
  * Fraunces: italic-only editorial accent ("starts right here.", quotes).
@@ -72,9 +71,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             (with the theme toggle) is rendered by each layout so it can stay
             outside the page snapshot; the footer is static so it lives here. */}
         <ViewTransition default="auto">{children}</ViewTransition>
-        <AppFooterSwitch>
-          <AppFooter />
-        </AppFooterSwitch>
       </body>
     </html>
   );

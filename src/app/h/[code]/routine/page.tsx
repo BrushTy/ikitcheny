@@ -117,14 +117,14 @@ async function Routine({ code }: { code: string }) {
         {/* Aside: Miso + quote */}
         <aside className="grid gap-3.5 lg:sticky lg:top-24">
           <div className="rounded-[18px] border border-[#dce7d4] bg-[#eaf0e4] p-5 text-center dark:border-zinc-200 dark:bg-zinc-100">
-            <Image src="/showcase/miso-app-icon.jpg" alt="Miso the chef cat" width={102} height={102} className="mx-auto h-[102px] w-[102px] rounded-[25px] border-4 border-[#fffdf6] object-cover" />
+            <Image src="/showcase/miso-app-icon.jpg" alt="Miso the chef cat" width={102} height={102} className="mx-auto h-[102px] w-[102px] rounded-[25px] border-4 border-[#fffdf6] object-cover dark:border-zinc-200" />
             <p className="font-accent mt-1 text-[15px] text-[#81976d]">Miso says</p>
             <h3 className="mt-1 font-heading text-lg font-bold leading-tight text-cocoa">Little by little, your kitchen blooms.</h3>
             <p className="mt-2 text-xs leading-relaxed text-zinc-500">
               You don&apos;t have to do it all at once. A happy kitchen is built one small step at a time.
             </p>
           </div>
-          <div className="rounded-[15px] bg-[#fbf0d6] p-4 text-center dark:!bg-zinc-100">
+          <div className="rounded-[15px] bg-[#fbf0d6] p-4 text-center dark:border-zinc-200 dark:bg-zinc-100">
             <span aria-hidden="true" className="font-accent block text-4xl leading-none text-[#c69752]">“</span>
             <p className="font-accent mt-1 text-[15px] text-[#886844]">Cooking is love made visible.</p>
             <small className="mt-1 block text-[10px] text-zinc-400">— A little kitchen wisdom</small>
@@ -153,7 +153,7 @@ function RoutineProgress({ plannedDays }: { plannedDays: number }) {
         <span className="block h-full rounded-full bg-gradient-to-r from-sage to-[#adc18f] transition-[width] duration-300" style={{ width: `${percent}%` }} />
       </div>
       <b className="whitespace-nowrap text-[10px] text-[#8c9b74]">
-        {plannedDays} of 7 {plannedDays === 1 ? "day" : "days"} planned
+        {plannedDays} of 7 days planned
       </b>
     </div>
   );

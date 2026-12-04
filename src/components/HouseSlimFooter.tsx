@@ -6,15 +6,17 @@ import Link from "next/link";
  * footer mt-auto). */
 export function HouseSlimFooter() {
   return (
-    <footer className="mt-auto border-t border-zinc-200 py-7 text-center dark:border-zinc-200">
-      <p className="text-[10px] tracking-[0.03em] text-zinc-400">
+    <footer className="mt-auto border-t border-zinc-200 px-4 py-6 text-center dark:border-zinc-200 sm:py-7">
+      <p className="text-[10px] leading-relaxed tracking-[0.03em] text-zinc-400">
         <span className="font-heading text-xs font-bold text-cocoa-soft">
           iKitcheny <span className="text-terracotta">♥</span>
         </span>{" "}
-        Your Personal Kitchen Companion in Your Pocket ·{" "}
-        <span className="font-extrabold tracking-[0.1em]">EST. 2026</span>
+        <span className="sm:inline block">
+          Your Personal Kitchen Companion in Your Pocket ·{" "}
+          <span className="font-extrabold tracking-[0.1em]">EST. 2026</span>
+        </span>
       </p>
-      <p className="mt-1.5 flex items-center justify-center gap-3 text-[10px] text-zinc-400">
+      <p className="mt-1.5 flex flex-wrap items-center justify-center gap-3 text-[10px] text-zinc-400">
         <Link
           href="https://github.com/BrushTy/ikitcheny"
           target="_blank"

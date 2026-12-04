@@ -10,6 +10,7 @@ import { freshness, freshnessLabel, todayISO } from "@/lib/dates";
 import { getFavourites } from "@/features/favourites/actions";
 import { getRoutine } from "@/features/routine/actions";
 import LeaveHouseButton from "@/features/household/components/LeaveHouseButton";
+import { ingredientIcon } from "@/lib/ingredientIcon";
 
 /** Home dashboard (showcase #page-home): greeting, inspiration hero, storage
  * counts, gentle expiry reminder, quick actions, favourite-meal cards and a
@@ -28,22 +29,6 @@ function toneFor(key: string): keyof typeof TONE_CLASSES {
   if (key === "pantry") return "pantry";
   if (key === "soon") return "soon";
   return "fridge";
-}
-
-/** Ingredient → icon from the item name (keyword map, no DB change). */
-export function ingredientIcon(name: string, location: string): Parameters<typeof Icon>[0]["name"] {
-  const n = name.toLowerCase();
-  if (/milk|susu/.test(n)) return "MILK";
-  if (/egg|telur/.test(n)) return "EGG";
-  if (/fish|ikan|salmon|tuna/.test(n)) return "FISH";
-  if (/chicken|ayam|beef|daging|meat|prawn|udang/.test(n)) return "BEEF";
-  if (/rice|beras|bread|roti|pasta|mee|noodle|flour|tepung/.test(n)) return "WHEAT";
-  if (/cheese|keju/.test(n)) return "CHEESE";
-  if (/carrot|sayur|vegetable|spinach|bayam|tomato|cucumber|onion|pepper|cili|bawang/.test(n)) return "CARROT";
-  if (/fruit|apple|epal|pisang|banana|orange|tembikai|melon|mango/.test(n)) return "APPLE";
-  if (location === "freezer") return "SNOW";
-  if (location === "pantry") return "PANTRY";
-  return "FRIDGE";
 }
 
 export default function HomePage({ params }: PageProps<"/h/[code]">) {
@@ -184,7 +169,7 @@ async function HomeDashboard({ code }: { code: string }) {
               sizes="480px"
               className="object-cover [mask-image:linear-gradient(90deg,transparent_0%,#000_24%)]"
             />
-            <div className="absolute bottom-4 right-6 rotate-[-4deg] rounded-xl border border-dashed border-[#dcb991] bg-[#fff8ed] px-3 py-2 text-center shadow-[0_5px_14px_rgba(101,67,50,0.07)]">
+            <div className="absolute bottom-4 right-6 rotate-[-4deg] rounded-xl border border-dashed border-[#dcb991] bg-[#fff8ed] px-3 py-2 text-center shadow-[0_5px_14px_rgba(101,67,50,0.07)] dark:border-zinc-200 dark:bg-zinc-100">
               <span className="font-accent block text-[10px] text-[#9b7457]">made with</span>
               <strong className="block font-heading text-xs font-bold text-[#b36f43]">♡ what you have</strong>
             </div>

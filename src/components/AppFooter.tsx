@@ -1,22 +1,41 @@
-import { Suspense } from "react";
 import Link from "next/link";
-import { connection } from "next/server";
 import Logo from "@/components/Logo";
 import FooterJoinLink from "@/components/FooterJoinLink";
-import { getSignedInUser } from "@/database/auth-server";
+
+
+const linkClasses =
+  "text-sm text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:text-zinc-600 dark:hover:text-zinc-700";
+
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className={linkClasses}>
+      {children}
+    </Link>
+  );
+}
 
 /** Full 4-column footer for public pages (/, /login, /account, 404): a
  * full-width warm band slightly darker than the page, pinned to the bottom
- * of short pages (root layout body is flex-col + footer mt-auto). House and
- * admin pages render the slim HouseSlimFooter instead and never mount this. */
-export default function AppFooter() {
+ * of short pages (root body is flex-col + footer mt-auto). Markup only —
+ * no server-only imports — so client pages like /login can render it. The
+ * account column is a separate server component that streams in. */
+export default function AppFooter({
+  account = true,
+  accountSlot = null,
+}: {
+  /** Server pages pass true and provide accountSlot (server-rendered
+   * account column). Client pages pass account={false} to show a plain
+   * Sign in link (they can't render the server-only column). */
+  account?: boolean;
+  accountSlot?: React.ReactNode;
+} = {}) {
   return (
     <footer className="mt-auto w-full border-t border-zinc-200 bg-[#f6ead9] dark:border-zinc-200 dark:bg-[#160f0c]">
       <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
         {/* Brand */}
         <div className="flex flex-col gap-3">
           <Logo />
-          <p className="font-heading text-sm font-medium text-green-700">
+          <p className="font-heading text-sm font-medium text-terracotta">
             Your Personal Kitchen Companion in Your Pocket.
           </p>
           <p className="text-sm text-zinc-600">
@@ -33,13 +52,10 @@ export default function AppFooter() {
           <FooterJoinLink className={linkClasses} />
         </nav>
 
-        {/* Account: signed-out links render first (fallback), then swap to
-            the signed-in links once the session has streamed in. */}
+        {/* Account: the signed-in links stream in their own server component. */}
         <nav aria-label="Account" className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold text-zinc-800">Account</h2>
-          <Suspense fallback={<FooterLink href="/login">Sign in</FooterLink>}>
-            <AccountLinks />
-          </Suspense>
+          {account ? accountSlot : <FooterLink href="/login">Sign in</FooterLink>}
         </nav>
 
         {/* About */}
@@ -63,31 +79,5 @@ export default function AppFooter() {
         <p>Made with 🍳 in Malaysia</p>
       </div>
     </footer>
-  );
-}
-
-/** Signed-in account links; the session read depends on cookies, so declare
- * the request connection first to keep prerendering well-behaved. */
-async function AccountLinks() {
-  await connection();
-  const user = await getSignedInUser();
-  if (!user) return <FooterLink href="/login">Sign in</FooterLink>;
-  return (
-    <>
-      <FooterLink href="/account">Settings</FooterLink>
-      <FooterLink href="/">Your houses</FooterLink>
-    </>
-  );
-}
-
-const linkClasses =
-  "text-sm text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700";
-
-/** Internal footer link with the shared muted/hover/focus styling. */
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className={linkClasses}>
-      {children}
-    </Link>
   );
 }
