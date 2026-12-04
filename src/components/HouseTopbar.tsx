@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { SkeletonLine } from "@/components/Skeleton";
 
 export type HouseSwitcherHouse = { code: string; name: string; isCurrent: boolean };
 
@@ -13,10 +14,12 @@ export type HouseSwitcherHouse = { code: string; name: string; isCurrent: boolea
  * right. Hidden on phones (the bottom nav's house chip covers switching). */
 export function HouseTopbar({
   current,
-  houses,
+  housesPromise,
 }: {
   current: { code: string; name: string };
-  houses: HouseSwitcherHouse[];
+  /** Promise of the user's houses; streamed inside its own Suspense so the
+   * switcher list never blocks the page. */
+  housesPromise: Promise<HouseSwitcherHouse[]>;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -106,22 +109,11 @@ export function HouseTopbar({
                 aria-label="Switch house"
                 className="absolute right-0 top-full z-10 mt-2 w-60 rounded-2xl border border-line-warm bg-paper p-2 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
               >
-                {houses.map((house) => (
-                  <Link
-                    key={house.code}
-                    href={`/h/${house.code}`}
-                    role="menuitem"
-                    onClick={() => setOpen(false)}
-                    aria-current={house.isCurrent ? "true" : undefined}
-                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold transition ${
-                      house.isCurrent ? "bg-peach-soft text-terracotta" : "text-cocoa-soft hover:bg-cream"
-                    }`}
-                  >
-                    <Icon name="USERS" size={16} />
-                    <span className="min-w-0 flex-1 truncate">{house.name}</span>
-                    {house.isCurrent && <Icon name="CHECK" size={14} />}
-                  </Link>
-                ))}
+                {/* The house list streams in its own boundary; the switcher
+                    button never waits for it. */}
+                <Suspense fallback={<SwitcherSkeleton />}>
+                  <SwitcherList housesPromise={housesPromise} onPick={() => setOpen(false)} />
+                </Suspense>
                 <Link
                   href="/"
                   role="menuitem"
@@ -136,5 +128,46 @@ export function HouseTopbar({
         </div>
       </div>
     </header>
+  );
+}
+
+
+/** The streamed house list inside the switcher dropdown. */
+async function SwitcherList({
+  housesPromise,
+  onPick,
+}: {
+  housesPromise: Promise<HouseSwitcherHouse[]>;
+  onPick: () => void;
+}) {
+  const houses = await housesPromise;
+  return (
+    <>
+      {houses.map((house) => (
+        <Link
+          key={house.code}
+          href={`/h/${house.code}`}
+          role="menuitem"
+          onClick={onPick}
+          aria-current={house.isCurrent ? "true" : undefined}
+          className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold transition ${
+            house.isCurrent ? "bg-peach-soft text-terracotta" : "text-cocoa-soft hover:bg-cream"
+          }`}
+        >
+          <Icon name="USERS" size={16} />
+          <span className="min-w-0 flex-1 truncate">{house.name}</span>
+          {house.isCurrent && <Icon name="CHECK" size={14} />}
+        </Link>
+      ))}
+    </>
+  );
+}
+
+function SwitcherSkeleton() {
+  return (
+    <div className="grid gap-2 p-3" aria-hidden="true">
+      <SkeletonLine className="h-4 w-40" />
+      <SkeletonLine className="h-4 w-32" />
+    </div>
   );
 }

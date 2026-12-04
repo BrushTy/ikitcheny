@@ -38,38 +38,39 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
   const household = await getHousehold(code);
   if (!household) notFound();
 
-  const [items, counts, user] = await Promise.all([
-    getActiveItems(household.id),
-    getFinishedCounts(household.id),
-    getSignedInUser(),
-  ]);
+  // Role needs the user, so resolve it first (getSignedInUser/getMembership
+  // are cache()d); then fire every independent read in one Promise.all.
+  const user = await getSignedInUser();
   const membership = user ? await getMembership(household.id, user.id) : null;
   const role: "guest" | "member" | "owner" | "outsider" =
     membership === "owner" ? "owner" : membership === "member" ? "member" : user ? "outsider" : "guest";
-  // Does this house have an owner? (For the "Claim this house" strip. There
-  // may be several owners now, so limit to 1 and check.)
-  const { data: ownerRows } = await db()
-    .from("household_members")
-    .select("user_id")
-    .eq("household_id", household.id)
-    .eq("role", "owner")
-    .limit(1);
-  const hasOwner = (ownerRows?.length ?? 0) > 0;
-  // Total people in the house (members + owners): the main owner deleting the
-  // house is only offered when they're the only one in it.
-  const { count: memberCount } = await db()
-    .from("household_members")
-    .select("user_id", { count: "exact", head: true })
-    .eq("household_id", household.id);
-  // The main owner is the earliest owner; used for the status strip wording.
-  const mainOwnerId = role === "owner" && user ? await getMainOwnerId(household.id) : null;
-  const isMainOwner = mainOwnerId !== null && mainOwnerId === user?.id;
-  // Signed-in users' items are attributed to their account name; guests type
-  // their own (null here means "guest, let them type").
-  const myName = user ? getDisplayName(user) : null;
-  const today = todayISO();
-  // Overview numbers: to-buy count and today's first planned meal.
-  const [{ data: shoppingRows }, { data: routineRows }] = await Promise.all([
+  const [
+    items,
+    counts,
+    { data: ownerRows },
+    { count: memberCount },
+    mainOwnerId,
+    { data: shoppingRows },
+    { data: routineRows },
+  ] = await Promise.all([
+    getActiveItems(household.id),
+    getFinishedCounts(household.id),
+    // Does this house have an owner? (For the "Claim this house" strip.)
+    db()
+      .from("household_members")
+      .select("user_id")
+      .eq("household_id", household.id)
+      .eq("role", "owner")
+      .limit(1),
+    // Total people in the house (members + owners): the main owner deleting
+    // the house is only offered when they're the only one in it.
+    db()
+      .from("household_members")
+      .select("user_id", { count: "exact", head: true })
+      .eq("household_id", household.id),
+    // The main owner is the earliest owner; used for the status strip.
+    role === "owner" && user ? getMainOwnerId(household.id) : Promise.resolve(null),
+    // Overview numbers: to-buy count and today's first planned meal.
     db().from("shopping_list").select("bought").eq("household_id", household.id),
     db()
       .from("meal_routine")
@@ -77,6 +78,12 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
       .eq("household_id", household.id)
       .eq("day_of_week", todayDowMY()),
   ]);
+  const hasOwner = (ownerRows?.length ?? 0) > 0;
+  const isMainOwner = mainOwnerId !== null && mainOwnerId === user?.id;
+  // Signed-in users' items are attributed to their account name; guests type
+  // their own (null here means "guest, let them type").
+  const myName = user ? getDisplayName(user) : null;
+  const today = todayISO();
   const toBuyCount = (shoppingRows ?? []).filter((row) => !row.bought).length;
   const todaysMeal =
     (routineRows ?? []).map((row) => {

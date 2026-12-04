@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
@@ -7,8 +8,10 @@ import { db } from "./client";
 
 export type MemberRole = "owner" | "member";
 
-/** The signed-in user (cookie-based session), or null for guests. */
-export async function getSignedInUser(): Promise<User | null> {
+/** The signed-in user (cookie-based session), or null for guests. React
+ * cache() dedupes the Supabase network call: layout, top bar, page and the
+ * guards all call this, so it must run once per request, not 4–5×. */
+export const getSignedInUser = cache(async function getSignedInUser(): Promise<User | null> {
   const store = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -34,10 +37,14 @@ export async function getSignedInUser(): Promise<User | null> {
     data: { user },
   } = await supabase.auth.getUser();
   return user ?? null;
-}
+});
 
-/** The viewer's role in a household, or null if not a member. */
-export async function getMembership(householdId: string, userId: string): Promise<MemberRole | null> {
+/** The viewer's role in a household, or null if not a member. Deduped within
+ * one request via React cache(). */
+export const getMembership = cache(async function getMembership(
+  householdId: string,
+  userId: string,
+): Promise<MemberRole | null> {
   const { data, error } = await db()
     .from("household_members")
     .select("role")
@@ -46,7 +53,7 @@ export async function getMembership(householdId: string, userId: string): Promis
     .maybeSingle();
   if (error) throw new Error(`Could not check membership: ${error.message}`);
   return (data?.role as MemberRole | undefined) ?? null;
-}
+});
 
 /** Guard for member-only actions (edit, delete). */
 export async function requireMember(household: { id: string }): Promise<void> {

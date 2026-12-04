@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import AppSidebar from "@/components/AppSidebar";
-import { HouseTopbar } from "@/components/HouseTopbar";
+import { HouseTopbar, type HouseSwitcherHouse } from "@/components/HouseTopbar";
 import { HouseBottomNav } from "@/components/HouseBottomNav";
 import { ToastProvider } from "@/components/Toast";
 import { SkeletonLine } from "@/components/Skeleton";
@@ -35,30 +35,33 @@ async function HouseShell({
   const household = await getHousehold(code);
   if (!household) notFound();
 
+  // Independent lookups run in parallel; each helper is React-cache()d so the
+  // page below reuses the same user/role without a second network call.
+  // The switcher list is passed as a promise (streamed in its own Suspense
+  // inside the top bar) so it never blocks the page.
+  const housesPromise: Promise<HouseSwitcherHouse[]> = getMyHouseholds()
+    .then((houses) => {
+      const list = houses.map((house) => ({
+        code: house.code,
+        name: house.name,
+        isCurrent: house.code === code,
+      }));
+      // Guests (or members whose row vanished) still get the current house.
+      return list.some((house) => house.isCurrent) ? list : [{ code, name: household.name, isCurrent: true }, ...list];
+    })
+    .catch(() => [{ code, name: household.name, isCurrent: true }]);
+
+  // The viewer is still awaited here (cheap after cache()); the full list is
+  // only needed inside the dropdown, which streams separately.
   const user = await getSignedInUser();
   const role = user ? await getMembership(household.id, user.id) : null;
   const isOwner = role === "owner";
-
-  let myHouses: { code: string; name: string; isCurrent: boolean }[] = [];
-  try {
-    myHouses = (await getMyHouseholds()).map((house) => ({
-      code: house.code,
-      name: house.name,
-      isCurrent: house.code === code,
-    }));
-    // Guests see at least the current house in the switcher.
-    if (!myHouses.some((house) => house.isCurrent)) {
-      myHouses = [{ code, name: household.name, isCurrent: true }, ...myHouses];
-    }
-  } catch {
-    myHouses = [{ code, name: household.name, isCurrent: true }];
-  }
 
   return (
     <ToastProvider>
       <AppSidebar house={{ code, name: household.name, isOwner }} />
       <div className="lg:pl-[250px] max-[780px]:pb-[76px]">
-        <HouseTopbar current={{ code, name: household.name }} houses={myHouses} />
+        <HouseTopbar current={{ code, name: household.name }} housesPromise={housesPromise} />
         {children}
       </div>
       <HouseBottomNav code={code} isOwner={isOwner} houseName={household.name} />

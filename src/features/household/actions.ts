@@ -6,6 +6,7 @@
  * signed-in account where noted. */
 
 import { randomBytes } from "node:crypto";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { db } from "@/database/client";
 import { getHousehold } from "@/database/queries";
@@ -180,8 +181,10 @@ export async function deleteHousehold(code: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Every house the signed-in user belongs to, with their role in each. */
-export async function getMyHouseholds(): Promise<MyHousehold[]> {
+/** Every house the signed-in user belongs to, with their role in each. This
+ * is a read helper (used by the top bar, pages and YourHouses), not an
+ * action, so React cache() dedupes it within one request. */
+export const getMyHouseholds = cache(async function getMyHouseholds(): Promise<MyHousehold[]> {
   const user = await getSignedInUser();
   if (!user) return [];
 
@@ -199,7 +202,7 @@ export async function getMyHouseholds(): Promise<MyHousehold[]> {
     out.push({ code: hh.invite_code, name: hh.name, role: row.role as MemberRole });
   }
   return out;
-}
+});
 
 /** Regenerates a household's invite code (rotate link). Owner only — the old
  * link dies immediately and a recovery code is issued; items, favourites and

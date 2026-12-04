@@ -25,7 +25,9 @@ async function Recipes({ code }: { code: string }) {
   const household = await getHousehold(code);
   if (!household) notFound();
 
-  const [items, user] = await Promise.all([getActiveItems(household.id), getSignedInUser()]);
+  // getSignedInUser is cache()d — the layout's user is reused, no extra call.
+  const user = await getSignedInUser();
+  const items = await getActiveItems(household.id);
   const today = todayISO();
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
   const expiringFirst = useSoon.map(

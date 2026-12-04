@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { db } from "./client";
 import { LOCATIONS, type Location } from "@/lib/locations";
 
@@ -67,8 +68,11 @@ export function isValidCode(code: string): boolean {
 
 export type Household = { id: string; name: string; invite_code: string };
 
-/** Looks a household up by the secret code in its link. */
-export async function getHousehold(code: string): Promise<Household | null> {
+/** Looks a household up by the secret code in its link. React cache()dedupes
+ * the lookup within one request (layout, page and components all call it). */
+export const getHousehold = cache(async function getHousehold(
+  code: string,
+): Promise<Household | null> {
   if (!isValidCode(code)) return null;
   const { data, error } = await db()
     .from("households")
@@ -77,7 +81,7 @@ export async function getHousehold(code: string): Promise<Household | null> {
     .maybeSingle();
   if (error) throw new Error(`Could not load household: ${error.message}`);
   return data;
-}
+});
 
 /** Same as getHousehold, but for server actions: every action re-checks the
  * household code from its FormData because actions can be called directly. */
@@ -89,8 +93,11 @@ export async function requireHousehold(formData: FormData): Promise<Household> {
   return household;
 }
 
-/** Items still in the kitchen, soonest expiry first (undated items last). */
-export async function getActiveItems(householdId: string): Promise<Item[]> {
+/** Items still in the kitchen, soonest expiry first (undated items last).
+ * cache() dedupes repeated reads within one request. */
+export const getActiveItems = cache(async function getActiveItems(
+  householdId: string,
+): Promise<Item[]> {
   const { data, error } = await db()
     .from("items")
     .select("id, name, quantity, unit, location, expires_on, added_by")
@@ -100,7 +107,7 @@ export async function getActiveItems(householdId: string): Promise<Item[]> {
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Could not load items: ${error.message}`);
   return data ?? [];
-}
+});
 
 /** How many items were eaten vs thrown away, for the waste tracker. */
 export async function getFinishedCounts(householdId: string): Promise<{ used: number; wasted: number }> {
@@ -124,8 +131,11 @@ export type ShoppingEntry = {
   bought: boolean;
 };
 
-/** The household's shopping list, to-buy first, oldest first. */
-export async function getShoppingList(householdId: string): Promise<ShoppingEntry[]> {
+/** The household's shopping list, to-buy first, oldest first. cache()
+ * dedupes repeated reads within one request. */
+export const getShoppingList = cache(async function getShoppingList(
+  householdId: string,
+): Promise<ShoppingEntry[]> {
   const { data, error } = await db()
     .from("shopping_list")
     .select("id, name, added_by, bought")
@@ -134,4 +144,4 @@ export async function getShoppingList(householdId: string): Promise<ShoppingEntr
     .order("created_at", { ascending: true });
   if (error) throw new Error(`Could not load shopping list: ${error.message}`);
   return data ?? [];
-}
+});

@@ -24,8 +24,12 @@ async function HomeDashboard({ code }: { code: string }) {
   const household = await getHousehold(code);
   if (!household) notFound();
 
-  const [items, user] = await Promise.all([getActiveItems(household.id), getSignedInUser()]);
-  const membership = user ? await getMembership(household.id, user.id) : null;
+  // getSignedInUser is cache()d — the layout's user is reused, no extra call.
+  const user = await getSignedInUser();
+  const [items, membership] = await Promise.all([
+    getActiveItems(household.id),
+    user ? getMembership(household.id, user.id) : Promise.resolve(null),
+  ]);
   const today = todayISO();
 
   const fridge = items.filter((item) => item.location === "fridge").length;

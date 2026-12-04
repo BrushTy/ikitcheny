@@ -20,12 +20,12 @@ async function ShoppingList({ code }: { code: string }) {
   const household = await getHousehold(code);
   if (!household) notFound();
 
-  const entries = await getShoppingList(household.id);
+  // Independent reads run in parallel (both helpers are cache()d).
+  const [entries, user] = await Promise.all([getShoppingList(household.id), getSignedInUser()]);
   const toBuy = entries.filter((entry) => !entry.bought);
   const bought = entries.filter((entry) => entry.bought);
   // Signed-in users' list entries are attributed to their account name;
   // guests type their own (null here means "guest, let them type").
-  const user = await getSignedInUser();
   const myName = user ? getDisplayName(user) : null;
 
   return (
