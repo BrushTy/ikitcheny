@@ -90,7 +90,7 @@ export default function EditItemForm({
         >
           Cancel
         </button>
-        <button className="rounded-lg bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800">
+        <button className="rounded-full bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800">
           Save changes
         </button>
       </div>

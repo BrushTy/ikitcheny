@@ -104,7 +104,7 @@ export function ConfirmDeleteDialog({
                     <button
                       type="submit"
                       disabled={pending || locked || Boolean(result?.ok)}
-                      className="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                      className="w-full rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
                     >
                       {pending ? "Deleting…" : confirmLabel}
                     </button>

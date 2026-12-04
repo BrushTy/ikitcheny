@@ -45,7 +45,7 @@ export default function AdminShoppingPanel({ houseId, entries }: { houseId: stri
               <button
                 type="submit"
                 disabled={pending || Boolean(result?.ok)}
-                className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {pending ? "Adding…" : "Add"}
               </button>
@@ -78,7 +78,7 @@ export default function AdminShoppingPanel({ houseId, entries }: { houseId: stri
                     <button
                       type="submit"
                       disabled={pending || Boolean(result?.ok)}
-                      className="rounded-lg bg-green-700 px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
+                      className="rounded-full bg-green-700 px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
                     >
                       {pending ? "…" : "Save"}
                     </button>

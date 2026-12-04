@@ -185,7 +185,7 @@ function RecipeCard({ code, recipe }: { code: string; recipe: Recipe }) {
         <button
           onClick={markCooked}
           disabled={busy}
-          className="mt-2 rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+          className="mt-2 rounded-full bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
         >
           {busy ? "Updating kitchen…" : "I cooked this"}
         </button>

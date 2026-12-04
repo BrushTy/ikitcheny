@@ -134,7 +134,7 @@ export default function ResetLinkCard({
                 type="button"
                 onClick={reset}
                 disabled={busy}
-                className="rounded-lg bg-black px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-full bg-black px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {busy ? "Resetting…" : "Reset link"}
               </button>

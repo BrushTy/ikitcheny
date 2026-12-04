@@ -15,7 +15,7 @@ export function HeroActions({ signedIn }: { signedIn: boolean }) {
       <div className="mt-1 flex flex-col items-start gap-3 lg:flex-row lg:items-center lg:gap-4">
         <Link
           href="/login?next=/"
-          className="rounded-lg bg-green-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-green-800 active:scale-95"
+          className="rounded-full bg-green-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-green-800 active:scale-95"
         >
           Create your kitchen
         </Link>
@@ -32,7 +32,7 @@ export function HeroActions({ signedIn }: { signedIn: boolean }) {
     <div className="mt-1 flex flex-col items-start gap-3 lg:flex-row lg:items-center lg:gap-4">
       <button
         onClick={() => window.dispatchEvent(new CustomEvent("ikitcheny:goto-create"))}
-        className="rounded-lg bg-green-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-green-800 active:scale-95"
+        className="rounded-full bg-green-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-green-800 active:scale-95"
       >
         Create your kitchen
       </button>
@@ -106,7 +106,7 @@ export default function HomeActions({ signedIn }: { signedIn: boolean }) {
             maxLength={80}
             className="rounded-lg border border-zinc-300 px-3 py-2.5"
           />
-          <button className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
+          <button className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
             Create your kitchen
           </button>
           <p className="text-xs text-zinc-500">
@@ -123,7 +123,7 @@ export default function HomeActions({ signedIn }: { signedIn: boolean }) {
           </p>
           <Link
             href="/login?next=/"
-            className="rounded-lg bg-green-700 px-4 py-3 text-center font-semibold text-white hover:bg-green-800"
+            className="rounded-full bg-green-700 px-4 py-3 text-center font-semibold text-white hover:bg-green-800"
           >
             Sign in to create your kitchen
           </Link>

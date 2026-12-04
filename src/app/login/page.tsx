@@ -9,6 +9,7 @@ import SignInForm from "@/features/account/components/SignInForm";
 import SignUpForm from "@/features/account/components/SignUpForm";
 import ForgotPasswordForm from "@/features/account/components/ForgotPasswordForm";
 import AppHeader from "@/components/AppHeader";
+import Image from "next/image";
 
 type Mode = "signin" | "signup";
 type Stage = "form" | "verify" | "forgot";
@@ -259,7 +260,7 @@ export default function LoginPage() {
           <p className="text-sm text-zinc-700">
             Signed in as <span className="font-semibold">{name}</span>
           </p>
-          <Link href="/" className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
+          <Link href="/" className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
             Go to your kitchens
           </Link>
           <button onClick={signOut} className="text-sm font-semibold text-zinc-500 underline">
@@ -315,7 +316,7 @@ export default function LoginPage() {
           <button
             onClick={resendLink}
             disabled={busy}
-            className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+            className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
           >
             {busy ? "Sending…" : "Resend link"}
           </button>
@@ -343,9 +344,16 @@ export default function LoginPage() {
     <>
       <AppHeader />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
-      <div className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="mt-2 text-3xl font-bold">
+      <div className="flex flex-col items-center text-center">
+        <Image
+          src="/brand/ikitcheny-logo-512.png"
+          alt="iKitcheny logo: a ginger-and-white cat in a chef hat sitting in a mixing bowl"
+          width={120}
+          height={120}
+          priority
+          className="h-[120px] w-[120px] rounded-full shadow-[0_8px_24px_rgba(74,46,31,0.16)]"
+        />
+        <h1 className="mt-4 font-heading text-3xl font-semibold">
           {mode === "signin" ? "Welcome back" : "Create your account"}
         </h1>
         <p className="mt-2 text-sm text-zinc-600">

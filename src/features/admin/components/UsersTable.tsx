@@ -86,7 +86,7 @@ export default function UsersTable({ users }: { users: AdminUserRow[] }) {
                             <button
                               type="submit"
                               disabled={pending || Boolean(result?.ok)}
-                              className="rounded-lg bg-green-700 px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
+                              className="rounded-full bg-green-700 px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
                             >
                               {pending ? "…" : "Save"}
                             </button>

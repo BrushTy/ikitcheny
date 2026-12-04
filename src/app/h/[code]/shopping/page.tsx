@@ -33,7 +33,7 @@ async function ShoppingList({ code }: { code: string }) {
         <header>
           {/* Shared with the house name on the kitchen page. */}
           <ViewTransition name="house-name" default="none">
-            <h1 className="text-2xl font-bold">{household.name}</h1>
+            <h1 className="font-heading text-2xl font-semibold">🛒 {household.name}</h1>
           </ViewTransition>
           <p className="mt-1 text-sm text-zinc-600">
             🛒 Shopping list · {toBuy.length} to buy · {bought.length} in the trolley
@@ -47,7 +47,7 @@ async function ShoppingList({ code }: { code: string }) {
 
           {toBuy.length === 0 && bought.length === 0 && (
             <p className="rounded-2xl bg-white p-6 text-center text-zinc-500 shadow-sm dark:bg-zinc-100">
-              Nothing on the list yet.
+              The shopping list is empty — add what you need! 🛒
             </p>
           )}
         </div>

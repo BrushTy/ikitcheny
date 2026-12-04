@@ -28,7 +28,7 @@ export default function RemoveFavouriteButton({ code, id, name }: { code: string
     >
       <input type="hidden" name="code" value={code} />
       <input type="hidden" name="id" value={id} />
-      <button disabled={busy} className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-60">
+      <button disabled={busy} className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-semibold text-white disabled:opacity-60">
         {busy ? "Removing…" : "Sure?"}
       </button>
       <button type="button" onClick={() => setConfirming(false)} className="rounded-lg bg-zinc-100 px-2 py-1 text-xs font-semibold text-zinc-600">

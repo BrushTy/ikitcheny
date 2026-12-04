@@ -31,7 +31,7 @@ async function Favourites({ code }: { code: string }) {
       <header>
         {/* Shared with the house name on the kitchen page. */}
         <ViewTransition name="house-name" default="none">
-          <h1 className="text-2xl font-bold">{household.name}</h1>
+          <h1 className="font-heading text-2xl font-semibold">⭐ {household.name}</h1>
         </ViewTransition>
         <p className="mt-1 text-sm text-zinc-600">★ Favourite meals · saved by the whole house, ready to cook again.</p>
       </header>

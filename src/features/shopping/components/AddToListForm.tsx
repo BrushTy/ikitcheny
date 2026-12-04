@@ -70,7 +70,7 @@ export default function AddToListForm({ code, myName }: { code: string; myName: 
         )}
         <button
           disabled={adding}
-          className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+          className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
         >
           {adding ? "Adding…" : "Add to list"}
         </button>

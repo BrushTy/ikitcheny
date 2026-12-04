@@ -66,7 +66,7 @@ export default function AdminMembersPanel({ houseId, members }: { houseId: strin
               <button
                 type="submit"
                 disabled={pending || Boolean(result?.ok)}
-                className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {pending ? "Adding…" : "Add to house"}
               </button>

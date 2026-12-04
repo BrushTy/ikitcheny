@@ -36,7 +36,7 @@ export default function HousesTable({ houses }: { houses: AdminHouseRow[] }) {
         <button
           type="button"
           onClick={() => setCreating((value) => !value)}
-          className="shrink-0 rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
+          className="shrink-0 rounded-full bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
         >
           {creating ? "Close" : "+ Create house"}
         </button>
@@ -82,7 +82,7 @@ export default function HousesTable({ houses }: { houses: AdminHouseRow[] }) {
               <button
                 type="submit"
                 disabled={pending || Boolean(result?.ok)}
-                className="rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+                className="rounded-full bg-green-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60"
               >
                 {pending ? "Creating…" : "Create house"}
               </button>
@@ -130,7 +130,7 @@ export default function HousesTable({ houses }: { houses: AdminHouseRow[] }) {
                             <button
                               type="submit"
                               disabled={pending || Boolean(result?.ok)}
-                              className="rounded-lg bg-green-700 px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
+                              className="rounded-full bg-green-700 px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
                             >
                               {pending ? "…" : "Save"}
                             </button>

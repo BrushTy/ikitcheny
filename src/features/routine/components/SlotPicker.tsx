@@ -28,7 +28,7 @@ function PickControls({ favourites }: { favourites: Fav[] }) {
       </select>
       <button
         disabled={pending}
-        className="shrink-0 rounded-lg bg-green-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+        className="shrink-0 rounded-full bg-green-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
       >
         {pending ? "…" : "Plan"}
       </button>

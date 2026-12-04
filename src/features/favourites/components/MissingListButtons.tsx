@@ -88,7 +88,7 @@ export function CookFavouriteButton({
     <button
       onClick={cook}
       disabled={busy}
-      className="rounded-lg bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+      className="rounded-full bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
       title={deductions.length < meal.ingredients.length ? "Some ingredients are missing; cooking will deduct what is in stock" : undefined}
     >
       {busy ? "Updating kitchen…" : "I cooked this"}

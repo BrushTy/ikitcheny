@@ -142,7 +142,7 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
           <button
             type="button"
             onClick={stopScan}
-            className="mt-6 shrink-0 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white"
+            className="mt-6 shrink-0 rounded-full bg-red-600 px-4 text-sm font-semibold text-white"
           >
             Stop
           </button>

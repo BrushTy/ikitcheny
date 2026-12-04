@@ -64,7 +64,7 @@ async function HouseMembers({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
         <header>
-          <h1 className="text-2xl font-bold">Members</h1>
+          <h1 className="font-heading text-2xl font-semibold">👥 Members</h1>
           <p className="mt-1 text-sm text-zinc-600">
             👥 Everyone in {household.name}. Only owners can change roles or remove people.
           </p>

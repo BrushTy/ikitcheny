@@ -69,7 +69,7 @@ export default function StatusStrip({
                 <button
                   onClick={() => run(() => import("@/features/household/actions").then((m) => m.deleteHousehold(code)), { goHome: true })}
                   disabled={busy}
-                  className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                  className="rounded-full bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
                 >
                   {busy ? "Deleting…" : "Yes, delete"}
                 </button>
@@ -96,7 +96,7 @@ export default function StatusStrip({
               <button
                 onClick={() => run(() => import("@/features/household/actions").then((m) => m.leaveHousehold(code)))}
                 disabled={busy}
-                className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                className="rounded-full bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
               >
                 {busy ? "Leaving…" : "Yes, leave"}
               </button>
@@ -134,7 +134,7 @@ export default function StatusStrip({
               <button
                 onClick={() => run(() => import("@/features/household/actions").then((m) => m.leaveHousehold(code)))}
                 disabled={busy}
-                className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                className="rounded-full bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
               >
                 {busy ? "Leaving…" : "Yes, leave"}
               </button>
@@ -176,7 +176,7 @@ export default function StatusStrip({
             <button
               onClick={() => run(() => import("@/features/household/actions").then((m) => m.joinHousehold(code)))}
               disabled={busy}
-              className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+              className="rounded-full bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
             >
               {busy ? "Joining…" : "Join this house"}
             </button>
@@ -184,7 +184,7 @@ export default function StatusStrip({
             <button
               onClick={() => run(() => import("@/features/household/actions").then((m) => m.claimHousehold(code)))}
               disabled={busy}
-              className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+              className="rounded-full bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
             >
               {busy ? "Claiming…" : "Claim this house"}
             </button>

@@ -96,7 +96,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
           {/* Same name as the house name on the shopping/favourites/routine
               pages: it stays put while the rest of the page crossfades. */}
           <ViewTransition name="house-name" default="none">
-            <h1 className="text-2xl font-bold">{household.name}</h1>
+            <h1 className="font-heading text-2xl font-semibold">🥕 {household.name}</h1>
           </ViewTransition>
           {/* One-line role badge: which standing the viewer has in this house. */}
           {(role === "owner" || role === "member") && (
@@ -182,7 +182,7 @@ async function Kitchen({ code, justScanned }: { code: string; justScanned: boole
             <LocationSections items={items} code={code} today={today} role={role} />
           ) : (
             <p className="rounded-2xl bg-white p-6 text-center text-zinc-500">
-              Nothing here yet. Add what&apos;s in your fridge above.
+              Your fridge is empty — time to go shopping! 🛒
             </p>
           )}
         </div>

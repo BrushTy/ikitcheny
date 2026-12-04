@@ -73,7 +73,7 @@ async function ConfirmContent({ searchParams }: Props) {
         <input type="hidden" name="token_hash" value={tokenHash} />
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="next" value={next} />
-        <button className="w-full rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60">
+        <button className="w-full rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60">
           {isRecovery ? "Continue" : "Confirm my email"}
         </button>
       </form>

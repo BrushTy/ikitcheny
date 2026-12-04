@@ -240,7 +240,7 @@ function SaveButton({ count }: { count: number }) {
   return (
     <button
       disabled={pending}
-      className="mt-3 w-full rounded-lg bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+      className="mt-3 w-full rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
     >
       {pending ? "Saving…" : `Add ${count} item${count === 1 ? "" : "s"} to kitchen`}
     </button>

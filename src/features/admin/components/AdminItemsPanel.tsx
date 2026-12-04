@@ -54,7 +54,7 @@ export default function AdminItemsPanel({ houseId, items }: { houseId: string; i
               <button
                 type="submit"
                 disabled={pending || Boolean(result?.ok)}
-                className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {pending ? "Adding…" : "Add item"}
               </button>
@@ -81,7 +81,7 @@ export default function AdminItemsPanel({ houseId, items }: { houseId: string; i
                       <button
                         type="submit"
                         disabled={pending || Boolean(result?.ok)}
-                        className="rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                        className="rounded-full bg-green-700 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
                       >
                         {pending ? "Saving…" : "Save"}
                       </button>

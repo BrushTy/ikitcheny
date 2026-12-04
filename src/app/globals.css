@@ -5,26 +5,63 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f6f7f4;
-  --foreground: #1c2024;
+  --background: #fbf6ec; /* cream paper */
+  --foreground: #4a2e1f; /* brown ink */
   color-scheme: light;
 }
 
-/* Dark mode: flip the meaning of the common light-mode utilities so every
-   card, badge and border adapts without per-component changes. Driven by
-   .dark on <html>, toggled by the theme button and persisted in
+/* Dark mode: "cosy kitchen at night" — warm espresso, never cold grey.
+   Driven by .dark on <html>, toggled by the theme button and persisted in
    localStorage ("ikitcheny:theme"). */
 .dark {
-  --background: #121417;
-  --foreground: #e6e8eb;
+  --background: #1c1410; /* espresso */
+  --foreground: #f3e9da; /* cream */
   color-scheme: dark;
+}
+
+/* ---- warm kitchen palette: override the zinc + green scales ----
+   The app was built with zinc-* (grey) and green-* (brand) utilities; we
+   re-point those scales at warm brown/cream and ginger so every card,
+   border and button warms up at once, light AND dark. */
+@theme {
+  /* zinc → warm brown/cream neutrals (light mode) */
+  --color-zinc-50: #faf4e8;
+  --color-zinc-100: #f6ecdc;
+  --color-zinc-200: #eadfcc;
+  --color-zinc-300: #dcc9af;
+  --color-zinc-400: #bfa189;
+  --color-zinc-500: #a2816b;
+  --color-zinc-600: #8a6f5c;
+  --color-zinc-700: #6f5645;
+  --color-zinc-800: #5a3f2f;
+  --color-zinc-900: #4a2e1f;
+  --color-zinc-950: #362117;
+
+  /* green → ginger primary (light mode) */
+  --color-green-50: #fbeee2;
+  --color-green-100: #f8ddc4;
+  --color-green-200: #f2c398;
+  --color-green-300: #eca96f;
+  --color-green-400: #e8924f;
+  --color-green-500: #e07b39;
+  --color-green-600: #d36e2d;
+  --color-green-700: #c9662a;
+  --color-green-800: #a95322;
+  --color-green-900: #87431c;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-nunito);
+  --font-mono: var(--font-mono-warm);
+  --font-heading: var(--font-fredoka);
+}
+
+/* Headings and the wordmark use Fredoka (the logo's rounded lettering). */
+h1, h2, h3, h4 {
+  font-family: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
+  letter-spacing: 0.01em;
 }
 
 body {
@@ -33,36 +70,52 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-/* ---- semantic remaps for dark mode (light mode uses Tailwind defaults) ---- */
-/* surfaces */
-.dark .bg-white { background-color: #1c1f23; }
-.dark .bg-zinc-50 { background-color: #22262b; }
-.dark .bg-zinc-100 { background-color: #2a2e33; }
-.dark .bg-orange-50 { background-color: #33241c; }
-.dark .bg-green-50 { background-color: #1d2b20; }
-.dark .bg-sky-50 { background-color: #182430; }
-.dark .bg-amber-50 { background-color: #2e2416; }
-.dark .bg-red-50 { background-color: #2e1c1c; }
-.dark .bg-amber-100 { background-color: #3a2d18; }
-.dark .bg-sky-100 { background-color: #1c2e3e; }
-.dark .bg-green-100 { background-color: #1e3226; }
+/* Very subtle "flour" texture on the paper background (light mode only,
+   ~3% opacity so it never hurts readability; respects reduced motion by
+   being static). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(#d9c6a5 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.14;
+}
+.dark body::before { opacity: 0.05; background-image: radial-gradient(#8a6f5c 1px, transparent 1px); }
+body > * { position: relative; z-index: 1; }
 
-/* text on light chips becomes light on dark chips */
-.dark .text-zinc-400 { color: #8b919a; }
-.dark .text-zinc-500 { color: #9aa0a8; }
-.dark .text-zinc-600 { color: #b6bbc2; }
-.dark .text-zinc-700 { color: #c9cdd3; }
-.dark .text-zinc-800 { color: #dfe2e6; }
-.dark .bg-zinc-200 { background-color: #2a2e33; }
-.dark .hover\:bg-zinc-300:hover { background-color: #33383e; }
-.dark .text-zinc-900 { color: #e6e8eb; }
-.dark .text-green-700 { color: #7fc99a; }
-.dark .text-green-800 { color: #8fd6a8; }
-.dark .text-green-900 { color: #a5e2bb; }
+/* ---- semantic remaps for dark mode (the cosy kitchen at night) ---- */
+/* surfaces: cards turn espresso/cocoa, never grey */
+.dark .bg-white { background-color: #261b15; }
+.dark .bg-zinc-50 { background-color: #261b15; }
+.dark .bg-zinc-100 { background-color: #2f231b; }
+.dark .bg-orange-50 { background-color: #2e1f14; }
+.dark .bg-green-50 { background-color: #2a1d12; }
+.dark .bg-sky-50 { background-color: #231d14; }
+.dark .bg-amber-50 { background-color: #2e2312; }
+.dark .bg-red-50 { background-color: #2e1a17; }
+.dark .bg-amber-100 { background-color: #3a2c15; }
+.dark .bg-sky-100 { background-color: #322a1d; }
+.dark .bg-green-100 { background-color: #3a2716; }
+
+/* text on dark cards becomes cream; the ginger scale brightens for AA */
+.dark .text-zinc-400 { color: #a08b78; }
+.dark .text-zinc-500 { color: #bfa893; }
+.dark .text-zinc-600 { color: #cbb69f; }
+.dark .text-zinc-700 { color: #ddc9b2; }
+.dark .text-zinc-800 { color: #ecdcc6; }
+.dark .bg-zinc-200 { background-color: #2f231b; }
+.dark .hover\:bg-zinc-300:hover { background-color: #3d2e24; }
+.dark .text-zinc-900 { color: #f3e9da; }
+.dark .text-green-700 { color: #f08c4a; }
+.dark .text-green-800 { color: #f5a262; }
+.dark .text-green-900 { color: #f8b478; }
 .dark .text-amber-800 { color: #e2b878; }
 .dark .text-amber-900 { color: #ecc98f; }
-.dark .text-sky-700 { color: #7cb8e8; }
-.dark .text-sky-900 { color: #9ccbf0; }
+.dark .text-sky-700 { color: #d8b98a; }
+.dark .text-sky-900 { color: #e8cda0; }
 .dark .text-red-600 { color: #f08a8a; }
 .dark .text-red-700 { color: #f0a0a0; }
 .dark .text-red-800 { color: #f4b3b3; }
@@ -70,41 +123,41 @@ body {
 .dark .text-orange-800 { color: #f4b888; }
 
 /* borders */
-.dark .border-zinc-200 { border-color: #33383e; }
-.dark .border-zinc-300 { border-color: #414750; }
+.dark .border-zinc-200 { border-color: #3d2e24; }
+.dark .border-zinc-300 { border-color: #4a382c; }
 .dark .border-amber-200 { border-color: #4a3d22; }
 .dark .border-amber-300 { border-color: #5c4a28; }
-.dark .border-sky-200 { border-color: #2b3f54; }
-.dark .border-green-300 { border-color: #2f5240; }
+.dark .border-sky-200 { border-color: #463926; }
+.dark .border-green-300 { border-color: #5c3f24; }
 
 /* tinted cards become dark surfaces too (amber favourites, sky shopping,
    green today's plan) with light body text for contrast */
-.dark .bg-amber-50 { background-color: #241d12; }
-.dark .bg-sky-50 { background-color: #16222e; }
-.dark .bg-green-50 { background-color: #17231a; }
+.dark .bg-amber-50 { background-color: #2e2312; }
+.dark .bg-sky-50 { background-color: #231d14; }
+.dark .bg-green-50 { background-color: #2a1d12; }
 .dark .text-amber-900 { color: #ecc98f; }
-.dark .text-sky-900 { color: #9ccbf0; }
-.dark .text-green-900 { color: #a5e2bb; }
+.dark .text-sky-900 { color: #e8cda0; }
+.dark .text-green-900 { color: #f8b478; }
 
 /* inputs inside tinted cards read better with dark surfaces + light text */
 .dark .bg-white input,
 .dark .bg-white select,
 .dark input.bg-white,
 .dark select.bg-white {
-  background-color: #22262b;
-  color: #e6e8eb;
-  border-color: #414750;
+  background-color: #2f231b;
+  color: #f3e9da;
+  border-color: #4a382c;
 }
-.dark input, .dark select, .dark textarea { color: #e6e8eb; }
-.dark input.border-zinc-300, .dark select.border-zinc-300 { border-color: #414750; }
+.dark input, .dark select, .dark textarea { color: #f3e9da; }
+.dark input.border-zinc-300, .dark select.border-zinc-300 { border-color: #4a382c; }
 /* placeholder text stays muted but readable */
-.dark input::placeholder, .dark textarea::placeholder { color: #8b919a; }
+.dark input::placeholder, .dark textarea::placeholder { color: #a08b78; }
 
 /* share popup on dark: link box, title and chips need explicit light text */
-.dark .share-link-box { background-color: transparent; color: #e6e8eb; border-color: #414750; }
-.dark .share-link-box:hover { background-color: #2a2e33; }
-.dark .share-chip { background-color: #33383e; color: #ffffff; border-color: #4a5158; font-weight: 600; }
-.dark .share-chip:hover { background-color: #3d444b; }
+.dark .share-link-box { background-color: transparent; color: #f3e9da; border-color: #4a382c; }
+.dark .share-link-box:hover { background-color: #2f231b; }
+.dark .share-chip { background-color: #3d2e24; color: #ffffff; border-color: #574334; font-weight: 600; }
+.dark .share-chip:hover { background-color: #4a382c; }
 
 /* ---- smooth navigation: view transitions (React <ViewTransition>) ---- */
 /* Let clicks through to the live page while the snapshot overlay is up. */
@@ -196,11 +249,11 @@ body {
   to { opacity: 0; transform: scale(0.97); }
 }
 
-/* Soft green ring on the card that was just added, fading away. */
+/* Soft ginger ring on the card that was just added, fading away. */
 .item-just-added { animation: 1.2s var(--vt-ease) both item-just-added-ring; }
 @keyframes item-just-added-ring {
-  0% { box-shadow: 0 0 0 3px rgb(34 197 94 / 0.45); }
-  100% { box-shadow: 0 0 0 3px rgb(34 197 94 / 0); }
+  0% { box-shadow: 0 0 0 3px rgb(224 123 57 / 0.45); }
+  100% { box-shadow: 0 0 0 3px rgb(224 123 57 / 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

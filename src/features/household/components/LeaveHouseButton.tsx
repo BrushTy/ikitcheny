@@ -36,7 +36,7 @@ export default function LeaveHouseButton({ code }: { code: string }) {
             <button
               onClick={leave}
               disabled={busy}
-              className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+              className="rounded-full bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
             >
               {busy ? "Leaving…" : "Yes, leave"}
             </button>

@@ -91,7 +91,7 @@ export default function AddItemForm({
       )}
       <button
         disabled={pending}
-        className="col-span-2 rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+        className="col-span-2 rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
       >
         {pending ? "Adding…" : "Add to kitchen"}
       </button>

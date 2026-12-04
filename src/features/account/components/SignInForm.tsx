@@ -48,7 +48,7 @@ export default function SignInForm({ pendingEmail, busy, showPw, setShowPw, sign
       </button>
       <button
         disabled={busy}
-        className="rounded-lg bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+        className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
       >
         {busy ? "Signing in…" : "Sign in"}
       </button>

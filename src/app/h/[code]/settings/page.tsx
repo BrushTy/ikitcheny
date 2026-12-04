@@ -67,7 +67,7 @@ async function HouseSettings({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
         <header>
-          <h1 className="text-2xl font-bold">House settings</h1>
+          <h1 className="font-heading text-2xl font-semibold">⚙️ House settings</h1>
           <p className="mt-1 text-sm text-zinc-600">
             ⚙️ Manage members, the invite link and security for {household.name}.
           </p>
