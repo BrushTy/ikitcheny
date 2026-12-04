@@ -79,13 +79,10 @@ export default function ScanGroceries({ code, myName }: { code: string; myName: 
     setDrafts((current) => current?.map((d) => (d.key === key ? { ...d, ...patch } : d)) ?? null);
   }
 
-  return (
-    <section ref={sectionRef} className="rounded-2xl bg-white p-4 shadow-sm">
-      <h2 className="font-semibold">New stock</h2>
-      <p className="mt-0.5 text-sm text-zinc-600">
-        Just bought groceries? Photograph them and we&apos;ll add them for you.
-      </p>
+  const hasResults = !!drafts && drafts.length > 0;
 
+  return (
+    <section ref={sectionRef} className="scroll-mt-24 rounded-2xl bg-white p-4 shadow-sm">
       <input
         ref={fileInputRef}
         type="file"
@@ -97,47 +94,77 @@ export default function ScanGroceries({ code, myName }: { code: string; myName: 
           e.target.value = ""; // allow re-choosing the same photo
         }}
       />
-      <div className="mt-3 flex gap-2">
-        <button
-          type="button"
-          disabled={scanning}
-          onClick={() => fileInputRef.current?.click()}
-          className="flex-1 rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
-        >
-          {scanning ? "Scanning…" : (
-            <span className="inline-flex items-center gap-2">
-              <Icon name="CAMERA" size={15} /> Take / choose photo
-            </span>
-          )}
-        </button>
-        {drafts && !scanning && (
-          <button
-            type="button"
-            onClick={() => {
-              setDrafts(null);
-              setPhoto(null);
-              setScanError(null);
-            }}
-            className="rounded-lg bg-zinc-100 px-3 py-2.5 text-sm font-semibold text-zinc-600"
-          >
-            Clear
-          </button>
-        )}
-      </div>
 
-      {photo && (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img src={photo} alt="Photo you took" className="mt-3 max-h-40 w-full rounded-xl object-cover" />
+      {hasResults && photo && !scanning ? (
+        // After a scan: a compact summary row (thumbnail + count + Scan again
+        // / Clear) instead of the big photo, so the found items start high up.
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo} alt="Photo you scanned" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+          <div className="min-w-0 flex-1">
+            <p className="whitespace-nowrap font-semibold">
+              Found {drafts.length} item{drafts.length === 1 ? "" : "s"}
+            </p>
+            <p className="hidden text-xs text-zinc-500 sm:block">Check them below, then add them to your kitchen.</p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+            >
+              <Icon name="CAMERA" size={13} /> Scan again
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDrafts(null);
+                setPhoto(null);
+                setScanError(null);
+              }}
+              className="rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-500 hover:bg-zinc-100"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <h2 className="font-semibold">New stock</h2>
+          <p className="mt-0.5 text-sm text-zinc-600">
+            Just bought groceries? Photograph them and we&apos;ll add them for you.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              disabled={scanning}
+              onClick={() => fileInputRef.current?.click()}
+              className="flex-1 rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+            >
+              {scanning ? "Scanning…" : (
+                <span className="inline-flex items-center gap-2">
+                  <Icon name="CAMERA" size={15} /> Take / choose photo
+                </span>
+              )}
+            </button>
+          </div>
+          {photo && (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={photo} alt="Photo you took" className="mt-3 max-h-40 w-full rounded-xl object-cover" />
+          )}
+        </>
       )}
 
       {scanError && <p className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{scanError}</p>}
 
-      {drafts && drafts.length > 0 && (
+      {hasResults && (
         <ConfirmForm code={code} myName={myName} drafts={drafts} onRemove={(key) => setDrafts((current) => current?.filter((d) => d.key !== key) ?? null)} onUpdate={updateDraft} />
       )}
     </section>
   );
 }
+
+const fieldClass = "w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm";
 
 function ConfirmForm({
   code,
@@ -154,40 +181,44 @@ function ConfirmForm({
   onUpdate: (key: string, patch: Partial<Draft>) => void;
 }) {
   return (
-    <form action={addScannedItems} className="mt-4 border-t border-zinc-200 pt-4">
-      <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-500">
-        Check what we found — edit anything wrong
-      </h3>
+    <form action={addScannedItems} className="mt-4 border-t border-zinc-200 pt-3">
       <input type="hidden" name="code" value={code} />
       {myName ? (
-        <div>
-          <input
-            name="added_by"
-            maxLength={40}
-            defaultValue={myName}
-            readOnly
-            aria-label="Your name"
-            className="mt-2 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-500"
-          />
-          <p className="mt-1 text-xs text-zinc-500">Added as {myName}</p>
-        </div>
+        // Signed in: one short line instead of a read-only box.
+        <>
+          <input type="hidden" name="added_by" value={myName} />
+          <p className="text-xs text-zinc-500">
+            Adding as <span className="font-semibold text-zinc-700">{myName}</span> · edit anything that looks wrong
+          </p>
+        </>
       ) : (
-        <input name="added_by" maxLength={40} placeholder="Your name (optional)" className="mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm" />
+        <input name="added_by" maxLength={40} placeholder="Your name (optional)" aria-label="Your name" className={fieldClass} />
       )}
-      <ul className="mt-2 flex flex-col gap-3">
+      <ul className="mt-2 flex flex-col gap-2">
         {drafts.map((draft, index) => (
-          <li key={draft.key} className="rounded-xl bg-zinc-50 p-3">
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                name={`name${index}`}
-                value={draft.name}
-                maxLength={80}
-                required
-                placeholder="Name"
-                aria-label="Item name"
-                className="col-span-2 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
-                onChange={(e) => onUpdate(draft.key, { name: e.target.value })}
-              />
+          <li key={draft.key} className="relative rounded-xl bg-zinc-50 p-2.5">
+            {/* Small ✕ in the corner instead of a "Remove this item" link. */}
+            <button
+              type="button"
+              onClick={() => onRemove(draft.key)}
+              aria-label={`Remove ${draft.name || "this item"}`}
+              title="Remove"
+              className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full text-zinc-400 hover:bg-red-50 hover:text-red-700"
+            >
+              <Icon name="X" size={14} />
+            </button>
+            <input
+              name={`name${index}`}
+              value={draft.name}
+              maxLength={80}
+              required
+              placeholder="Name"
+              aria-label="Item name"
+              className={`${fieldClass} pr-9 font-semibold`}
+              onChange={(e) => onUpdate(draft.key, { name: e.target.value })}
+            />
+            {/* Quantity, unit, spot and expiry share one row on wider screens. */}
+            <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-[0.7fr_0.8fr_1fr_1.3fr]">
               <input
                 name={`quantity${index}`}
                 type="number"
@@ -195,7 +226,7 @@ function ConfirmForm({
                 step="any"
                 value={draft.quantity}
                 aria-label="Quantity"
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                className={fieldClass}
                 onChange={(e) => onUpdate(draft.key, { quantity: Number(e.target.value) })}
               />
               <input
@@ -204,14 +235,14 @@ function ConfirmForm({
                 maxLength={20}
                 placeholder="Unit"
                 aria-label="Unit"
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                className={fieldClass}
                 onChange={(e) => onUpdate(draft.key, { unit: e.target.value })}
               />
               <select
                 name={`location${index}`}
                 value={draft.location}
                 aria-label="Where it's kept"
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                className={fieldClass}
                 onChange={(e) => onUpdate(draft.key, { location: e.target.value })}
               >
                 {LOCATIONS.map((location) => (
@@ -225,17 +256,18 @@ function ConfirmForm({
                 type="date"
                 value={draft.expiresOn}
                 aria-label="Expiry date"
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                className={fieldClass}
                 onChange={(e) => onUpdate(draft.key, { expiresOn: e.target.value })}
               />
             </div>
-            <button type="button" onClick={() => onRemove(draft.key)} className="mt-2 text-xs font-semibold text-red-700 underline">
-              Remove this item
-            </button>
           </li>
         ))}
       </ul>
-      <SaveButton count={drafts.length} />
+      {/* Pinned to the bottom of the screen while the list scrolls, so the
+          save button is always in reach. */}
+      <div className="sticky bottom-0 z-10 -mx-4 -mb-4 mt-3 rounded-b-2xl bg-white px-4 pb-4 pt-3 shadow-[0_-10px_16px_-12px_rgba(69,45,30,0.35)]">
+        <SaveButton count={drafts.length} />
+      </div>
     </form>
   );
 }
@@ -245,7 +277,7 @@ function SaveButton({ count }: { count: number }) {
   return (
     <button
       disabled={pending}
-      className="mt-3 w-full rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+      className="w-full rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
     >
       {pending ? "Saving…" : `Add ${count} item${count === 1 ? "" : "s"} to kitchen`}
     </button>

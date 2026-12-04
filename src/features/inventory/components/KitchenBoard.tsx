@@ -647,10 +647,12 @@ function ScanDialog({
     >
       <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
         <div
-          className="w-full max-w-[500px] rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
+          className="w-full max-w-[500px] rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)] sm:max-w-[640px]"
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="flex items-start justify-between gap-4">
+          {/* Title + close stay pinned at the top while a long scan result
+              scrolls underneath, so closing never needs a scroll back up. */}
+          <div className="sticky top-0 z-10 -mx-6 -mt-6 flex items-start justify-between gap-4 rounded-t-[20px] bg-paper px-6 pb-3 pt-6">
             <div>
               <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A little help from Miso</p>
               <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Let&apos;s welcome your groceries.</h2>
@@ -664,7 +666,7 @@ function ScanDialog({
               <Icon name="X" size={15} />
             </button>
           </div>
-          <div className="mt-4">
+          <div className="mt-1">
             <ScanGroceries code={code} myName={myName} />
           </div>
         </div>
