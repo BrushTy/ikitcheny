@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, use, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
@@ -22,8 +23,19 @@ export function HouseTopbar({
   housesPromise: Promise<HouseSwitcherHouse[]>;
 }) {
   const [open, setOpen] = useState(false);
+  // Phone: tapping the house name opens a "Switch house" bottom sheet.
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!phoneOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setPhoneOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [phoneOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -73,11 +85,30 @@ export function HouseTopbar({
             </>
           )}
         </p>
-        {/* Mobile brand */}
-        <Link href={`/h/${current.code}`} className="flex items-center gap-2 font-heading text-xl font-extrabold text-cocoa max-[780px]:flex lg:hidden">
-          <Icon name="CHEF" size={20} />
-          iKitcheny
-        </Link>
+        {/* Mobile brand: the house name, so it's always clear which house
+            you're in. Tapping it opens the house switcher (the desktop
+            switcher chip is hidden on phones). */}
+        <button
+          type="button"
+          onClick={() => setPhoneOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={phoneOpen}
+          aria-label={`${current.name}. Switch house`}
+          className="flex min-w-0 items-center gap-2 text-left text-cocoa max-[780px]:flex lg:hidden"
+        >
+          <Icon name="CHEF" size={20} className="shrink-0" />
+          <span className="min-w-0">
+            <span className="flex min-w-0 items-center gap-1">
+              <span className="truncate font-heading text-lg font-extrabold leading-tight">{current.name}</span>
+              <span className="shrink-0 rotate-90 text-zinc-400">
+                <Icon name="CHEVRON" size={13} />
+              </span>
+            </span>
+            <span className="block text-[0.5625rem] font-extrabold uppercase tracking-[0.14em] text-zinc-400">
+              iKitcheny · tap to switch
+            </span>
+          </span>
+        </button>
 
         <div className="flex items-center gap-3">
           {/* Search icon → My kitchen with the search box focused */}
@@ -133,20 +164,50 @@ export function HouseTopbar({
           </div>
         </div>
       </div>
+      {/* Rendered into <body>: the header's backdrop blur would otherwise
+          trap this fixed sheet inside the 60px bar. */}
+      {phoneOpen &&
+        createPortal(
+        <>
+          <div className="fixed inset-0 z-[60] bg-black/40 lg:hidden" onClick={() => setPhoneOpen(false)} aria-hidden="true" />
+          <div
+            role="dialog"
+            aria-label="Switch house"
+            className="fixed inset-x-0 bottom-0 z-[61] rounded-t-3xl border-t border-line-warm bg-paper px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-4 shadow-[0_-10px_40px_rgba(69,45,30,0.18)] lg:hidden"
+          >
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200" aria-hidden="true" />
+            <p className="px-1 pb-2 font-heading text-lg font-bold text-cocoa">Switch house</p>
+            <div className="grid">
+              <Suspense fallback={<SwitcherSkeleton />}>
+                <SwitcherList housesPromise={housesPromise} onPick={() => setPhoneOpen(false)} />
+              </Suspense>
+            </div>
+            <Link
+              href="/"
+              onClick={() => setPhoneOpen(false)}
+              className="mt-2 flex h-11 items-center gap-3 rounded-xl border-t border-zinc-200 px-3 pt-1 text-sm font-bold text-cocoa-soft hover:bg-cream"
+            >
+              <Icon name="PLUS" size={18} /> Create or join another house
+            </Link>
+          </div>
+        </>,
+          document.body,
+        )}
     </header>
   );
 }
 
 
-/** The streamed house list inside the switcher dropdown. */
-async function SwitcherList({
+/** The streamed house list inside the switcher dropdown. Reads the promise
+ * with use() (client components can't be async). */
+function SwitcherList({
   housesPromise,
   onPick,
 }: {
   housesPromise: Promise<HouseSwitcherHouse[]>;
   onPick: () => void;
 }) {
-  const houses = await housesPromise;
+  const houses = use(housesPromise);
   return (
     <>
       {houses.map((house) => (

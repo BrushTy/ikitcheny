@@ -165,62 +165,50 @@ export default function KitchenBoard({
     spot === "all"
       ? "Everything in your kitchen"
       : spot === "soon"
-        ? "A little extra love"
-        : `Your ${spotLabel(spot).toLowerCase()}`;
+        ? "Use these soon"
+        : `In your ${spotLabel(spot).toLowerCase()}`;
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Count chips */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-        {[
-          { key: "all", label: "All", icon: "CHECKLIST" as const, value: counts.all },
-          { key: "fridge", label: "Fridge", icon: "FRIDGE" as const, value: counts.fridge },
-          { key: "freezer", label: "Freezer", icon: "SNOW" as const, value: counts.freezer },
-          { key: "pantry", label: "Pantry", icon: "PANTRY" as const, value: counts.pantry },
-          { key: "soon", label: "Use soon", icon: "CLOCK" as const, value: counts.soon },
-        ].map((chip) => (
-          <button
-            key={chip.key}
-            type="button"
-            onClick={() => applySpot(chip.key)}
-            className={`flex flex-col gap-0.5 rounded-[13px] border p-2.5 text-left transition ${
-              spot === chip.key
-                ? "border-[#eee3d7] bg-paper text-terracotta shadow-[0_2px_8px_rgba(107,74,59,0.035)]"
-                : "border-transparent bg-paper-2 text-cocoa-soft hover:bg-zinc-50"
-            }`}
-          >
-            <span className="flex items-center gap-1.5 text-[0.625rem] font-bold">
-              <Icon name={chip.icon} size={14} /> {chip.label}
-            </span>
-            <span className="font-heading text-xl font-bold text-cocoa">{chip.value}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Toolbar: filter tabs + search */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1">
-          {([
-            { key: "all", label: "All ingredients", icon: "CHECKLIST" as const },
-            ...SPOTS.map((s) => ({ key: s.key, label: s.label, icon: s.icon })),
-            { key: "soon", label: "Use soon", icon: "CLOCK" as const },
-          ] as const).map((tab) => (
+      {/* One row of filter chips with counts (it used to be 5 big count boxes
+          plus a second row of filter tabs doing the same job), then search.
+          On phones the chips scroll sideways instead of wrapping. */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="group"
+          aria-label="Show"
+          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+        >
+          {[
+            { key: "all", label: "All", icon: "CHECKLIST" as const, value: counts.all },
+            { key: "fridge", label: "Fridge", icon: "FRIDGE" as const, value: counts.fridge },
+            { key: "freezer", label: "Freezer", icon: "SNOW" as const, value: counts.freezer },
+            { key: "pantry", label: "Pantry", icon: "PANTRY" as const, value: counts.pantry },
+            { key: "soon", label: "Use soon", icon: "CLOCK" as const, value: counts.soon },
+          ].map((chip) => (
             <button
-              key={tab.key}
+              key={chip.key}
               type="button"
-              onClick={() => applySpot(tab.key)}
-              aria-pressed={spot === tab.key}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition ${
-                spot === tab.key
-                  ? "border border-zinc-200 bg-paper text-terracotta shadow-[0_2px_8px_rgba(107,74,59,0.035)]"
-                  : "border border-transparent text-cocoa-soft hover:bg-zinc-50"
+              onClick={() => applySpot(chip.key)}
+              aria-pressed={spot === chip.key}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition ${
+                spot === chip.key
+                  ? "border-transparent bg-caramel text-paper shadow-[0_2px_8px_rgba(107,74,59,0.08)]"
+                  : "border-line-warm bg-paper text-cocoa-soft hover:bg-zinc-50"
               }`}
             >
-              {"icon" in tab && <Icon name={tab.icon} size={13} />} {tab.label}
+              <Icon name={chip.icon} size={14} /> {chip.label}
+              <span
+                className={`rounded-full px-1.5 text-[0.6875rem] font-extrabold ${
+                  spot === chip.key ? "bg-white/25" : chip.key === "soon" && chip.value > 0 ? "bg-[#fbf0d4] text-[#a37c2e]" : "bg-zinc-100 text-zinc-500"
+                }`}
+              >
+                {chip.value}
+              </span>
             </button>
           ))}
         </div>
-        <label className="flex h-[34px] items-center gap-2 rounded-[10px] border border-line-warm bg-paper px-2.5 text-cocoa-soft">
+        <label className="flex h-[38px] items-center gap-2 rounded-xl border border-line-warm bg-paper px-3 text-cocoa-soft sm:h-[34px]">
           <Icon name="SEARCH" size={14} />
           <span className="sr-only">Find an ingredient</span>
           <input
@@ -230,7 +218,7 @@ export default function KitchenBoard({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Find an ingredient…"
-            className="w-36 bg-transparent text-xs outline-none placeholder:text-zinc-400 sm:w-44"
+            className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-zinc-400 sm:w-44 sm:text-xs"
           />
         </label>
       </div>
@@ -239,7 +227,7 @@ export default function KitchenBoard({
       <div className="flex items-baseline justify-between">
         <h2 className="font-heading text-[1.0625rem] font-bold text-zinc-700">{groupTitle}</h2>
         <span className="text-xs text-zinc-500">
-          {filtered.length} {filtered.length === 1 ? "ingredient" : "ingredients"} in this little space
+          {filtered.length} {filtered.length === 1 ? "item" : "items"}
         </span>
       </div>
 

@@ -9,8 +9,8 @@ import { PublicAppFooter } from "@/components/PublicAppFooter";
 import HomeActions, { HeroActions } from "@/components/HomeActions";
 import { getSignedInUser } from "@/database/auth-server";
 
-/** Homepage: hero → Your houses (signed in) → How it works → Features →
- * create form and the minimised join form. Guests see the same tour, with a
+/** Homepage: hero → Your houses (signed in) → create form + join form →
+ * How it works → Features. Guests see the same tour, with a
  * sign-in prompt in place of the create form — house links still work for
  * them. The hero buttons dispatch window events that HomeActions (client)
  * listens for to scroll/focus/expand. */
@@ -57,7 +57,20 @@ export default function Home() {
           </Suspense>
         )}
 
-        {/* 3. How it works */}
+        {/* 3. Create a house (or sign-in prompt) + join with a link/code, right
+            under the hero so new visitors don't have to scroll past the tour
+            to get started. */}
+        {isConfigured() ? (
+          <Suspense fallback={null}>
+            <section id="create" className="scroll-mt-20 flex flex-col gap-8">
+              <ActionsSection />
+            </section>
+          </Suspense>
+        ) : (
+          <SetupNotice />
+        )}
+
+        {/* 4. How it works */}
         <section id="how-it-works" aria-labelledby="how-title" className="flex flex-col gap-4">
           <h2 id="how-title" className="flex items-center gap-2 font-heading text-xl font-semibold lg:text-2xl">
             <Icon name="COOK" size={22} className="text-terracotta" /> How it works
@@ -84,7 +97,7 @@ export default function Home() {
           </ol>
         </section>
 
-        {/* 4. Features */}
+        {/* 5. Features */}
         <section id="features" aria-labelledby="features-title" className="flex flex-col gap-4">
           <h2 id="features-title" className="flex items-center gap-2 font-heading text-xl font-semibold lg:text-2xl">
             <Icon name="BASKET" size={22} className="text-terracotta" /> Features
@@ -99,16 +112,6 @@ export default function Home() {
           </ul>
         </section>
 
-        {/* 5 & 6. Create form (or sign-in prompt) and the minimised join form. */}
-        {isConfigured() ? (
-          <Suspense fallback={null}>
-            <section id="create" className="scroll-mt-20 flex flex-col gap-8">
-              <ActionsSection />
-            </section>
-          </Suspense>
-        ) : (
-          <SetupNotice />
-        )}
       </main>
       <PublicAppFooter />
     </>

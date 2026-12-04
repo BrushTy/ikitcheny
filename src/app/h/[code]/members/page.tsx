@@ -8,7 +8,7 @@ import LeaveHouseButton from "@/features/household/components/LeaveHouseButton";
 import JoinHouseCard from "@/features/household/components/JoinHouseCard";
 import { getMainOwnerId } from "@/features/household/actions";
 import { MembersSkeleton } from "@/features/household/components/PageSkeletons";
-import { getHousehold } from "@/database/queries";
+import { getHousehold, getMemberCount } from "@/database/queries";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
 
 export default function HouseMembersPage({ params }: PageProps<"/h/[code]/members">) {
@@ -46,6 +46,7 @@ async function HouseMembers({ code }: { code: string }) {
           <p className="mt-1 text-sm text-zinc-500">Join {household.name} to see who&apos;s in the house.</p>
         </header>
         <JoinHouseCard
+          memberCount={await getMemberCount(household.id)}
           code={code}
           houseName={household.name}
           signedIn={roleLevel === "outsider"}

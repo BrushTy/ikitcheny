@@ -10,17 +10,21 @@ import { NavPendingMarker } from "@/components/TopProgress";
 import ThemeToggle from "@/components/ThemeToggle";
 
 /** Showcase-style phone bottom nav (<760px): Home, Kitchen, Recipes,
- * Shopping, More. "More" opens a bottom sheet with Favourites, Routine,
- * Members, House settings (owners only), All my houses, Settings,
- * theme toggle and Sign out. Respects safe-area insets. */
+ * Shopping, More. "More" opens a bottom sheet in two clear parts:
+ *  - This house (named): Favourites, Routine, Members, House settings (owners)
+ *  - Your account: Your houses, Account settings, Theme, Sign out — or, for
+ *    guests, Sign in + Theme (no "Sign out" when nobody is signed in).
+ * Respects safe-area insets. */
 export function HouseBottomNav({
   code,
   isOwner,
   houseName,
+  signedIn,
 }: {
   code: string;
   isOwner: boolean;
   houseName: string;
+  signedIn: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -72,9 +76,8 @@ export function HouseBottomNav({
           className="fixed inset-x-0 bottom-0 z-[56] rounded-t-3xl border-t border-line-warm bg-paper px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-4 shadow-[0_-10px_40px_rgba(69,45,30,0.18)] lg:hidden"
         >
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200" aria-hidden="true" />
-          <p className="px-1 pb-1 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
-            Your collection & house
-          </p>
+          <p className="px-1 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">This house</p>
+          <p className="truncate px-1 pb-1.5 font-heading text-lg font-bold text-cocoa">{houseName}</p>
           <div className="grid">
             {moreItems.map((item) => (
               <Link
@@ -90,32 +93,46 @@ export function HouseBottomNav({
               </Link>
             ))}
           </div>
-          <p className="px-1 pb-1 pt-3 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
-            {houseName}
+          <p className="mt-2 border-t border-zinc-200 px-1 pb-1 pt-3 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            Your account
           </p>
           <div className="grid">
-            <Link
-              href="/"
-              onClick={() => setSheetOpen(false)}
-              className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-cocoa-soft hover:bg-cream"
-            >
-              <Icon name="HOME" size={18} /> All my houses
-            </Link>
-            <Link
-              href="/account"
-              onClick={() => setSheetOpen(false)}
-              className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-cocoa-soft hover:bg-cream"
-            >
-              <Icon name="SETTINGS" size={18} /> Settings
-            </Link>
+            {signedIn ? (
+              <>
+                <Link
+                  href="/"
+                  onClick={() => setSheetOpen(false)}
+                  className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-cocoa-soft hover:bg-cream"
+                >
+                  <Icon name="HOME" size={18} /> Your houses
+                </Link>
+                <Link
+                  href="/account"
+                  onClick={() => setSheetOpen(false)}
+                  className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-cocoa-soft hover:bg-cream"
+                >
+                  <Icon name="USER" size={18} /> Account settings
+                </Link>
+              </>
+            ) : (
+              <Link
+                href={`/login?next=${encodeURIComponent(pathname)}`}
+                onClick={() => setSheetOpen(false)}
+                className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-terracotta hover:bg-cream"
+              >
+                <Icon name="USER" size={18} /> Sign in
+              </Link>
+            )}
             <ThemeToggle variant="row" />
-            <button
-              type="button"
-              onClick={signOut}
-              className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-cocoa-soft hover:bg-cream"
-            >
-              <Icon name="LOGOUT" size={18} /> Sign out
-            </button>
+            {signedIn && (
+              <button
+                type="button"
+                onClick={signOut}
+                className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-cocoa-soft hover:bg-cream"
+              >
+                <Icon name="LOGOUT" size={18} /> Sign out
+              </button>
+            )}
           </div>
         </div>
       )}

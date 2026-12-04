@@ -4,7 +4,7 @@ import Image from "next/image";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
-import { getActiveItems, getHousehold } from "@/database/queries";
+import { getActiveItems, getHousehold, getMemberCount } from "@/database/queries";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
 import { freshness, freshnessLabel, todayISO } from "@/lib/dates";
 import { getFavourites } from "@/features/favourites/actions";
@@ -92,16 +92,17 @@ async function HomeDashboard({ code }: { code: string }) {
   const favourites = await getFavourites(code).catch(() => []);
 
   const counts = [
-    { key: "fridge", icon: "FRIDGE" as const, label: "In the fridge", value: fridge, sub: "fresh & ready", href: `/h/${code}/kitchen?spot=fridge` },
-    { key: "freezer", icon: "SNOW" as const, label: "In the freezer", value: freezer, sub: "keeping cool", href: `/h/${code}/kitchen?spot=freezer` },
-    { key: "pantry", icon: "PANTRY" as const, label: "In the pantry", value: pantry, sub: "cupboard favourites", href: `/h/${code}/kitchen?spot=pantry` },
-    { key: "soon", icon: "CLOCK" as const, label: "Use these soon", value: useSoon.length, sub: "let's save them", href: `/h/${code}/kitchen?spot=soon` },
+    { key: "fridge", icon: "FRIDGE" as const, label: "In the fridge", short: "Fridge", value: fridge, href: `/h/${code}/kitchen?spot=fridge` },
+    { key: "freezer", icon: "SNOW" as const, label: "In the freezer", short: "Freezer", value: freezer, href: `/h/${code}/kitchen?spot=freezer` },
+    { key: "pantry", icon: "PANTRY" as const, label: "In the pantry", short: "Pantry", value: pantry, href: `/h/${code}/kitchen?spot=pantry` },
+    { key: "soon", icon: "CLOCK" as const, label: "Use these soon", short: "Use soon", value: useSoon.length, href: `/h/${code}/kitchen?spot=soon` },
   ];
 
+  // The three main things people come here to do, shown first as big tiles.
   const quickActions = [
-    { href: `/h/${code}/kitchen?add=1`, icon: "PLUS" as const, title: "Add new groceries", text: "Keep your kitchen up to date", tone: "bg-peach-soft text-terracotta" },
-    { href: `/h/${code}/kitchen?scan=1`, icon: "SCAN" as const, title: "Scan a grocery photo", text: "Let Miso help recognise your items", tone: "bg-sage-pale text-sky-700" },
-    { href: `/h/${code}/recipes`, icon: "COOK" as const, title: "Find something to cook", text: "Lovely ideas from what you have", tone: "bg-[#fbf0d6] text-[#b79041]" },
+    { href: `/h/${code}/kitchen?add=1`, icon: "PLUS" as const, title: "Add groceries", tone: "bg-peach-soft text-terracotta" },
+    { href: `/h/${code}/kitchen?scan=1`, icon: "SCAN" as const, title: "Scan a photo", tone: "bg-sage-pale text-sky-700" },
+    { href: `/h/${code}/recipes`, icon: "COOK" as const, title: "Get recipe ideas", tone: "bg-[#fbf0d6] text-[#b79041]" },
   ];
 
   return (
@@ -117,7 +118,7 @@ async function HomeDashboard({ code }: { code: string }) {
               Good {timeOfDay}
               {firstName ? `, ${firstName}` : ""}!
             </h1>
-            <p className="mt-1.5 text-sm text-zinc-500">Your kitchen is looking lovely. What shall we make today?</p>
+            <p className="mt-1.5 text-sm text-zinc-500">What would you like to do?</p>
           </div>
           <div className="hidden shrink-0 items-center gap-2 rounded-full border border-line-warm bg-paper px-3 py-2 text-[0.625rem] font-extrabold text-zinc-500 sm:flex">
             <Image
@@ -132,11 +133,103 @@ async function HomeDashboard({ code }: { code: string }) {
         </header>
 
         {!membership && (
-          <JoinHouseCard code={code} houseName={household.name} signedIn={!!user} hasOwner={hasOwner} returnTo={`/h/${code}`} />
+          <JoinHouseCard
+            code={code}
+            houseName={household.name}
+            signedIn={!!user}
+            hasOwner={hasOwner}
+            memberCount={await getMemberCount(household.id)}
+            returnTo={`/h/${code}`}
+          />
         )}
 
-        {/* Inspiration hero: today's planned meal wins over the generic one */}
-        <section className="grid overflow-hidden rounded-[22px] border border-[#f0dcc3] bg-[#f6e4ce] shadow-[0_8px_24px_rgba(120,78,44,0.045)] sm:grid-cols-[1.05fr_.95fr] dark:border-zinc-200 dark:bg-zinc-100">
+        {/* 1. What do you want to do? Three big, clear actions first. */}
+        <section aria-label="Quick actions" className="grid grid-cols-3 gap-2.5">
+          {quickActions.map((action) => (
+            <Link
+              key={action.title}
+              href={action.href}
+              className="flex flex-col items-center gap-2 rounded-[18px] border border-line-warm bg-paper px-2 py-4 text-center shadow-[0_5px_18px_rgba(107,74,59,0.035)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_38px_rgba(107,74,59,0.075)] sm:flex-row sm:px-4 sm:text-left"
+            >
+              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${action.tone}`}>
+                <Icon name={action.icon} size={22} />
+              </span>
+              <strong className="text-xs font-extrabold leading-tight text-cocoa sm:text-sm">{action.title}</strong>
+            </Link>
+          ))}
+        </section>
+
+        {/* 2. Use these soon: the most useful info on the page. */}
+        <section className="rounded-[18px] border border-line-warm bg-paper p-4 shadow-[0_5px_18px_rgba(107,74,59,0.025)] sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
+              <Icon name="CLOCK" size={18} className="text-terracotta" /> Use these soon
+              {useSoon.length > 0 && (
+                <span className="rounded-full bg-[#fbf0d4] px-2 py-0.5 text-xs font-extrabold text-[#a37c2e]">{useSoon.length}</span>
+              )}
+            </h2>
+            <Link href={`/h/${code}/kitchen?spot=soon`} className="text-xs font-extrabold text-terracotta hover:underline">
+              See all →
+            </Link>
+          </div>
+          <div className="mt-3">
+            <div className="grid gap-1.5">
+              {soonest.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-zinc-300 p-3 text-sm text-zinc-500">
+                  Nothing is about to expire. Nice!
+                </p>
+              ) : (
+                soonest.map((item) => {
+                  const state = freshness(item.expires_on, today);
+                  const pill =
+                    state === "expired"
+                      ? "bg-[#f8e3df] text-[#a84e43]"
+                      : state === "today" || state === "soon"
+                        ? "bg-[#fbf0d4] text-[#a37c2e]"
+                        : "bg-sage-pale text-sky-700";
+                  return (
+                    <div key={item.id} className="flex items-center gap-2.5 rounded-xl bg-paper-2 px-2.5 py-2">
+                      <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-[#f7eadb] text-[#a77c5c]">
+                        <Icon name={ingredientIcon(item.name, item.location)} size={18} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <strong className="block truncate text-sm text-cocoa">{item.name}</strong>
+                        <small className="mt-0.5 block text-xs text-zinc-500">
+                          {item.location === "fridge" ? "Fridge" : item.location === "freezer" ? "Freezer" : "Pantry"} ·{" "}
+                          {Number(item.quantity)}
+                          {item.unit ? ` ${item.unit}` : ""}
+                        </small>
+                      </div>
+                      <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[0.6875rem] font-extrabold ${pill}`}>
+                        {freshnessLabel(item.expires_on, today)}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Kitchen at a glance: one compact row, each opens My kitchen filtered. */}
+        <section aria-label="Your kitchen at a glance" className="grid grid-cols-4 gap-2">
+          {counts.map((count) => (
+            <Link
+              key={count.key}
+              href={count.href}
+              title={count.label}
+              className={`flex flex-col items-center gap-1 rounded-2xl px-1 py-3 text-center transition hover:-translate-y-0.5 ${TONE_CLASSES[toneFor(count.key)]}`}
+            >
+              <Icon name={count.icon} size={16} />
+              <span className="font-heading text-xl font-bold leading-none text-cocoa">{count.value}</span>
+              <span className="text-[0.625rem] font-bold leading-tight text-zinc-600">{count.short}</span>
+            </Link>
+          ))}
+        </section>
+
+        {/* Inspiration hero: today's planned meal wins over the generic one.
+            On phones it only shows when there's a meal planned for today. */}
+        <section className={`${todaysMeal ? "grid" : "hidden sm:grid"} overflow-hidden rounded-[22px] border border-[#f0dcc3] bg-[#f6e4ce] shadow-[0_8px_24px_rgba(120,78,44,0.045)] sm:grid-cols-[1.05fr_.95fr] dark:border-zinc-200 dark:bg-zinc-100`}>
           <div className="p-7 lg:p-8">
             <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-[#a8754e] dark:text-caramel">
               ✦ A little inspiration for today
@@ -185,147 +278,11 @@ async function HomeDashboard({ code }: { code: string }) {
           </div>
         </section>
 
-        {/* Storage counts */}
-        <section>
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
-                A quick little check-in
-              </p>
-              <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Your kitchen at a glance</h2>
-            </div>
-            <Link href={`/h/${code}/kitchen`} className="px-1 pb-0.5 text-xs font-extrabold text-terracotta hover:underline">
-              See all ingredients →
-            </Link>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {counts.map((count) => (
-              <Link
-                key={count.key}
-                href={count.href}
-                className={`relative flex flex-col gap-1.5 rounded-2xl border border-transparent p-4 transition hover:-translate-y-0.5 hover:shadow-[0_12px_38px_rgba(107,74,59,0.075)] ${TONE_CLASSES[toneFor(count.key)]}`}
-              >
-                <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/60">
-                  <Icon name={count.icon} size={16} />
-                </span>
-                <span className="text-[0.625rem] font-bold text-zinc-600">{count.label}</span>
-                <span className="font-heading text-3xl font-bold leading-none text-cocoa">{count.value}</span>
-                <span className="text-[0.625rem] text-zinc-500">{count.sub}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Reminder + quick actions */}
-        <div className="grid gap-3.5 lg:grid-cols-[1.2fr_.95fr]">
-          <section className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A gentle reminder</p>
-                <h2 className="mt-0.5 font-heading text-lg font-bold text-cocoa">Use a little, waste a little less.</h2>
-              </div>
-              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-sage-pale text-sky-700">
-                <Icon name="SPROUT" size={18} />
-              </span>
-            </div>
-            <p className="mb-3 mt-1.5 text-xs text-zinc-500">
-              These ingredients would love to be part of your next meal.
-            </p>
-            <div className="grid gap-1.5">
-              {soonest.length === 0 ? (
-                <div className="flex items-center gap-3 rounded-xl border border-dashed border-zinc-300 p-3">
-                  <Image
-                    src="/showcase/miso-app-icon.jpg"
-                    alt="Miso the kitchen cat"
-                    width={44}
-                    height={44}
-                    className="h-11 w-11 rounded-xl object-cover"
-                  />
-                  <p className="font-accent text-sm text-zinc-500">
-                    Everything looks lovely! Nothing needs saving today.
-                  </p>
-                </div>
-              ) : (
-                soonest.map((item) => {
-                  const state = freshness(item.expires_on, today);
-                  const pill =
-                    state === "expired"
-                      ? "bg-[#f8e3df] text-[#a84e43]"
-                      : state === "today" || state === "soon"
-                        ? "bg-[#fbf0d4] text-[#a37c2e]"
-                        : "bg-sage-pale text-sky-700";
-                  return (
-                    <div key={item.id} className="flex items-center gap-2.5 rounded-xl bg-paper-2 px-2.5 py-2">
-                      <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] bg-[#f7eadb] text-[#a77c5c]">
-                        <Icon name={ingredientIcon(item.name, item.location)} size={18} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <strong className="block truncate text-sm text-cocoa">{item.name}</strong>
-                        <small className="mt-0.5 block text-xs text-zinc-500">
-                          {item.location === "fridge" ? "Fridge" : item.location === "freezer" ? "Freezer" : "Pantry"} ·{" "}
-                          {Number(item.quantity)}
-                          {item.unit ? ` ${item.unit}` : ""}
-                        </small>
-                      </div>
-                      <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[0.6875rem] font-extrabold ${pill}`}>
-                        {freshnessLabel(item.expires_on, today)}
-                      </span>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-            <Link
-              href={`/h/${code}/kitchen`}
-              className="mt-2 inline-block px-1 text-xs font-extrabold text-terracotta hover:underline"
-            >
-              Take a look at your kitchen →
-            </Link>
-          </section>
-
-          <section className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
-                  Make yourself at home
-                </p>
-                <h2 className="mt-0.5 font-heading text-lg font-bold text-cocoa">Little things, made easy.</h2>
-              </div>
-              <span className="grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-peach-soft text-terracotta">
-                <Icon name="SPARKLES" size={18} />
-              </span>
-            </div>
-            <div className="mt-2 grid">
-              {quickActions.map((action) => (
-                <Link
-                  key={action.title}
-                  href={action.href}
-                  className="flex items-center gap-2.5 border-t border-zinc-100 px-0.5 py-2.5 text-sm transition first:border-t-0 hover:bg-cream"
-                >
-                  <span className={`grid h-[34px] w-[34px] shrink-0 place-items-center rounded-xl ${action.tone}`}>
-                    <Icon name={action.icon} size={17} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <strong className="block font-bold text-cocoa">{action.title}</strong>
-                    <small className="mt-0.5 block text-xs text-zinc-500">{action.text}</small>
-                  </span>
-                  <span className="text-zinc-400">
-                    <Icon name="CHEVRON" size={14} />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </div>
-
         {/* Favourites */}
         <section>
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
-                A little something to look forward to
-              </p>
-              <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Picked for your kitchen</h2>
+              <h2 className="font-heading text-xl font-bold text-cocoa">Your favourite recipes</h2>
             </div>
             <Link href={`/h/${code}/recipes`} className="px-1 pb-0.5 text-xs font-extrabold text-terracotta hover:underline">
               Explore all recipes →
@@ -366,20 +323,6 @@ async function HomeDashboard({ code }: { code: string }) {
             </div>
           )}
         </section>
-
-        {/* Quote strip */}
-        <div className="flex items-center gap-2.5 rounded-[13px] bg-zinc-50 px-4 py-3 text-sm text-zinc-500">
-          <span aria-hidden="true" className="text-lg text-terracotta">
-            ♡
-          </span>
-          <span>
-            <strong className="font-bold text-cocoa">A happy kitchen isn&apos;t about having everything.</strong>{" "}
-            <span className="font-accent">It&apos;s about making something lovely with what you have.</span>
-          </span>
-          <span aria-hidden="true" className="ml-auto text-lg text-sage">
-            ✿
-          </span>
-        </div>
 
         {/* Quiet role notice (slim line, not a banner) */}
         {membership && (

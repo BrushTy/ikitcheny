@@ -93,6 +93,18 @@ export async function requireHousehold(formData: FormData): Promise<Household> {
   return household;
 }
 
+/** How many people (owners + members) belong to a household. Shown on the
+ * Join card so someone who just scanned the QR can recognise the house.
+ * cache() dedupes repeated reads within one request. */
+export const getMemberCount = cache(async function getMemberCount(householdId: string): Promise<number> {
+  const { count, error } = await db()
+    .from("household_members")
+    .select("user_id", { count: "exact", head: true })
+    .eq("household_id", householdId);
+  if (error) return 0;
+  return count ?? 0;
+});
+
 /** Items still in the kitchen, soonest expiry first (undated items last).
  * cache() dedupes repeated reads within one request. */
 export const getActiveItems = cache(async function getActiveItems(

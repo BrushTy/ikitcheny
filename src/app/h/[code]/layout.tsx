@@ -75,7 +75,7 @@ async function HouseShell({
         </div>
         <PublicAppFooter />
       </div>
-      <HouseBottomNav code={code} isOwner={isOwner} houseName={household.name} />
+      <HouseBottomNav code={code} isOwner={isOwner} houseName={household.name} signedIn={!!user} />
 
     </ToastProvider>
   );

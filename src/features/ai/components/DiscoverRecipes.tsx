@@ -47,7 +47,6 @@ type Props = {
  * heart-to-favourite and a detail dialog with ingredients + numbered steps.
  * All AI calls and actions are the existing ones. */
 export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoRun }: Props) {
-  const toast = useToast();
   const [meal, setMeal] = useState<Meal>("any");
   const [onlyHave, setOnlyHave] = useState(false);
   const [nonce, setNonce] = useState(0);
@@ -69,35 +68,77 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Hero banner */}
-      <section className="flex items-center justify-between gap-6 overflow-hidden rounded-[20px] border border-[#efddc7] bg-[#f5e4cf] p-6 max-sm:flex-col sm:min-h-[180px] sm:p-8 dark:border-zinc-200 dark:bg-zinc-100">
-        <div className="min-w-0">
-          <span className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-[#a97952] dark:text-caramel">
-            Your kitchen, your little cookbook
-          </span>
-          <h2 className="mt-2.5 font-heading text-[1.625rem] font-bold leading-none text-cocoa sm:text-3xl">
-            Open the fridge.
-            <br />
-            <span className="font-accent text-terracotta">Find a favourite.</span>
+      {/* One clear panel: pick a meal, optionally "only what I have", then one
+          big button. (It used to be a hero banner with a text-looking toggle
+          and a small separate button, so it wasn't clear what to press.) */}
+      <section className="flex gap-6 overflow-hidden rounded-[20px] border border-[#efddc7] bg-[#f5e4cf] p-5 sm:p-7 dark:border-zinc-200 dark:bg-zinc-100">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-heading text-xl font-bold leading-tight text-cocoa sm:text-2xl">
+            Recipe ideas from <span className="font-accent text-terracotta">your kitchen</span>
           </h2>
-          <p className="mt-2 max-w-[260px] text-xs text-zinc-500">
-            Discover recipes that start with the ingredients you already have.
-          </p>
+          <p className="mt-1 text-xs text-zinc-500">Miso suggests dishes using what you already have, soonest-to-expire first.</p>
+
+          <p className="mt-4 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-500">Which meal?</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Meal">
+            {MEALS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={meal === option}
+                onClick={() => setMeal(option)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                  meal === option
+                    ? "border-transparent bg-cocoa text-paper"
+                    : "border-[#e6cfb3] bg-paper text-cocoa-soft hover:bg-zinc-50 dark:border-zinc-200"
+                }`}
+              >
+                {MEAL_LABELS[option]}
+              </button>
+            ))}
+          </div>
+
+          {/* A real on/off switch instead of a button that looked like text. */}
           <button
             type="button"
-            onClick={() => {
-              setOnlyHave((value) => !value);
-              toast(onlyHave ? "Showing every idea." : "Strict pantry mode on — only what you have.");
-            }}
-            aria-pressed={onlyHave}
-            className={`mt-3 inline-flex min-h-[35px] items-center gap-2 rounded-xl px-3.5 text-xs font-extrabold transition ${
-              onlyHave ? "bg-cocoa text-paper hover:bg-[#56382d]" : "bg-paper text-cocoa hover:bg-zinc-50"
-            }`}
+            role="switch"
+            aria-checked={onlyHave}
+            onClick={() => setOnlyHave((value) => !value)}
+            className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl bg-paper/70 px-3 py-2.5 text-left transition hover:bg-paper dark:bg-[#3d2e24] dark:hover:bg-[#46352a]"
           >
-            <Icon name="SPARKLES" size={14} /> {onlyHave ? "Showing exact matches" : "Use what I have"}
+            <span>
+              <span className="block text-sm font-bold text-cocoa">Only use what I have</span>
+              <span className="block text-xs text-zinc-500">
+                {onlyHave ? "No extra ingredients will be added." : "Off: recipes may need a few extra things."}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={`relative h-6 w-11 shrink-0 rounded-full transition ${onlyHave ? "bg-caramel" : "bg-zinc-300"}`}
+            >
+              <span
+                className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${onlyHave ? "left-[22px]" : "left-0.5"}`}
+              />
+            </span>
           </button>
+
+          <form
+            className="mt-4"
+            action={() => {
+              setNonce((n) => n + 1);
+              startTransition(() => formAction(new FormData()));
+            }}
+          >
+            <button
+              disabled={pending}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-green-600 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-green-700 disabled:opacity-60 sm:w-auto"
+            >
+              <Icon name="SPARKLES" size={16} />
+              {pending ? "Thinking…" : recipes ? "Get new ideas" : "Get recipe ideas"}
+            </button>
+          </form>
         </div>
-        <div className="relative hidden shrink-0 sm:block">
+        <div className="relative hidden shrink-0 self-center sm:block">
           <Image
             src="/showcase/miso-app-icon.jpg"
             alt="Miso the chef cat"
@@ -105,46 +146,8 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
             height={120}
             className="rotate-3 rounded-[26px] border-4 border-[#fff4e4] object-cover shadow-[0_10px_22px_rgba(108,71,46,0.12)] dark:border-zinc-200"
           />
-          <span aria-hidden="true" className="absolute -left-4 top-4 text-2xl text-[#d9954e]">✿</span>
-          <span aria-hidden="true" className="absolute -right-1 bottom-4 text-xl text-[#d9954e]">✦</span>
         </div>
       </section>
-
-      {/* Filter chips */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1" role="radiogroup" aria-label="Meal">
-          {MEALS.map((option) => (
-            <button
-              key={option}
-              type="button"
-              role="radio"
-              aria-checked={meal === option}
-              onClick={() => setMeal(option)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition ${
-                meal === option
-                  ? "border border-zinc-200 bg-paper text-terracotta shadow-[0_2px_8px_rgba(107,74,59,0.035)]"
-                  : "border border-transparent text-cocoa-soft hover:bg-zinc-50"
-              }`}
-            >
-              {MEAL_LABELS[option]}
-            </button>
-          ))}
-        </div>
-        <form
-          action={() => {
-            setNonce((n) => n + 1);
-            startTransition(() => formAction(new FormData()));
-          }}
-        >
-          <button
-            disabled={pending}
-            className="inline-flex items-center gap-2 rounded-full bg-green-600 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-green-700 disabled:opacity-60"
-          >
-            <Icon name="SPARKLES" size={14} />
-            {pending ? "Thinking…" : recipes ? "New ideas" : "Give me recipe ideas"}
-          </button>
-        </form>
-      </div>
 
       {/* States */}
       {error && (

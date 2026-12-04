@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getActiveItems, getHousehold } from "@/database/queries";
+import { getActiveItems, getHousehold, getMemberCount } from "@/database/queries";
 import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-server";
 import { getKitchenPrefs } from "@/lib/getKitchenPrefs";
 import { addDays, todayISO } from "@/lib/dates";
@@ -60,6 +60,7 @@ async function Kitchen({ code }: { code: string }) {
           who were already signed in. */}
       {(role === "outsider" || role === "guest") && (
         <JoinHouseCard
+          memberCount={await getMemberCount(household.id)}
           code={code}
           houseName={household.name}
           signedIn={role === "outsider"}
