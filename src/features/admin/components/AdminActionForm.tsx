@@ -1,0 +1,33 @@
+"use client";
+
+import { useActionState } from "react";
+import type { AdminActionResult } from "@/features/admin/actions";
+
+type State = AdminActionResult | null;
+
+/** Wraps an admin server action for useActionState: submits the form and
+ * surfaces the action's success/error result as inline text. The render
+ * prop receives [pending, result] so callers can disable buttons. */
+export function AdminActionForm({
+  action,
+  children,
+  className = "",
+  successText = "Done.",
+}: {
+  action: (formData: FormData) => Promise<AdminActionResult>;
+  children: (state: { pending: boolean; result: State }) => React.ReactNode;
+  className?: string;
+  successText?: string;
+}) {
+  const [result, formAction, pending] = useActionState<State, FormData>(
+    async (_prev: State, formData: FormData) => (await action(formData)) as State,
+    null,
+  );
+  return (
+    <form action={formAction} className={className}>
+      {children({ pending, result })}
+      {result?.ok && <p className="mt-1 text-xs font-medium text-green-700">{successText}</p>}
+      {!result?.ok && result?.error && <p className="mt-1 text-xs font-medium text-red-700">{result.error}</p>}
+    </form>
+  );
+}

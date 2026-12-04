@@ -65,18 +65,18 @@ export async function getAdminHouse(id: string) {
         .order("created_at", { ascending: true }),
       db()
         .from("items")
-        .select("name, quantity, unit, location, expires_on, added_by")
+        .select("id, name, quantity, unit, location, expires_on, added_by")
         .eq("household_id", house.id)
         .eq("status", "active")
         .order("expires_on", { ascending: true, nullsFirst: false }),
       db()
         .from("shopping_list")
-        .select("name, added_by, bought")
+        .select("id, name, added_by, bought")
         .eq("household_id", house.id)
         .order("bought", { ascending: true }),
       db()
         .from("favourite_meals")
-        .select("name, added_by, steps")
+        .select("id, name, added_by, steps")
         .eq("household_id", house.id),
       db()
         .from("meal_routine")
@@ -114,6 +114,7 @@ export async function getAdminHouse(id: string) {
     },
     members: members.map((member) => ({ ...member, isMainOwner: member.userId === mainOwnerId })),
     items: (items ?? []).map((item) => ({
+      id: item.id as string,
       name: item.name as string,
       quantity: Number(item.quantity),
       unit: (item.unit as string | null) ?? "",
@@ -122,11 +123,13 @@ export async function getAdminHouse(id: string) {
       addedBy: (item.added_by as string | null) ?? "",
     })),
     shopping: (shopping ?? []).map((entry) => ({
+      id: entry.id as string,
       name: entry.name as string,
       addedBy: (entry.added_by as string | null) ?? "",
       bought: Boolean(entry.bought),
     })),
     favourites: (favourites ?? []).map((meal) => ({
+      id: meal.id as string,
       name: meal.name as string,
       addedBy: (meal.added_by as string | null) ?? "",
       steps: (meal.steps as string[] | null) ?? [],

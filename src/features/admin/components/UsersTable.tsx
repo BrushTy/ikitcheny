@@ -3,11 +3,16 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { AdminUserRow } from "@/features/admin/queries";
+import { adminUpdateUserName, adminDeleteUser } from "@/features/admin/actions";
+import { AdminActionForm } from "./AdminActionForm";
+import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 
-/** Users table with a name/email search box. Rows link to the user detail
+/** Users table with a name/email search box, inline display-name editing and
+ * account deletion (typed-name confirmation). Rows link to the user detail
  * page. Scrolls sideways inside its own container on narrow screens. */
 export default function UsersTable({ users }: { users: AdminUserRow[] }) {
   const [query, setQuery] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return users;
@@ -35,7 +40,7 @@ export default function UsersTable({ users }: { users: AdminUserRow[] }) {
         </p>
       ) : (
         <div className="overflow-x-auto rounded-2xl bg-white shadow-sm dark:bg-zinc-100">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
               <tr className="border-b border-zinc-200 text-xs uppercase tracking-wider text-zinc-500 dark:border-zinc-200">
                 <th className="px-4 py-3 font-semibold">Name</th>
@@ -44,21 +49,80 @@ export default function UsersTable({ users }: { users: AdminUserRow[] }) {
                 <th className="px-4 py-3 font-semibold">Created</th>
                 <th className="px-4 py-3 font-semibold">Last sign-in</th>
                 <th className="px-4 py-3 font-semibold">Houses</th>
+                <th className="px-4 py-3 font-semibold">Manage</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((user) => (
                 <tr key={user.id} className="border-b border-zinc-100 last:border-0 dark:border-zinc-200">
                   <td className="px-4 py-3 font-medium">
-                    <Link href={`/admin/users/${user.id}`} className="text-green-700 underline underline-offset-2">
-                      {user.name}
-                    </Link>
+                    {editingId === user.id ? (
+                      <AdminActionForm
+                        action={adminUpdateUserName}
+                        className="flex items-center gap-1"
+                        successText="Name saved."
+                      >
+                        {({ pending, result }) => (
+                          <>
+                            <input
+                              name="userId"
+                              type="hidden"
+                              value={user.id}
+                            />
+                            <input
+                              name="name"
+                              defaultValue={user.name}
+                              maxLength={60}
+                              className="w-32 rounded-lg border border-zinc-300 px-2 py-1 text-sm dark:bg-transparent"
+                            />
+                            <button
+                              type="submit"
+                              disabled={pending || Boolean(result?.ok)}
+                              className="rounded-lg bg-green-700 px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
+                            >
+                              {pending ? "…" : "Save"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingId(null)}
+                              className="rounded-lg px-1.5 py-1 text-xs font-semibold text-zinc-500"
+                            >
+                              ✕
+                            </button>
+                          </>
+                        )}
+                      </AdminActionForm>
+                    ) : (
+                      <>
+                        <Link href={`/admin/users/${user.id}`} className="text-green-700 underline underline-offset-2">
+                          {user.name}
+                        </Link>
+                        <button
+                          onClick={() => setEditingId(user.id)}
+                          aria-label={`Edit name of ${user.name}`}
+                          className="ml-1.5 rounded px-1 text-xs text-zinc-400 hover:text-zinc-600"
+                          title="Edit display name"
+                        >
+                          ✎
+                        </button>
+                      </>
+                    )}
                   </td>
                   <td className="max-w-52 truncate px-4 py-3 text-zinc-600">{user.email}</td>
                   <td className="px-4 py-3 text-zinc-600">{user.provider === "google" ? "Google" : "Email"}</td>
                   <td className="px-4 py-3 text-zinc-600">{formatDate(user.createdAt)}</td>
                   <td className="px-4 py-3 text-zinc-600">{formatDate(user.lastSignInAt)}</td>
                   <td className="px-4 py-3 text-zinc-600">{user.houseCount}</td>
+                  <td className="px-4 py-3">
+                    <ConfirmDeleteDialog
+                      triggerLabel="Delete"
+                      title="Delete this account?"
+                      description={`This permanently deletes the account ${user.email} and removes all of its house memberships.`}
+                      typedName={user.name}
+                      action={adminDeleteUser}
+                      hiddenFields={{ userId: user.id }}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>

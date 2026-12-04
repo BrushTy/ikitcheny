@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getAdminUsers } from "@/features/admin/queries";
 import UsersTable from "@/features/admin/components/UsersTable";
 import AdminTableSkeleton from "@/features/admin/components/AdminTableSkeleton";
@@ -14,6 +15,8 @@ export default function AdminUsersPage() {
 }
 
 async function Users() {
+  // Per-request data (session + timestamps); stop prerendering first.
+  await connection();
   await requireAdmin();
   let users;
   try {

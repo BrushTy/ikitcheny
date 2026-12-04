@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8 lg:px-8">
         <header>
           <h1 className="text-2xl font-bold">Developer admin</h1>
-          <p className="mt-1 text-sm text-zinc-600">Read-only view of all iKitcheny data.</p>
+          <p className="mt-1 text-sm text-zinc-600">Manage all iKitcheny users and houses. Changes are live.</p>
         </header>
         <AdminNav />
         {children}

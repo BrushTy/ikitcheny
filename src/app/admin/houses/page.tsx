@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getAdminHouses } from "@/features/admin/queries";
 import HousesTable from "@/features/admin/components/HousesTable";
 import AdminTableSkeleton from "@/features/admin/components/AdminTableSkeleton";
@@ -14,6 +15,8 @@ export default function AdminHousesPage() {
 }
 
 async function Houses() {
+  // Per-request data (session + timestamps); stop prerendering first.
+  await connection();
   await requireAdmin();
   let houses;
   try {
