@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getShoppingList, getHousehold } from "@/database/queries";
+import { getShoppingList, getHousehold, getRestockSuggestions } from "@/database/queries";
 import { getSignedInUser, getDisplayName } from "@/database/auth-server";
 import ShoppingBoard from "@/features/shopping/components/ShoppingBoard";
 import { ShoppingSkeleton, ShoppingBasketSkeleton } from "@/features/household/components/PageSkeletons";
@@ -22,7 +22,11 @@ async function ShoppingList({ code }: { code: string }) {
   const household = await getHousehold(code);
   if (!household) notFound();
 
-  const [entries, user] = await Promise.all([getShoppingList(household.id), getSignedInUser()]);
+  const [entries, suggestions, user] = await Promise.all([
+    getShoppingList(household.id),
+    getRestockSuggestions(household.id),
+    getSignedInUser(),
+  ]);
   const myName = user ? getDisplayName(user) : null;
 
   return (
@@ -39,6 +43,7 @@ async function ShoppingList({ code }: { code: string }) {
           key={entries.map((entry) => `${entry.id}:${entry.bought ? 1 : 0}`).join("|")}
           code={code}
           entries={entries}
+          suggestions={suggestions}
           myName={myName}
         />
       </Suspense>

@@ -26,7 +26,8 @@ async function Favourites({ code }: { code: string }) {
   if (!household) notFound();
 
   const [favourites, items] = await Promise.all([getFavourites(code), getActiveItems(household.id)]);
-  const byId = new Map(items.map((item) => [item.id, item]));
+  // Out-of-stock items (quantity 0) count as missing.
+  const byId = new Map(items.filter((item) => item.quantity > 0).map((item) => [item.id, item]));
 
   const rows = favourites.map((meal) => ({
     meal,

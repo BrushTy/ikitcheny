@@ -190,28 +190,17 @@ export async function cookRecipe(input: {
       continue;
     }
 
+    // Atomic, never below zero. At zero the item stays as "Out of stock" so
+    // it can be suggested for the basket.
     const left = Number(current.quantity) - amount;
-    if (left > 0) {
-      const { error } = await db()
-        .from("items")
-        .update({ quantity: left })
-        .eq("id", current.id)
-        .eq("household_id", household.id)
-        .eq("status", "active");
-      if (error) throw new Error(`Could not update item: ${error.message}`);
-    } else {
-      // The items table requires quantity > 0, so finishing only changes status.
-      const { error } = await db()
-        .from("items")
-        .update({ status: "used", finished_at: new Date().toISOString() })
-        .eq("id", current.id)
-        .eq("household_id", household.id)
-        .eq("status", "active");
-      if (error) throw new Error(`Could not update item: ${error.message}`);
-      const shortfall = Math.abs(left);
-      if (shortfall > 0) {
-        missing.push({ name: d.name, quantity: shortfall, unit: current.unit ?? d.unit });
-      }
+    const { error } = await db().rpc("adjust_item_quantity", {
+      p_item: current.id,
+      p_household: household.id, // never touch another household's items
+      p_delta: -amount,
+    });
+    if (error) throw new Error(`Could not update item: ${error.message}`);
+    if (left < 0) {
+      missing.push({ name: d.name, quantity: Math.abs(left), unit: current.unit ?? d.unit });
     }
   }
   refresh();

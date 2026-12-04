@@ -26,7 +26,9 @@ async function Recipes({ code }: { code: string }) {
   const household = await getHousehold(code);
   if (!household) notFound();
 
-  const items = await getActiveItems(household.id);
+  // Out-of-stock items (quantity 0) stay listed in the kitchen but are not
+  // food you can cook with.
+  const items = (await getActiveItems(household.id)).filter((item) => item.quantity > 0);
   const today = todayISO();
   const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
   const expiringFirst = useSoon.map(

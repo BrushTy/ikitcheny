@@ -10,6 +10,7 @@ import { freshness, freshnessLabel } from "@/lib/dates";
 import ScanGroceries from "@/features/ai/components/ScanGroceries";
 import { useEscapeClose } from "@/components/useEscapeClose";
 import { ingredientIcon } from "@/lib/ingredientIcon";
+import { stockLevel, UNIT_SUGGESTIONS, type StockLevel } from "@/lib/stock";
 
 export type BoardItem = {
   id: string;
@@ -18,6 +19,14 @@ export type BoardItem = {
   unit: string | null;
   location: string;
   expires_on: string | null;
+  low_stock_at?: number | null;
+  price?: number | null;
+};
+
+const STOCK_BADGE: Record<StockLevel, { label: string; tone: string }> = {
+  in: { label: "In stock", tone: "bg-sage-pale text-sky-700" },
+  low: { label: "Low stock", tone: "bg-[#fbf0d4] text-[#a37c2e] dark:bg-[#3d3220] dark:text-[#e2b968]" },
+  out: { label: "Out of stock", tone: "bg-[#f8e3df] text-[#a84e43] dark:bg-[#3d2620] dark:text-[#e59a8c]" },
 };
 
 type Role = "guest" | "member" | "owner" | "outsider";
@@ -112,7 +121,8 @@ export default function KitchenBoard({
     const soon = initialItems.filter((item) =>
       ["expired", "today", "soon"].includes(freshness(item.expires_on, today)),
     ).length;
-    return { all: initialItems.length, fridge, freezer, pantry, soon };
+    const low = initialItems.filter((item) => stockLevel(item) !== "in").length;
+    return { all: initialItems.length, fridge, freezer, pantry, soon, low };
   }, [initialItems, today]);
 
   const filtered = useMemo(() => {
@@ -122,15 +132,23 @@ export default function KitchenBoard({
         spot === "all" ||
         (spot === "soon"
           ? ["expired", "today", "soon"].includes(freshness(item.expires_on, today))
-          : item.location === spot);
+          : spot === "low"
+            ? stockLevel(item) !== "in"
+            : item.location === spot);
       return matchesSpot && (!needle || item.name.toLowerCase().includes(needle));
     });
   }, [initialItems, spot, query, today]);
 
   async function changeQty(item: BoardItem, delta: number) {
     try {
-      await changeQuantityById(code, item.id, delta);
-      toast(delta > 0 ? "Kitchen quantity updated." : "One little portion used.");
+      const left = await changeQuantityById(code, item.id, delta);
+      toast(
+        left === 0
+          ? `${item.name} is out of stock. Miso will suggest it for your basket.`
+          : delta > 0
+            ? "Kitchen quantity updated."
+            : "One little portion used.",
+      );
       router.refresh();
     } catch {
       toast("Couldn't update the quantity. Try again.");
@@ -166,7 +184,9 @@ export default function KitchenBoard({
       ? "Everything in your kitchen"
       : spot === "soon"
         ? "Use these soon"
-        : `In your ${spotLabel(spot).toLowerCase()}`;
+        : spot === "low"
+          ? "Running low or out of stock"
+          : `In your ${spotLabel(spot).toLowerCase()}`;
 
   return (
     <div className="flex flex-col gap-5">
@@ -185,6 +205,7 @@ export default function KitchenBoard({
             { key: "freezer", label: "Freezer", icon: "SNOW" as const, value: counts.freezer },
             { key: "pantry", label: "Pantry", icon: "PANTRY" as const, value: counts.pantry },
             { key: "soon", label: "Use soon", icon: "CLOCK" as const, value: counts.soon },
+            { key: "low", label: "Low stock", icon: "BASKET" as const, value: counts.low },
           ].map((chip) => (
             <button
               key={chip.key}
@@ -200,7 +221,7 @@ export default function KitchenBoard({
               <Icon name={chip.icon} size={14} /> {chip.label}
               <span
                 className={`rounded-full px-1.5 text-[0.6875rem] font-extrabold ${
-                  spot === chip.key ? "bg-white/25" : chip.key === "soon" && chip.value > 0 ? "bg-[#fbf0d4] text-[#a37c2e]" : "bg-zinc-100 text-zinc-500"
+                  spot === chip.key ? "bg-white/25" : (chip.key === "soon" || chip.key === "low") && chip.value > 0 ? "bg-[#fbf0d4] text-[#a37c2e]" : "bg-zinc-100 text-zinc-500"
                 }`}
               >
                 {chip.value}
@@ -255,6 +276,7 @@ export default function KitchenBoard({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((item) => {
             const state = freshness(item.expires_on, today);
+            const stock = stockLevel(item);
             const expiryTone =
               state === "expired"
                 ? "text-[#b85e51]"
@@ -299,13 +321,13 @@ export default function KitchenBoard({
                     </div>
                   )}
                 </div>
-                <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5">
+                <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 dark:border-[#3d2e24]">
                   <strong className="text-xs text-[#6f5645]">
                     {Number(item.quantity)}
                     {item.unit ? ` ${item.unit}` : ""}
                   </strong>
-                  <span className="rounded-full bg-zinc-50 px-2 py-1 text-[0.625rem] font-bold text-zinc-500">
-                    {spotLabel(item.location)}
+                  <span className={`rounded-full px-2 py-1 text-[0.625rem] font-bold ${STOCK_BADGE[stock].tone}`}>
+                    {STOCK_BADGE[stock].label}
                   </span>
                 </div>
                 <div className="mt-2.5 flex items-center justify-between">
@@ -316,10 +338,11 @@ export default function KitchenBoard({
                     <span className="flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => changeQty(item, -1)}
+                        onClick={() => changeQty(item, -Math.min(1, Number(item.quantity)))}
+                        disabled={stock === "out"}
                         aria-label={`Use one ${item.name}`}
                         title="Use one"
-                        className="grid h-[23px] min-w-[23px] place-items-center rounded-md border border-zinc-200 bg-paper-2 text-zinc-500 hover:bg-[#f9ead8]"
+                        className="grid h-[23px] min-w-[23px] place-items-center rounded-md border border-zinc-200 bg-paper-2 text-zinc-500 hover:bg-[#f9ead8] disabled:opacity-40 dark:hover:bg-[#3d2e24]"
                       >
                         −
                       </button>
@@ -328,7 +351,7 @@ export default function KitchenBoard({
                         onClick={() => changeQty(item, 1)}
                         aria-label={`Add one ${item.name}`}
                         title="Add one"
-                        className="grid h-[23px] min-w-[23px] place-items-center rounded-md border border-zinc-200 bg-paper-2 text-zinc-500 hover:bg-[#f9ead8]"
+                        className="grid h-[23px] min-w-[23px] place-items-center rounded-md border border-zinc-200 bg-paper-2 text-zinc-500 hover:bg-[#f9ead8] dark:hover:bg-[#3d2e24]"
                       >
                         +
                       </button>
@@ -429,11 +452,51 @@ function ItemFields({ item, defaultExpiry }: { item?: BoardItem | null; defaultE
       </label>
       <label className={fieldLabel}>
         Quantity
-        <input name="quantity" type="number" min="0.5" step="0.5" defaultValue={item ? Number(item.quantity) : 1} className={fieldInput} />
+        <input
+          name="quantity"
+          type="number"
+          inputMode="decimal"
+          min={item ? "0" : "0.01"}
+          step="any"
+          required
+          defaultValue={item ? Number(item.quantity) : 1}
+          className={fieldInput}
+        />
       </label>
       <label className={fieldLabel}>
         Unit
-        <input name="unit" maxLength={20} defaultValue={item?.unit ?? ""} placeholder="e.g. pack" className={fieldInput} />
+        <input name="unit" list="unit-suggestions" maxLength={20} defaultValue={item?.unit ?? ""} placeholder="pcs, kg, g, l, ml…" className={fieldInput} />
+        <datalist id="unit-suggestions">
+          {UNIT_SUGGESTIONS.map((unit) => (
+            <option key={unit} value={unit} />
+          ))}
+        </datalist>
+      </label>
+      <label className={fieldLabel}>
+        Low stock at
+        <input
+          name="low_stock_at"
+          type="number"
+          inputMode="decimal"
+          min="0"
+          step="any"
+          defaultValue={item?.low_stock_at ?? ""}
+          placeholder="e.g. 1"
+          className={fieldInput}
+        />
+      </label>
+      <label className={fieldLabel}>
+        Price per unit (RM)
+        <input
+          name="price"
+          type="number"
+          inputMode="decimal"
+          min="0"
+          step="0.01"
+          defaultValue={item?.price ?? ""}
+          placeholder="Optional"
+          className={fieldInput}
+        />
       </label>
       <label className={fieldLabel}>
         Spot

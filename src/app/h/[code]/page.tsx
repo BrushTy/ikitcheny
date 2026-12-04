@@ -91,7 +91,7 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
   const fridge = items.filter((item) => item.location === "fridge").length;
   const freezer = items.filter((item) => item.location === "freezer").length;
   const pantry = items.filter((item) => item.location === "pantry").length;
-  const useSoon = items.filter((item) => ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
+  const useSoon = items.filter((item) => item.quantity > 0 && ["expired", "today", "soon"].includes(freshness(item.expires_on, today)));
   const soonest = [...useSoon]
     .sort((a, b) => (a.expires_on ?? "9999").localeCompare(b.expires_on ?? "9999"))
     .slice(0, 3);
