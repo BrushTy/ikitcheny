@@ -134,7 +134,7 @@ export default function HomeActions({ signedIn }: { signedIn: boolean }) {
           it. The 0fr→1fr grid-rows trick animates the height smoothly. The
           form is only mounted while open, so nothing hidden is focusable or
           announced to screen readers. */}
-      <div>
+      <div id="join" className="scroll-mt-20">
         <div
           className="grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
           style={{ gridTemplateRows: joinOpen ? "1fr" : "0fr" }}

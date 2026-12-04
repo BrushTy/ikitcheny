@@ -39,7 +39,7 @@ export default function Home() {
         )}
 
         {/* 3. How it works */}
-        <section aria-labelledby="how-title" className="flex flex-col gap-4">
+        <section id="how-it-works" aria-labelledby="how-title" className="flex flex-col gap-4">
           <h2 id="how-title" className="text-xl font-bold lg:text-2xl">
             How it works
           </h2>
@@ -66,7 +66,7 @@ export default function Home() {
         </section>
 
         {/* 4. Features */}
-        <section aria-labelledby="features-title" className="flex flex-col gap-4">
+        <section id="features" aria-labelledby="features-title" className="flex flex-col gap-4">
           <h2 id="features-title" className="text-xl font-bold lg:text-2xl">
             Features
           </h2>
@@ -83,7 +83,9 @@ export default function Home() {
         {/* 5 & 6. Create form (or sign-in prompt) and the minimised join form. */}
         {isConfigured() ? (
           <Suspense fallback={null}>
-            <ActionsSection />
+            <section id="create" className="scroll-mt-20 flex flex-col gap-8">
+              <ActionsSection />
+            </section>
           </Suspense>
         ) : (
           <SetupNotice />
