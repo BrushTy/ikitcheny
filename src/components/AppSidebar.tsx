@@ -8,7 +8,8 @@ export type SidebarHouse = { code: string; name: string; isOwner: boolean };
 
 /** House navigation, rendered by the /h/[code] layout. Desktop (lg+): fixed
  * column on the left. Phone: hidden until the header's ☰ opens it as a
- * slide-in drawer with a backdrop; closes on link, backdrop or Escape. */
+ * slide-in drawer with a backdrop; closes on link, backdrop or Escape.
+ * Order: "All my houses" button, house card, divider, module links. */
 export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -29,7 +30,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       if (event.key === "Escape") setOpen(false);
     }
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
   const links = [
@@ -67,18 +68,26 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
     </nav>
   );
 
-  const bottom = (
-    <div className="border-t border-zinc-200 pt-3 dark:border-zinc-200">
-      <p className="truncate px-3 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-500" title={house.name}>
-        {house.name}
-      </p>
+  const header = (
+    <div className="flex flex-col gap-3">
       <Link
         href="/"
         onClick={() => setOpen(false)}
-        className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 transition hover:bg-zinc-100 dark:text-zinc-600 dark:hover:bg-zinc-100"
+        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-800 transition hover:bg-zinc-100 hover:text-green-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:text-zinc-800"
       >
         <span aria-hidden="true">←</span> All my houses
       </Link>
+      <div className="min-w-0 px-1">
+        <p className="truncate font-heading text-base font-semibold" title={house.name}>
+          {house.name}
+        </p>
+        <p className="mt-0.5">
+          <span className="inline-flex items-center rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-600 dark:text-zinc-600">
+            {house.isOwner ? "Owner" : "Member"}
+          </span>
+        </p>
+      </div>
+      <div className="border-t border-zinc-200 dark:border-zinc-200" aria-hidden="true" />
     </div>
   );
 
@@ -86,8 +95,8 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
     <>
       {/* Desktop: fixed left column, content flows beside it via the layout's padding. */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-zinc-200 bg-[var(--background)] px-3 pb-5 pt-24 lg:flex dark:border-zinc-200">
+        {header}
         {nav}
-        {bottom}
       </aside>
 
       {/* Phone: slide-in drawer + backdrop. */}
@@ -105,8 +114,8 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
+        {header}
         {nav}
-        {bottom}
       </aside>
     </>
   );

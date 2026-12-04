@@ -39,7 +39,7 @@ export default function NotFound() {
           <p className="text-sm text-zinc-600 dark:text-zinc-400">That page doesn&apos;t exist or has moved.</p>
           <Link
             href="/"
-            className="mt-2 inline-flex items-center rounded-full bg-black px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95"
+            className="mt-2 inline-flex items-center rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
           >
             🏠 Back to home
           </Link>
@@ -65,7 +65,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="mt-2 inline-flex items-center rounded-full bg-black px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95"
+          className="mt-2 inline-flex items-center rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
         >
           🏠 Back to home
         </Link>

@@ -16,7 +16,7 @@ export default function HouseError({ reset }: { error: Error & { digest?: string
       <div className="mt-2 flex flex-wrap justify-center gap-2">
         <button
           onClick={reset}
-          className="rounded-full bg-black px-4 py-2 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95"
+          className="rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
         >
           Try again
         </button>

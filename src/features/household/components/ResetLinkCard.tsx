@@ -84,7 +84,7 @@ export default function ResetLinkCard({
             setFailed(false);
           }}
           disabled={busy}
-          className="mt-3 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-60"
+          className="mt-3 w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95 disabled:opacity-60"
         >
           {busy ? "Resetting…" : "🔄 Reset invite link"}
         </button>
@@ -134,7 +134,7 @@ export default function ResetLinkCard({
                 type="button"
                 onClick={reset}
                 disabled={busy}
-                className="rounded-full bg-black px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                className="rounded-full bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60"
               >
                 {busy ? "Resetting…" : "Reset link"}
               </button>
@@ -174,7 +174,7 @@ export default function ResetLinkCard({
             </p>
             <button
               onClick={close}
-              className="mt-3 w-full rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-95"
+              className="mt-3 w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
             >
               Done
             </button>

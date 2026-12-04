@@ -30,7 +30,7 @@ export default function AdminResetLinkButton({ houseId, houseName }: { houseId: 
           <button
             type="submit"
             disabled={pending || Boolean(result?.ok)}
-            className="rounded-full bg-black px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+            className="rounded-full bg-green-700 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
           >
             {pending ? "Resetting…" : "Confirm reset"}
           </button>
