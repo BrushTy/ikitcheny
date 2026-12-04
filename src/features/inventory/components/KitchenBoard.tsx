@@ -1,0 +1,708 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Icon } from "@/components/icons";
+import { useToast } from "@/components/Toast";
+import { changeQuantityById, deleteItemById, finishItemById, editItem } from "@/features/inventory/actions";
+import { freshness, freshnessLabel } from "@/lib/dates";
+import ScanGroceries from "@/features/ai/components/ScanGroceries";
+
+export type BoardItem = {
+  id: string;
+  name: string;
+  quantity: number;
+  unit: string | null;
+  location: string;
+  expires_on: string | null;
+};
+
+type Role = "guest" | "member" | "owner" | "outsider";
+
+const SPOTS = [
+  { key: "fridge", label: "Fridge", icon: "FRIDGE" as const },
+  { key: "freezer", label: "Freezer", icon: "SNOW" as const },
+  { key: "pantry", label: "Pantry", icon: "PANTRY" as const },
+];
+
+/** Ingredient → icon from the item name (keyword map, no DB change). */
+export function ingredientIcon(name: string, location: string): Parameters<typeof Icon>[0]["name"] {
+  const n = name.toLowerCase();
+  if (/milk|susu/.test(n)) return "MILK";
+  if (/egg|telur/.test(n)) return "EGG";
+  if (/fish|ikan|salmon|tuna/.test(n)) return "FISH";
+  if (/chicken|ayam|beef|daging|meat|prawn|udang/.test(n)) return "BEEF";
+  if (/rice|beras|bread|roti|pasta|mee|noodle|flour|tepung/.test(n)) return "WHEAT";
+  if (/cheese|keju/.test(n)) return "CHEESE";
+  if (/carrot|sayur|vegetable|spinach|bayam|tomato|cucumber|onion|pepper|cili|bawang/.test(n)) return "CARROT";
+  if (/fruit|apple|epal|pisang|banana|orange|tembikai|melon|mango/.test(n)) return "APPLE";
+  if (location === "freezer") return "SNOW";
+  if (location === "pantry") return "PANTRY";
+  return "FRIDGE";
+}
+
+function spotLabel(location: string): string {
+  return SPOTS.find((spot) => spot.key === location)?.label ?? location;
+}
+
+const SPOT_TONES: Record<string, string> = {
+  fridge: "bg-peach-soft text-terracotta",
+  freezer: "bg-sage-pale text-sky-700",
+  pantry: "bg-[#f8eadb] text-cocoa-soft",
+};
+
+/** Showcase-style kitchen board: count chips, filter tabs (?spot=), search,
+ * ingredient card grid with quantity/edit/eaten/thrown/delete, and add/edit
+ * modals using the existing server actions. */
+export default function KitchenBoard({
+  code,
+  items: initialItems,
+  role,
+  today,
+  myName,
+  openAdd,
+  openScan,
+}: {
+  code: string;
+  items: BoardItem[];
+  role: Role;
+  today: string;
+  myName: string | null;
+  openAdd: boolean;
+  openScan: boolean;
+}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const toast = useToast();
+
+  const canManage = role === "owner" || role === "member";
+  // The spot filter lives in the URL (?spot=) so home stat cards and links
+  // can deep-link into a filtered view; derived, not mirrored in state.
+  const spot = searchParams.get("spot") ?? "all";
+  const [query, setQuery] = useState("");
+  const [addOpen, setAddOpen] = useState(openAdd);
+  const [scanOpen, setScanOpen] = useState(openScan);
+  const [editing, setEditing] = useState<BoardItem | null>(null);
+  const [deleting, setDeleting] = useState<BoardItem | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  function applySpot(next: string) {
+    const url = new URLSearchParams(searchParams.toString());
+    if (next === "all") url.delete("spot");
+    else url.set("spot", next);
+    url.delete("add");
+    router.replace(`?${url.toString()}`, { scroll: false });
+  }
+
+  // Focus the search box when the top-bar search icon links here (?focus=search).
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (searchParams.get("focus") === "search") searchRef.current?.focus();
+  }, [searchParams]);
+
+  const counts = useMemo(() => {
+    const fridge = initialItems.filter((item) => item.location === "fridge").length;
+    const freezer = initialItems.filter((item) => item.location === "freezer").length;
+    const pantry = initialItems.filter((item) => item.location === "pantry").length;
+    const soon = initialItems.filter((item) =>
+      ["expired", "today", "soon"].includes(freshness(item.expires_on, today)),
+    ).length;
+    return { all: initialItems.length, fridge, freezer, pantry, soon };
+  }, [initialItems, today]);
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return initialItems.filter((item) => {
+      const matchesSpot =
+        spot === "all" ||
+        (spot === "soon"
+          ? ["expired", "today", "soon"].includes(freshness(item.expires_on, today))
+          : item.location === spot);
+      return matchesSpot && (!needle || item.name.toLowerCase().includes(needle));
+    });
+  }, [initialItems, spot, query, today]);
+
+  async function changeQty(item: BoardItem, delta: number) {
+    try {
+      await changeQuantityById(code, item.id, delta);
+      toast(delta > 0 ? "Kitchen quantity updated." : "One little portion used.");
+      router.refresh();
+    } catch {
+      toast("Couldn't update the quantity. Try again.");
+    }
+  }
+
+  async function finish(item: BoardItem, status: "used" | "wasted") {
+    try {
+      await finishItemById(code, item.id, status);
+      toast(status === "used" ? `${item.name} marked as eaten.` : `${item.name} thrown away.`);
+      router.refresh();
+    } catch {
+      toast("Couldn't update the item. Try again.");
+    }
+  }
+
+  async function remove(item: BoardItem) {
+    setBusy(true);
+    try {
+      await deleteItemById(code, item.id);
+      toast(`${item.name} removed from your kitchen.`);
+      setDeleting(null);
+      router.refresh();
+    } catch {
+      toast("Couldn't remove the item. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const groupTitle =
+    spot === "all"
+      ? "Everything in your kitchen"
+      : spot === "soon"
+        ? "A little extra love"
+        : `Your ${spotLabel(spot).toLowerCase()}`;
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Count chips */}
+      <div className="grid grid-cols-4 gap-2">
+        {[
+          { key: "all", label: "All", icon: "CHECKLIST" as const, value: counts.all },
+          { key: "fridge", label: "Fridge", icon: "FRIDGE" as const, value: counts.fridge },
+          { key: "freezer", label: "Freezer", icon: "SNOW" as const, value: counts.freezer },
+          { key: "pantry", label: "Pantry", icon: "PANTRY" as const, value: counts.pantry },
+          { key: "soon", label: "Use soon", icon: "CLOCK" as const, value: counts.soon },
+        ].map((chip) => (
+          <button
+            key={chip.key}
+            type="button"
+            onClick={() => applySpot(chip.key)}
+            className={`flex flex-col gap-0.5 rounded-[13px] border p-2.5 text-left transition ${
+              spot === chip.key
+                ? "border-[#eee3d7] bg-paper text-terracotta shadow-[0_2px_8px_rgba(107,74,59,0.035)]"
+                : "border-transparent bg-paper-2 text-cocoa-soft hover:bg-zinc-50"
+            }`}
+          >
+            <span className="flex items-center gap-1.5 text-[10px] font-bold">
+              <Icon name={chip.icon} size={14} /> {chip.label}
+            </span>
+            <span className="font-heading text-xl font-bold text-cocoa">{chip.value}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Toolbar: filter tabs + search */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1">
+          {([
+            { key: "all", label: "All ingredients", icon: "CHECKLIST" as const },
+            ...SPOTS.map((s) => ({ key: s.key, label: s.label, icon: s.icon })),
+            { key: "soon", label: "Use soon", icon: "CLOCK" as const },
+          ] as const).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => applySpot(tab.key)}
+              aria-pressed={spot === tab.key}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition ${
+                spot === tab.key
+                  ? "border border-zinc-200 bg-paper text-terracotta shadow-[0_2px_8px_rgba(107,74,59,0.035)]"
+                  : "border border-transparent text-cocoa-soft hover:bg-zinc-50"
+              }`}
+            >
+              {"icon" in tab && <Icon name={tab.icon} size={13} />} {tab.label}
+            </button>
+          ))}
+        </div>
+        <label className="flex h-[34px] items-center gap-2 rounded-[10px] border border-line-warm bg-paper px-2.5 text-cocoa-soft">
+          <Icon name="SEARCH" size={14} />
+          <span className="sr-only">Find an ingredient</span>
+          <input
+            ref={searchRef}
+            id="kitchen-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Find an ingredient…"
+            className="w-36 bg-transparent text-xs outline-none placeholder:text-zinc-400 sm:w-44"
+          />
+        </label>
+      </div>
+
+      {/* Group heading */}
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-heading text-[17px] font-bold text-zinc-700">{groupTitle}</h2>
+        <span className="text-xs text-zinc-500">
+          {filtered.length} {filtered.length === 1 ? "ingredient" : "ingredients"} in this little space
+        </span>
+      </div>
+
+      {/* Card grid */}
+      {filtered.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-paper p-8 text-center">
+          <Image
+            src="/showcase/miso-app-icon.jpg"
+            alt="Miso the kitchen cat"
+            width={82}
+            height={82}
+            className="h-[82px] w-[82px] rounded-[22px] object-cover"
+          />
+          <h3 className="mt-1 font-heading text-lg font-bold text-cocoa">Your kitchen is ready for something!</h3>
+          <p className="text-sm text-zinc-500">Add an ingredient and Miso will keep it in its happy place.</p>
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className="mt-1 inline-flex items-center gap-2 rounded-xl bg-green-600 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-green-700"
+          >
+            <Icon name="PLUS" size={14} /> Add an ingredient
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((item) => {
+            const state = freshness(item.expires_on, today);
+            const expiryTone =
+              state === "expired"
+                ? "text-[#b85e51]"
+                : state === "soon" || state === "today"
+                  ? "text-[#bd803d]"
+                  : "text-sky-700";
+            return (
+              <article
+                key={item.id}
+                className="rounded-[15px] border border-line-warm bg-paper p-3 transition hover:-translate-y-0.5 hover:shadow-[0_12px_38px_rgba(107,74,59,0.075)]"
+              >
+                <div className="flex items-start gap-2.5">
+                  <span
+                    className={`grid h-[43px] w-[43px] shrink-0 place-items-center rounded-xl ${SPOT_TONES[item.location] ?? SPOT_TONES.fridge}`}
+                  >
+                    <Icon name={ingredientIcon(item.name, item.location)} size={21} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-heading text-[13px] font-bold text-cocoa">{item.name}</h3>
+                    <small className="block text-xs text-zinc-500">{spotLabel(item.location)}</small>
+                  </div>
+                  {canManage && (
+                    <div className="flex shrink-0 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(item)}
+                        aria-label={`Edit ${item.name}`}
+                        title="Edit ingredient"
+                        className="grid h-6 w-6 place-items-center rounded-md text-zinc-400 hover:bg-zinc-50 hover:text-cocoa-soft"
+                      >
+                        <Icon name="EDIT" size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleting(item)}
+                        aria-label={`Delete ${item.name}`}
+                        title="Remove ingredient"
+                        className="grid h-6 w-6 place-items-center rounded-md text-zinc-400 hover:bg-[#f8e7e2] hover:text-[#b65f50]"
+                      >
+                        <Icon name="TRASH" size={14} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5">
+                  <strong className="text-xs text-[#6f5645]">
+                    {Number(item.quantity)}
+                    {item.unit ? ` ${item.unit}` : ""}
+                  </strong>
+                  <span className="rounded-full bg-zinc-50 px-2 py-1 text-[10px] font-bold text-zinc-500">
+                    {spotLabel(item.location)}
+                  </span>
+                </div>
+                <div className="mt-2.5 flex items-center justify-between">
+                  <span className={`flex items-center gap-1 text-xs font-bold ${expiryTone}`}>
+                    <Icon name="CALENDAR" size={11} /> {freshnessLabel(item.expires_on, today)}
+                  </span>
+                  {canManage && (
+                    <span className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => changeQty(item, -1)}
+                        aria-label={`Use one ${item.name}`}
+                        title="Use one"
+                        className="grid h-[23px] min-w-[23px] place-items-center rounded-md border border-zinc-200 bg-paper-2 text-zinc-500 hover:bg-[#f9ead8]"
+                      >
+                        −
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => changeQty(item, 1)}
+                        aria-label={`Add one ${item.name}`}
+                        title="Add one"
+                        className="grid h-[23px] min-w-[23px] place-items-center rounded-md border border-zinc-200 bg-paper-2 text-zinc-500 hover:bg-[#f9ead8]"
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => finish(item, "used")}
+                        aria-label={`Mark ${item.name} as eaten`}
+                        title="Eaten"
+                        className="rounded-lg bg-sage-pale px-2 py-1 text-xs font-bold text-sky-700 hover:brightness-95"
+                      >
+                        Eaten
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => finish(item, "wasted")}
+                        aria-label={`Mark ${item.name} as thrown away`}
+                        title="Thrown"
+                        className="rounded-lg bg-[#f8e3df] px-2 py-1 text-xs font-bold text-[#a84e43] hover:brightness-95"
+                      >
+                        Thrown
+                      </button>
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add modal */}
+      {addOpen && (
+        <AddDialog
+          code={code}
+          myName={myName}
+          onClose={() => {
+            setAddOpen(false);
+            const url = new URLSearchParams(searchParams.toString());
+            url.delete("add");
+            router.replace(`?${url.toString()}`, { scroll: false });
+          }}
+          onAdded={(name) => {
+            toast(`${name} found its place in your kitchen!`);
+            router.refresh();
+          }}
+        />
+      )}
+
+      {/* Edit modal */}
+      {editing && (
+        <EditDialog
+          code={code}
+          item={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(name) => {
+            toast(`${name} updated with love.`);
+            setEditing(null);
+            router.refresh();
+          }}
+        />
+      )}
+
+      {/* Delete confirm dialog */}
+      {deleting && (
+        <ConfirmDialog
+          item={deleting}
+          busy={busy}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => remove(deleting)}
+        />
+      )}
+
+      {/* Scan modal (existing AI flow, opened via ?scan=1 or the floating button) */}
+      {scanOpen && (
+        <ScanDialog
+          code={code}
+          myName={myName}
+          onClose={() => {
+            setScanOpen(false);
+            const url = new URLSearchParams(searchParams.toString());
+            url.delete("scan");
+            router.replace(`?${url.toString()}`, { scroll: false });
+          }}
+        />
+      )}
+
+      {/* Floating scan button on phone */}
+      <button
+        type="button"
+        onClick={() => setScanOpen(true)}
+        className="fixed bottom-[86px] right-4 z-40 inline-flex items-center gap-2 rounded-full bg-cocoa px-4 py-3 text-xs font-extrabold text-paper shadow-[0_10px_25px_rgba(71,48,36,0.3)] max-[780px]:inline-flex lg:hidden"
+      >
+        <Icon name="SCAN" size={16} /> Scan groceries
+      </button>
+    </div>
+  );
+}
+
+/* ---------------------------------- dialogs --------------------------------- */
+
+const fieldLabel = "grid gap-1.5 text-[10px] font-extrabold text-[#866d58]";
+const fieldInput =
+  "h-9 w-full rounded-lg border border-zinc-200 bg-paper-2 px-2.5 text-sm text-cocoa outline-none focus:border-caramel";
+
+function ItemFields({ item }: { item?: BoardItem | null }) {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <label className={`${fieldLabel} col-span-2`}>
+        Name
+        <input name="name" required maxLength={80} defaultValue={item?.name} className={fieldInput} />
+      </label>
+      <label className={fieldLabel}>
+        Quantity
+        <input name="quantity" type="number" min="0.5" step="0.5" defaultValue={item ? Number(item.quantity) : 1} className={fieldInput} />
+      </label>
+      <label className={fieldLabel}>
+        Unit
+        <input name="unit" maxLength={20} defaultValue={item?.unit ?? ""} placeholder="e.g. pack" className={fieldInput} />
+      </label>
+      <label className={fieldLabel}>
+        Spot
+        <select name="location" defaultValue={item?.location ?? "fridge"} className={fieldInput}>
+          <option value="fridge">Fridge</option>
+          <option value="freezer">Freezer</option>
+          <option value="pantry">Pantry</option>
+        </select>
+      </label>
+      <label className={fieldLabel}>
+        Expiry
+        <input name="expires_on" type="date" defaultValue={item?.expires_on ?? ""} className={fieldInput} />
+      </label>
+    </div>
+  );
+}
+
+function AddDialog({
+  code,
+  myName,
+  onClose,
+  onAdded,
+}: {
+  code: string;
+  myName: string | null;
+  onClose: () => void;
+  onAdded: (name: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get("name") ?? "").trim();
+    setBusy(true);
+    setError(null);
+    const { addItem } = await import("@/features/inventory/actions");
+    const result = await addItem(null, data);
+    setBusy(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    // addItem reads code from the form; make sure it's present.
+    void code;
+    onAdded(name);
+    onClose();
+  }
+
+  return (
+    <Modal title="Add to your kitchen" intro="A new little ingredient has found its place!" onClose={onClose}>
+      <form onSubmit={onSubmit} className="grid gap-3">
+        <input type="hidden" name="code" value={code} />
+        <ItemFields />
+        {!myName && (
+          <label className={fieldLabel}>
+            Your name
+            <input name="added_by" maxLength={40} placeholder="Who's adding this?" className={fieldInput} />
+          </label>
+        )}
+        {error && <p className="rounded-lg bg-[#f8e3df] px-3 py-2 text-xs text-[#a84e43]">{error}</p>}
+        <div className="mt-1 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-9 rounded-xl bg-zinc-50 px-4 text-xs font-extrabold text-cocoa-soft">
+            Close
+          </button>
+          <button
+            type="submit"
+            disabled={busy}
+            className="min-h-9 rounded-xl bg-green-600 px-4 text-xs font-extrabold text-white transition hover:bg-green-700 disabled:opacity-60"
+          >
+            {busy ? "Adding…" : "Add to kitchen"}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function EditDialog({
+  code,
+  item,
+  onClose,
+  onSaved,
+}: {
+  code: string;
+  item: BoardItem;
+  onClose: () => void;
+  onSaved: (name: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    data.set("code", code);
+    data.set("id", item.id);
+    setBusy(true);
+    setError(null);
+    try {
+      await editItem(data);
+      onSaved(String(data.get("name") ?? item.name));
+    } catch {
+      setError("Couldn't save the change. Try again.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal title="A little ingredient update" intro={`Fine-tuning ${item.name}.`} onClose={onClose}>
+      <form onSubmit={onSubmit} className="grid gap-3">
+        <input type="hidden" name="code" value={code} />
+        <input type="hidden" name="id" value={item.id} />
+        <ItemFields item={item} />
+        {error && <p className="rounded-lg bg-[#f8e3df] px-3 py-2 text-xs text-[#a84e43]">{error}</p>}
+        <div className="mt-1 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-9 rounded-xl bg-zinc-50 px-4 text-xs font-extrabold text-cocoa-soft">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={busy}
+            className="min-h-9 rounded-xl bg-green-600 px-4 text-xs font-extrabold text-white transition hover:bg-green-700 disabled:opacity-60"
+          >
+            {busy ? "Saving…" : "Save"}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+function ConfirmDialog({
+  item,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  item: BoardItem;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Modal title={`Remove ${item.name}?`} intro="This takes it out of your kitchen list. This cannot be undone." onClose={onCancel}>
+      <div className="mt-1 flex justify-end gap-2">
+        <button type="button" onClick={onCancel} className="min-h-9 rounded-xl bg-zinc-50 px-4 text-xs font-extrabold text-cocoa-soft">
+          Keep it
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          disabled={busy}
+          className="min-h-9 rounded-xl bg-red-600 px-4 text-xs font-extrabold text-white disabled:opacity-60"
+        >
+          {busy ? "Removing…" : "Remove"}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Scan modal placeholder: the real AI flow lives in ScanGroceries; this
+ * wrapper just hosts it in a <dialog>-style overlay. */
+function ScanDialog({
+  code,
+  myName,
+  onClose,
+}: {
+  code: string;
+  myName: string | null;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4 p-6"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Scan groceries"
+    >
+      <div
+        className="w-full max-w-[500px] rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A little help from Miso</p>
+            <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Let&apos;s welcome your groceries.</h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid h-8 w-8 place-items-center rounded-full bg-zinc-50 text-cocoa-soft hover:bg-zinc-100"
+          >
+            <Icon name="X" size={15} />
+          </button>
+        </div>
+        <div className="mt-4">
+          <ScanGroceries code={code} myName={myName} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Modal({
+  title,
+  intro,
+  onClose,
+  children,
+}: {
+  title: string;
+  intro: string;
+  onClose: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4 backdrop-blur-[2px]"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div
+        className="w-full max-w-[470px] rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="font-heading text-xl font-bold text-cocoa">{title}</h2>
+            <p className="mt-1 text-xs text-zinc-500">{intro}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-zinc-50 text-cocoa-soft hover:bg-zinc-100"
+          >
+            <Icon name="X" size={15} />
+          </button>
+        </div>
+        <div className="mt-4">{children}</div>
+      </div>
+    </div>
+  );
+}

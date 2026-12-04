@@ -6,7 +6,7 @@ import { leaveHousehold } from "@/features/household/actions";
 
 /** Leave-house control for the Members page (members and non-main owners),
  * with the same confirm step as the StatusStrip version. */
-export default function LeaveHouseButton({ code }: { code: string }) {
+export default function LeaveHouseButton({ code, compact = false }: { code: string; compact?: boolean }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -23,6 +23,39 @@ export default function LeaveHouseButton({ code }: { code: string }) {
       return;
     }
     router.replace("/");
+  }
+
+  if (compact) {
+    // Slim inline variant for the home dashboard's quiet role line.
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        {confirm ? (
+          <>
+            <button
+              onClick={leave}
+              disabled={busy}
+              className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white disabled:opacity-60"
+            >
+              {busy ? "Leaving…" : "Yes, leave"}
+            </button>
+            <button onClick={() => setConfirm(false)} className="text-xs text-zinc-500 underline">
+              Stay
+            </button>
+          </>
+        ) : (
+          <button
+            onClick={() => {
+              setError(null);
+              setConfirm(true);
+            }}
+            className="text-xs font-semibold text-red-700 underline hover:text-red-800"
+          >
+            Leave house
+          </button>
+        )}
+        {error && <span className="text-xs text-red-700">{error}</span>}
+      </span>
+    );
   }
 
   return (

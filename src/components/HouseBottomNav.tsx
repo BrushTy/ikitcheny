@@ -112,12 +112,7 @@ export function HouseBottomNav({
             >
               <Icon name="SETTINGS" size={18} /> Account settings
             </Link>
-            <div className="flex h-11 items-center justify-between rounded-xl px-3 text-sm font-bold text-cocoa-soft">
-              <span className="flex items-center gap-3">
-                <Icon name="SUN" size={18} /> Theme
-              </span>
-              <ThemeToggle />
-            </div>
+            <ThemeToggle variant="row" />
             <button
               type="button"
               onClick={signOut}

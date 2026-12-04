@@ -188,12 +188,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
               <Icon name="CHECKLIST" size={16} /> Admin
             </Link>
           )}
-          <div className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft">
-            <span className="flex items-center gap-2.5">
-              <Icon name="SUN" size={16} /> Theme
-            </span>
-            <ThemeToggle />
-          </div>
+          <ThemeToggle variant="row" />
           {user && (
             <button
               type="button"

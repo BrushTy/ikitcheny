@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { Icon } from "@/components/icons";
 
 const KEY = "ikitcheny:theme";
 const noopSubscribe = () => () => {};
 
-/** Light/dark toggle. Writes .dark on <html> and persists the choice. */
-export default function ThemeToggle() {
+/** Light/dark toggle. Writes .dark on <html> and persists the choice.
+ * variant="icon": the small round icon button. variant="row": the whole
+ * themed row (icon + "Theme" label) acts as the toggle. */
+export default function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "row" } = {}) {
   // true only in the browser after hydration (false during SSR), without a
   // setState-in-effect round trip.
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -27,6 +30,23 @@ export default function ThemeToggle() {
 
   // Not rendered until mounted so the icon matches the persisted choice.
   if (!ready) return null;
+
+  if (variant === "row") {
+    return (
+      <button
+        onClick={toggle}
+        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+        className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
+      >
+        <span className="flex items-center gap-2.5">
+          <Icon name={dark ? "SUN" : "MOON"} size={16} /> Theme
+        </span>
+        <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[10px] font-extrabold text-zinc-500">
+          {dark ? "Dark" : "Light"}
+        </span>
+      </button>
+    );
+  }
 
   return (
     <button
