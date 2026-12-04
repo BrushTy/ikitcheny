@@ -636,32 +636,37 @@ function ScanDialog({
   return (
     <div
       ref={setOverlayRef}
-      className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4 p-6"
+      // The overlay itself scrolls (overscroll-contain keeps the page behind
+      // still), so a tall popup — photo + found items — can be scrolled to
+      // the bottom on a phone instead of being cut off.
+      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/40"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Scan groceries"
     >
-      <div
-        className="w-full max-w-[500px] rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A little help from Miso</p>
-            <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Let&apos;s welcome your groceries.</h2>
+      <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
+        <div
+          className="w-full max-w-[500px] rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A little help from Miso</p>
+              <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Let&apos;s welcome your groceries.</h2>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="grid h-8 w-8 place-items-center rounded-full bg-zinc-50 text-cocoa-soft hover:bg-zinc-100"
+            >
+              <Icon name="X" size={15} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="grid h-8 w-8 place-items-center rounded-full bg-zinc-50 text-cocoa-soft hover:bg-zinc-100"
-          >
-            <Icon name="X" size={15} />
-          </button>
-        </div>
-        <div className="mt-4">
-          <ScanGroceries code={code} myName={myName} />
+          <div className="mt-4">
+            <ScanGroceries code={code} myName={myName} />
+          </div>
         </div>
       </div>
     </div>
@@ -685,31 +690,35 @@ function Modal({
   return (
     <div
       ref={setOverlayRef}
-      className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4 backdrop-blur-[2px]"
+      // Scrollable overlay, like the scan popup, so a tall form never gets
+      // cut off on a small phone.
+      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/40 backdrop-blur-[2px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div
-        className="w-full max-w-[470px] rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="font-heading text-xl font-bold text-cocoa">{title}</h2>
-            <p className="mt-1 text-xs text-zinc-500">{intro}</p>
+      <div className="flex min-h-full items-center justify-center p-4">
+        <div
+          className="w-full max-w-[470px] rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="font-heading text-xl font-bold text-cocoa">{title}</h2>
+              <p className="mt-1 text-xs text-zinc-500">{intro}</p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-zinc-50 text-cocoa-soft hover:bg-zinc-100"
+            >
+              <Icon name="X" size={15} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-zinc-50 text-cocoa-soft hover:bg-zinc-100"
-          >
-            <Icon name="X" size={15} />
-          </button>
+          <div className="mt-4">{children}</div>
         </div>
-        <div className="mt-4">{children}</div>
       </div>
     </div>
   );

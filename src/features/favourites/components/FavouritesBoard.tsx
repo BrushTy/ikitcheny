@@ -107,7 +107,7 @@ export default function FavouritesBoard({ code, rows }: { code: string; rows: Ro
           aria-label={open.meal.name}
         >
           <div
-            className="max-h-[90vh] w-full max-w-[590px] overflow-auto rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
+            className="max-h-[85dvh] w-full max-w-[590px] overflow-auto overscroll-contain rounded-[20px] border border-zinc-200 bg-paper p-6 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
