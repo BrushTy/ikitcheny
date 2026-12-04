@@ -18,25 +18,26 @@ export default function Home() {
       <AppHeader />
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-12 px-5 py-10 lg:px-8 lg:py-14">
         {/* 1. Hero: the cat-chef badge next to the headline, with a soft
-            sage-leaf decoration behind (low opacity, static). */}
+            sage-leaf decoration tucked behind the logo (never over text). */}
         <section className="relative flex flex-col gap-4 lg:items-center lg:text-center">
-          {/* sage leaves + wheat, very quiet */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 200 120"
-            className="pointer-events-none absolute -top-8 left-1/2 hidden h-28 w-72 -translate-x-1/2 text-[#7e9c6e] opacity-15 lg:block"
-            fill="currentColor"
-          >
-            <path d="M20 90 C40 70, 60 60, 85 58 C70 80, 50 92, 20 90 Z" />
-            <path d="M180 90 C160 70, 140 60, 115 58 C130 80, 150 92, 180 90 Z" />
-            <path d="M100 10 L103 30 L100 50 L97 30 Z" />
-            <ellipse cx="100" cy="14" rx="4" ry="8" transform="rotate(0 100 14)" />
-            <ellipse cx="94" cy="26" rx="4" ry="8" transform="rotate(-24 94 26)" />
-            <ellipse cx="106" cy="26" rx="4" ry="8" transform="rotate(24 106 26)" />
-            <ellipse cx="90" cy="40" rx="4" ry="8" transform="rotate(-40 90 40)" />
-            <ellipse cx="110" cy="40" rx="4" ry="8" transform="rotate(40 110 40)" />
-          </svg>
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6 lg:justify-center">
+          <div className="relative flex flex-col items-center gap-4 sm:flex-row sm:gap-6 lg:justify-center">
+            {/* sage leaves + wheat tucked behind the logo's top-left corner,
+                never over text */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 200 120"
+              className="pointer-events-none absolute -left-8 -top-10 h-32 w-52 -scale-x-100 text-[#7e9c6e] opacity-15 sm:-left-14"
+              fill="currentColor"
+            >
+              <path d="M20 90 C40 70, 60 60, 85 58 C70 80, 50 92, 20 90 Z" />
+              <path d="M180 90 C160 70, 140 60, 115 58 C130 80, 150 92, 180 90 Z" />
+              <path d="M100 10 L103 30 L100 50 L97 30 Z" />
+              <ellipse cx="100" cy="14" rx="4" ry="8" />
+              <ellipse cx="94" cy="26" rx="4" ry="8" transform="rotate(-24 94 26)" />
+              <ellipse cx="106" cy="26" rx="4" ry="8" transform="rotate(24 106 26)" />
+              <ellipse cx="90" cy="40" rx="4" ry="8" transform="rotate(-40 90 40)" />
+              <ellipse cx="110" cy="40" rx="4" ry="8" transform="rotate(40 110 40)" />
+            </svg>
             <Image
               src="/brand/ikitcheny-logo-512.png"
               alt="iKitcheny logo: a ginger-and-white cat in a chef hat sitting in a mixing bowl"

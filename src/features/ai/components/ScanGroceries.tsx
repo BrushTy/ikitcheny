@@ -101,7 +101,7 @@ export default function ScanGroceries({ code, myName }: { code: string; myName: 
           type="button"
           disabled={scanning}
           onClick={() => fileInputRef.current?.click()}
-          className="flex-1 rounded-lg bg-sky-700 px-4 py-2.5 font-semibold text-white hover:bg-sky-800 disabled:opacity-60"
+          className="flex-1 rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
         >
           {scanning ? "Scanning…" : "📷 Take / choose photo"}
         </button>

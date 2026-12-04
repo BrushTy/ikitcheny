@@ -122,7 +122,7 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
-      <p className="text-sm font-semibold uppercase tracking-wider text-sky-700">Join your housemates</p>
+      <p className="text-sm font-semibold uppercase tracking-wider text-green-700">Join your housemates</p>
       <div className="flex items-stretch gap-2">
         <div className="min-w-0 flex-1">
           <label htmlFor="join-code" className="text-sm font-medium">
@@ -248,7 +248,7 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
 
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
-      <button className="w-full rounded-lg bg-sky-700 px-4 py-3 font-semibold text-white hover:bg-sky-800">
+      <button className="w-full rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
         Join house
       </button>
       <p className="text-xs text-zinc-500">

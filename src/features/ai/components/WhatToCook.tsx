@@ -64,7 +64,7 @@ export default function WhatToCook({ code, expiringFirst, otherItems, autoRun }:
             onClick={() => setMeal(option)}
             className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
               meal === option
-                ? "bg-orange-600 text-white"
+                ? "bg-green-700 text-white"
                 : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
             }`}
           >
@@ -77,7 +77,7 @@ export default function WhatToCook({ code, expiringFirst, otherItems, autoRun }:
           type="checkbox"
           checked={onlyHave}
           onChange={(e) => setOnlyHave(e.target.checked)}
-          className="h-4 w-4 accent-orange-600"
+          className="h-4 w-4 accent-green-700"
         />
         Cook with what I have only — no extra shopping
       </label>
@@ -89,7 +89,7 @@ export default function WhatToCook({ code, expiringFirst, otherItems, autoRun }:
       >
         <button
           disabled={pending}
-          className="mt-2 w-full rounded-lg bg-orange-600 px-4 py-2.5 font-semibold text-white hover:bg-orange-700 disabled:opacity-60"
+          className="mt-2 w-full rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
         >
           {pending ? "Thinking…" : ideas ? "New ideas" : "Give me recipe ideas"}
         </button>

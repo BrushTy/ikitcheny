@@ -144,7 +144,7 @@ export default function HomeActions({ signedIn }: { signedIn: boolean }) {
         {!joinOpen && (
           <button
             onClick={() => setJoinOpen(true)}
-            className="w-full rounded-xl border border-sky-300 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-900 transition hover:bg-sky-100 active:scale-[0.98]"
+            className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-semibold text-green-700 transition hover:bg-zinc-50 active:scale-[0.98]"
           >
             Have an invite link or code? Join a house
           </button>

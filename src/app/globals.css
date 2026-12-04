@@ -48,6 +48,19 @@
   --color-green-700: #c9662a;
   --color-green-800: #a95322;
   --color-green-900: #87431c;
+
+  /* sky → muted warm-friendly blue, kept only where a cool tone helps tell
+     fridge/freezer/pantry apart (chips, "to buy" counters, list accents) */
+  --color-sky-50: #f3f1ea;
+  --color-sky-100: #e3e7e4;
+  --color-sky-200: #ccd8d4;
+  --color-sky-300: #a9bfb9;
+  --color-sky-400: #7fa39b;
+  --color-sky-500: #5f8a81;
+  --color-sky-600: #4d736c;
+  --color-sky-700: #405f59;
+  --color-sky-800: #364d48;
+  --color-sky-900: #2e3f3b;
 }
 
 @theme inline {
@@ -70,21 +83,18 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-/* Very subtle "flour" texture on the paper background (light mode only,
-   ~3% opacity so it never hurts readability; respects reduced motion by
-   being static). */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
+/* Very subtle "flour" texture on the paper background: drawn as a second
+   fixed background layer on body itself, so no child elements are touched
+   (position:fixed / sticky utilities keep working). */
+body {
   background-image: radial-gradient(#d9c6a5 1px, transparent 1px);
   background-size: 22px 22px;
-  opacity: 0.14;
+  background-attachment: fixed;
+  background-position: 0 0;
 }
-.dark body::before { opacity: 0.05; background-image: radial-gradient(#8a6f5c 1px, transparent 1px); }
-body > * { position: relative; z-index: 1; }
+.dark body {
+  background-image: radial-gradient(#8a6f5c 1px, transparent 1px);
+}
 
 /* ---- semantic remaps for dark mode (the cosy kitchen at night) ---- */
 /* surfaces: cards turn espresso/cocoa, never grey */
