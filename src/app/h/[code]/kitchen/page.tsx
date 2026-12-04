@@ -6,7 +6,7 @@ import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-
 import { todayISO } from "@/lib/dates";
 import { OpenAddButton } from "./OpenAddButton";
 import { KitchenBoardWrapper } from "./KitchenBoardWrapper";
-import { KitchenSkeleton } from "@/features/household/components/PageSkeletons";
+import { KitchenSkeleton, KitchenBoardSkeleton } from "@/features/household/components/PageSkeletons";
 
 /** My kitchen (showcase #page-kitchen): count chips, filter tabs, search and
  * the ingredient card grid with add/edit modals. The board is a client
@@ -56,7 +56,7 @@ async function Kitchen({ code }: { code: string }) {
       )}
 
       {/* The interactive board (client): chips, tabs, search, grid, modals. */}
-      <Suspense fallback={<KitchenSkeleton />}>
+      <Suspense fallback={<KitchenBoardSkeleton />}>
         <KitchenBoardWrapper code={code} role={role} today={today} myName={myName}>
           {items}
         </KitchenBoardWrapper>

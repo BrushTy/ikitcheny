@@ -123,9 +123,16 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
     <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-label={`House navigation for ${house.name}`}>
       {links.map((group) => (
         <div key={group.section}>
-          <p className={`overflow-hidden px-3 pb-1.5 pt-3 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400 transition-opacity duration-150 ${expanded ? "opacity-100" : "h-0 pb-0 opacity-0"}`}>
-            {group.section}
-          </p>
+          {expanded ? (
+            <p className="whitespace-nowrap px-3 pb-1.5 pt-3 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+              {group.section}
+            </p>
+          ) : (
+            // Rail: a thin divider in place of the section title (same height).
+            <div aria-hidden="true" className="flex h-[30px] items-center justify-center">
+              <span className="h-px w-6 bg-zinc-200" />
+            </div>
+          )}
           <div className="grid gap-0.5">
             {group.items.map((link) => (
               <Link
@@ -149,13 +156,9 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
                 <span className="grid w-[18px] shrink-0 place-items-center">
                   <Icon name={link.icon} size={18} />
                 </span>
-                <span
-                  className={`whitespace-nowrap transition-opacity duration-150 ${
-                    expanded ? "opacity-100" : "pointer-events-none opacity-0 group-focus-within:opacity-100"
-                  }`}
-                >
-                  {link.label}
-                </span>
+                {/* Collapsed rail: the label leaves the layout (sr-only) so only the
+                    icon is centred in the 72px column; the title gives a tooltip. */}
+                <span className={expanded ? "whitespace-nowrap" : "sr-only"}>{link.label}</span>
                 <NavPendingMarker />
               </Link>
             ))}
@@ -172,20 +175,25 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         onClick={() => setMenuOpen((value) => !value)}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
-        className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition hover:bg-zinc-50"
+        title={expanded ? undefined : (user ?? "Guest")}
+        className={`flex w-full items-center gap-2.5 rounded-xl py-2 text-left transition hover:bg-zinc-50 ${
+          expanded ? "px-2" : "justify-center px-0"
+        }`}
       >
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sage-pale text-sky-700">
           <Icon name="USER" size={16} />
         </span>
-        <span className={`min-w-0 flex-1 transition-opacity duration-150 ${expanded ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+        <span className={expanded ? "min-w-0 flex-1" : "sr-only"}>
           <strong className="block truncate text-xs">{user ?? "Guest"}</strong>
           <small className="mt-0.5 block truncate text-[10px] text-zinc-500">
             {user ? (house.isOwner ? "Owner" : "Member") : "Not signed in"}
           </small>
         </span>
-        <span className="text-zinc-400">
-          <Icon name="SETTINGS" size={15} />
-        </span>
+        {expanded && (
+          <span className="text-zinc-400">
+            <Icon name="SETTINGS" size={15} />
+          </span>
+        )}
       </button>
       {menuOpen && (
         <div
@@ -304,9 +312,11 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         </div>
       )}
       {profileChip}
-      <p className={`pt-2.5 text-center text-[8px] tracking-[0.1em] text-zinc-400 transition-opacity duration-150 ${expanded ? "opacity-100" : "opacity-0"}`}>
-        A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.12em]">EST. 2026</span>
-      </p>
+      {expanded && (
+        <p className="whitespace-nowrap pt-2.5 text-center text-[8px] tracking-[0.1em] text-zinc-400">
+          A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.12em]">EST. 2026</span>
+        </p>
+      )}
     </div>
   );
 

@@ -9,8 +9,9 @@ import { useLinkStatus } from "next/link";
  * (opacity only) so it never shifts layout. */
 export function TopProgress() {
   const pathname = usePathname();
-  const [visible, setVisible] = useState(false);
   const [key, setKey] = useState(0);
+  // The navigation (by key) whose 150ms delay has passed.
+  const [shownKey, setShownKey] = useState(-1);
 
   // Any <Link> in this subtree reports pending via context; track one global
   // pending flag through a custom event set by NavPendingMarker.
@@ -32,20 +33,22 @@ export function TopProgress() {
     };
   }, []);
 
-  // Route changed → navigation finished.
-  useEffect(() => {
+  // Route changed → navigation finished. Reset while rendering (React's
+  // "adjust state when a prop changes" pattern) instead of in an effect.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setPendingCount(0);
-  }, [pathname]);
+  }
 
+  // Only show the bar once a navigation has been pending for 150ms.
   useEffect(() => {
-    if (pendingCount === 0) {
-      setVisible(false);
-      return;
-    }
-    const timer = setTimeout(() => setVisible(true), 150);
+    if (pendingCount === 0) return;
+    const timer = setTimeout(() => setShownKey(key), 150);
     return () => clearTimeout(timer);
-  }, [pendingCount]);
+  }, [pendingCount, key]);
 
+  const visible = pendingCount > 0 && shownKey === key;
   if (!visible) return null;
 
   return (

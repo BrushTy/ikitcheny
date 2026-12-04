@@ -6,9 +6,18 @@ import { SkeletonLine } from "@/components/Skeleton";
 
 const shell = "mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl";
 
+/** The same <main> wrapper every house page uses. Pages wrap their own
+ * Suspense in it, so the skeletons below render only the inner content;
+ * route loading.tsx files wrap a skeleton in PageShell instead. Rendering
+ * the wrapper twice would double the padding while loading and make the
+ * page jump when the data arrives. */
+export function PageShell({ children }: { children: React.ReactNode }) {
+  return <main className={shell}>{children}</main>;
+}
+
 export function HomeSkeleton() {
   return (
-    <main className={shell}>
+    <>
       <div className="flex flex-col gap-7" aria-hidden="true">
         <header className="flex items-end justify-between gap-4">
           <div>
@@ -43,25 +52,34 @@ export function HomeSkeleton() {
         </section>
         <SkeletonLine className="h-[52px] rounded-[13px]" />
       </div>
-    </main>
+    </>
   );
 }
 
 export function KitchenSkeleton() {
   return (
-    <main className={shell}>
-      <div className="flex flex-col gap-5" aria-hidden="true">
-        <header className="flex items-end justify-between gap-4">
-          <div>
-            <SkeletonLine className="h-3 w-48" />
-            <SkeletonLine className="mt-2 h-9 w-40" />
-            <SkeletonLine className="mt-2 h-3 w-72" />
-          </div>
-          <div className="flex gap-2">
-            <SkeletonLine className="h-[38px] w-32 rounded-xl" />
-            <SkeletonLine className="h-[38px] w-28 rounded-xl" />
-          </div>
-        </header>
+    <div className="flex flex-col gap-5" aria-hidden="true">
+      <header className="flex items-end justify-between gap-4">
+        <div>
+          <SkeletonLine className="h-3 w-48" />
+          <SkeletonLine className="mt-2 h-9 w-40" />
+          <SkeletonLine className="mt-2 h-3 w-72" />
+        </div>
+        <div className="flex gap-2">
+          <SkeletonLine className="h-[38px] w-32 rounded-xl" />
+          <SkeletonLine className="h-[38px] w-28 rounded-xl" />
+        </div>
+      </header>
+      <KitchenBoardSkeleton />
+    </div>
+  );
+}
+
+/** Just the board part (chips, filters, grid): the fallback for the kitchen
+ * board's own Suspense, which streams in below the already-rendered header. */
+export function KitchenBoardSkeleton() {
+  return (
+    <div className="flex flex-col gap-5" aria-hidden="true">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {[0, 1, 2, 3, 4].map((i) => (
             <SkeletonLine key={i} className="h-[70px] rounded-[13px]" />
@@ -84,14 +102,13 @@ export function KitchenSkeleton() {
             <SkeletonLine key={i} className="h-[150px] rounded-[15px]" />
           ))}
         </div>
-      </div>
-    </main>
+    </div>
   );
 }
 
 export function RecipesSkeleton() {
   return (
-    <main className={shell}>
+    <>
       <div className="flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-56" />
@@ -108,13 +125,13 @@ export function RecipesSkeleton() {
           <SkeletonLine className="h-10 w-44 rounded-full" />
         </div>
       </div>
-    </main>
+    </>
   );
 }
 
 export function ShoppingSkeleton() {
   return (
-    <main className={shell}>
+    <>
       <div className="flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-48" />
@@ -129,13 +146,13 @@ export function ShoppingSkeleton() {
           </div>
         </div>
       </div>
-    </main>
+    </>
   );
 }
 
 export function FavouritesSkeleton() {
   return (
-    <main className={shell}>
+    <>
       <div className="flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-56" />
@@ -152,13 +169,13 @@ export function FavouritesSkeleton() {
           ))}
         </div>
       </div>
-    </main>
+    </>
   );
 }
 
 export function RoutineSkeleton() {
   return (
-    <main className={shell}>
+    <>
       <div className="flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-48" />
@@ -173,13 +190,13 @@ export function RoutineSkeleton() {
           </div>
         </div>
       </div>
-    </main>
+    </>
   );
 }
 
 export function MembersSkeleton() {
   return (
-    <main className={shell}>
+    <>
       <div className="flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-44" />
@@ -191,13 +208,13 @@ export function MembersSkeleton() {
         <SkeletonLine className="h-[150px] w-full rounded-[18px]" />
         <SkeletonLine className="h-[68px] w-full rounded-[18px]" />
       </div>
-    </main>
+    </>
   );
 }
 
 export function HouseSettingsSkeleton() {
   return (
-    <main className={shell}>
+    <>
       <div className="flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-52" />
@@ -209,7 +226,7 @@ export function HouseSettingsSkeleton() {
         <SkeletonLine className="h-[190px] w-full rounded-[18px]" />
         <SkeletonLine className="h-[130px] w-full rounded-[18px]" />
       </div>
-    </main>
+    </>
   );
 }
 

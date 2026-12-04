@@ -1,5 +1,9 @@
-import { FavouritesSkeleton } from "@/features/household/components/PageSkeletons";
+import { PageShell, FavouritesSkeleton } from "@/features/household/components/PageSkeletons";
 
 export default function Loading() {
-  return <FavouritesSkeleton />;
+  return (
+    <PageShell>
+      <FavouritesSkeleton />
+    </PageShell>
+  );
 }

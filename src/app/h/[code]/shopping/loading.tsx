@@ -1,5 +1,9 @@
-import { ShoppingSkeleton } from "@/features/household/components/PageSkeletons";
+import { PageShell, ShoppingSkeleton } from "@/features/household/components/PageSkeletons";
 
 export default function Loading() {
-  return <ShoppingSkeleton />;
+  return (
+    <PageShell>
+      <ShoppingSkeleton />
+    </PageShell>
+  );
 }

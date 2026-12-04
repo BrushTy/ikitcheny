@@ -14,9 +14,11 @@ import { HouseSettingsSkeleton } from "@/features/household/components/PageSkele
 
 export default function HouseSettingsPage({ params }: PageProps<"/h/[code]/settings">) {
   return (
-    <Suspense fallback={<HouseSettingsSkeleton />}>
-      {params.then(({ code }) => <HouseSettings code={code} />)}
-    </Suspense>
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
+      <Suspense fallback={<HouseSettingsSkeleton />}>
+        {params.then(({ code }) => <HouseSettings code={code} />)}
+      </Suspense>
+    </main>
   );
 }
 

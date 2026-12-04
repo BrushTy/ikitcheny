@@ -11,9 +11,11 @@ import { getSignedInUser, getMembership } from "@/database/auth-server";
 
 export default function HouseMembersPage({ params }: PageProps<"/h/[code]/members">) {
   return (
-    <Suspense fallback={<MembersSkeleton />}>
-      {params.then(({ code }) => <HouseMembers code={code} />)}
-    </Suspense>
+    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
+      <Suspense fallback={<MembersSkeleton />}>
+        {params.then(({ code }) => <HouseMembers code={code} />)}
+      </Suspense>
+    </main>
   );
 }
 

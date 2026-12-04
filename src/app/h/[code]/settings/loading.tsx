@@ -1,5 +1,9 @@
-import { HouseSettingsSkeleton } from "@/features/household/components/PageSkeletons";
+import { PageShell, HouseSettingsSkeleton } from "@/features/household/components/PageSkeletons";
 
 export default function Loading() {
-  return <HouseSettingsSkeleton />;
+  return (
+    <PageShell>
+      <HouseSettingsSkeleton />
+    </PageShell>
+  );
 }
