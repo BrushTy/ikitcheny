@@ -373,6 +373,7 @@ export default function KitchenBoard({
           code={code}
           myName={myName}
           onClose={closeAdd}
+          focusReturnId="kitchen-add-trigger"
           onAdded={(name) => {
             toast(`${name} found its place in your kitchen!`);
             closeAdd();
@@ -462,14 +463,18 @@ function AddDialog({
   myName,
   onClose,
   onAdded,
+  focusReturnId,
 }: {
   code: string;
   myName: string | null;
   onClose: () => void;
   onAdded: (name: string) => void;
+  focusReturnId?: string;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Escape focus return handled by <Modal>; the header button gets focus via
+  // the Modal's focusReturnId below.
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -492,7 +497,12 @@ function AddDialog({
   }
 
   return (
-    <Modal title="Add to your kitchen" intro="A new little ingredient has found its place!" onClose={onClose}>
+    <Modal
+      title="Add to your kitchen"
+      intro="A new little ingredient has found its place!"
+      onClose={onClose}
+      focusReturnId={focusReturnId}
+    >
       <form onSubmit={onSubmit} className="grid gap-3">
         <input type="hidden" name="code" value={code} />
         <ItemFields />
@@ -656,13 +666,15 @@ function Modal({
   intro,
   onClose,
   children,
+  focusReturnId,
 }: {
   title: string;
   intro: string;
   onClose: () => void;
   children: React.ReactNode;
+  focusReturnId?: string;
 }) {
-  const setOverlayRef = useEscapeClose(true, onClose);
+  const setOverlayRef = useEscapeClose(true, onClose, focusReturnId);
   return (
     <div
       ref={setOverlayRef}

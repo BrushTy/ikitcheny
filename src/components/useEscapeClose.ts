@@ -8,7 +8,13 @@ import { useCallback, useEffect, useRef } from "react";
  *   <div ref={setOverlayRef} ...>
  * The hook records document.activeElement when `open` flips true, listens
  * for Escape while open, and restores focus on close. */
-export function useEscapeClose(open: boolean, onClose: () => void) {
+export function useEscapeClose(
+  open: boolean,
+  onClose: () => void,
+  /** When set, focus returns to #<focusReturnId> instead of the last
+   * activeElement (used when the opener is far away, e.g. a header button). */
+  focusReturnId?: string,
+) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
@@ -18,9 +24,10 @@ export function useEscapeClose(open: boolean, onClose: () => void) {
       return;
     }
     // Closed (or just closed): give focus back to the opener.
-    returnFocusRef.current?.focus?.();
+    const byId = focusReturnId ? document.getElementById(focusReturnId) : null;
+    (byId ?? returnFocusRef.current)?.focus?.();
     returnFocusRef.current = null;
-  }, [open]);
+  }, [open, focusReturnId]);
 
   useEffect(() => {
     if (!open) return;

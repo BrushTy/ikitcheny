@@ -61,11 +61,17 @@ export function HouseTopbar({
       <div className="mx-auto flex h-[60px] max-w-[1600px] items-center justify-between gap-3 px-5 lg:h-[76px] lg:px-10">
         {/* Breadcrumb */}
         <p className="flex items-center gap-2.5 text-xs text-zinc-500 max-[780px]:hidden">
-          <span className="font-medium">My kitchen</span>
-          <span aria-hidden="true" className="font-medium text-zinc-300">
-            /
-          </span>
-          <strong className="font-extrabold text-cocoa">{page}</strong>
+          {page === "My kitchen" ? (
+            <strong className="font-extrabold text-cocoa">My kitchen</strong>
+          ) : (
+            <>
+              <span className="font-medium">My kitchen</span>
+              <span aria-hidden="true" className="font-medium text-zinc-300">
+                /
+              </span>
+              <strong className="font-extrabold text-cocoa">{page}</strong>
+            </>
+          )}
         </p>
         {/* Mobile brand */}
         <Link href={`/h/${current.code}`} className="flex items-center gap-2 font-heading text-xl font-extrabold text-cocoa max-[780px]:flex lg:hidden">

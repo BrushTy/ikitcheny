@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { HouseSlimFooter } from "@/components/HouseSlimFooter";
+import AppFooter from "@/components/AppFooter";
 
 /** Error boundary for house pages: server actions inside a house (adding,
  * editing, deleting items) surface here with a friendly recovery screen.
@@ -31,7 +31,7 @@ export default function HouseError({ reset }: { error: Error & { digest?: string
           </Link>
         </div>
       </main>
-      <HouseSlimFooter />
+      <AppFooter account={false} />
     </>
   );
 }

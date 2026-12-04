@@ -26,6 +26,7 @@ export function OpenAddButton({ label }: { label: string }) {
         <Icon name="SCAN" size={15} /> Scan groceries
       </Link>
       <Link
+        id="kitchen-add-trigger"
         href={hrefWith("add")}
         className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-green-700"
       >

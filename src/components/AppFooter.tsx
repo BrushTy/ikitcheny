@@ -76,7 +76,10 @@ export default function AppFooter({
       {/* Bottom bar */}
       <div className="mx-auto w-full max-w-3xl border-t border-zinc-200 px-5 pb-6 pt-4 text-xs text-zinc-500 sm:flex sm:items-center sm:justify-between lg:px-8">
         <p>© 2026 Chefs Team. All rights reserved.</p>
-        <p>Made with 🍳 in Malaysia</p>
+        <p className="inline-flex items-center gap-1">
+          Made with <span className="text-terracotta" aria-hidden="true">♥</span> in Malaysia
+          <span className="sr-only">love</span>
+        </p>
       </div>
     </footer>
   );
