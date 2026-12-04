@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { getAdminOverview } from "@/features/admin/detail";
 import AdminTableSkeleton from "@/features/admin/components/AdminTableSkeleton";
@@ -14,6 +15,9 @@ export default function AdminOverviewPage() {
 }
 
 async function Overview() {
+  // The overview computes a 7-day cutoff from data timestamps; declare the
+  // request connection first so prerendering stops here.
+  await connection();
   await requireAdmin();
   let data;
   try {

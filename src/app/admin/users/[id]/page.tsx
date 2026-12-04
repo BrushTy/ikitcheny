@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { getAdminUser } from "@/features/admin/queries";
 import AdminTableSkeleton from "@/features/admin/components/AdminTableSkeleton";
 import { ErrorState } from "@/features/admin/components/ErrorState";
@@ -22,7 +21,24 @@ async function UserDetail({ id }: { id: string }) {
   } catch (error) {
     return <ErrorState message={error instanceof Error ? error.message : "Something went wrong."} />;
   }
-  if (!data) notFound();
+  // notFound() can't be used here: this component streams inside Suspense,
+  // so a runtime notFound() would render a blank area. Show an explicit
+  // not-found card inside the admin layout instead.
+  if (!data) {
+    return (
+      <div className="flex flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
+        <p className="text-4xl">🔍</p>
+        <h2 className="text-xl font-bold">User not found</h2>
+        <p className="text-sm text-zinc-600">No account with that id exists.</p>
+        <Link
+          href="/admin/users"
+          className="text-sm font-semibold text-zinc-500 underline hover:text-zinc-700"
+        >
+          ← All users
+        </Link>
+      </div>
+    );
+  }
 
   const { user, houses } = data;
   return (

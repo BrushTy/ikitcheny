@@ -111,17 +111,25 @@ export async function getAdminUser(id: string): Promise<{
     houseCount: rows?.length ?? 0,
   };
 
+  // The households embed is many-to-one, so Supabase returns a single object
+  // (null when the row is missing) — but accept the array form too, to be
+  // safe against PostgREST changes.
   const houses = ((rows ?? []) as unknown as {
     role: string;
-    households: { id: string; name: string; invite_code: string }[] | null;
+    households: { id: string; name: string; invite_code: string } | { id: string; name: string; invite_code: string }[] | null;
   }[])
-    .filter((row) => row.households && row.households.length > 0)
-    .map((row) => ({
-      id: row.households![0].id,
-      name: row.households![0].name,
-      inviteCode: row.households![0].invite_code,
-      role: row.role === "owner" ? ("owner" as const) : ("member" as const),
-    }));
+    .map((row) => {
+      const hh = Array.isArray(row.households) ? row.households[0] : row.households;
+      return hh
+        ? {
+            id: hh.id,
+            name: hh.name,
+            inviteCode: hh.invite_code,
+            role: row.role === "owner" ? ("owner" as const) : ("member" as const),
+          }
+        : null;
+    })
+    .filter((house): house is NonNullable<typeof house> => house !== null);
 
   return { user, houses };
 }
