@@ -121,6 +121,25 @@ export default function MisoTour({
     if (open) nextRef.current?.focus();
   }, [open, index]);
 
+  // Lock the page while the tour is open: people scrolled during the tour
+  // and lost the highlight. The tour itself scrolls each target into view.
+  useEffect(() => {
+    if (!open) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = [html.style.overflow, body.style.overflow];
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    const block = (event: Event) => event.preventDefault();
+    document.addEventListener("wheel", block, { passive: false });
+    document.addEventListener("touchmove", block, { passive: false });
+    return () => {
+      [html.style.overflow, body.style.overflow] = prev;
+      document.removeEventListener("wheel", block);
+      document.removeEventListener("touchmove", block);
+    };
+  }, [open]);
+
   const finish = useCallback(() => {
     setOpen(false);
     try {
@@ -150,41 +169,83 @@ export default function MisoTour({
 
   // Card placement: centred for the welcome step; otherwise on the opposite
   // half of the screen from the spotlight so it never covers it.
-  const pad = 8;
+  const pad = 10;
   const cardWidth = 340;
+  const ARROW = 78; // room for Miso riding the arrow between card and target
   let cardStyle: React.CSSProperties;
+  // Where the arrow sits: below the target pointing up (card underneath), or
+  // above it pointing down (card on top).
+  let arrowUp = true;
   if (!rect) {
     cardStyle = { left: "50%", top: "50%", transform: "translate(-50%, -50%)" };
   } else if (isPhone) {
-    cardStyle =
-      rect.top + rect.height / 2 > window.innerHeight / 2
-        ? { left: 12, right: 12, top: "calc(12px + env(safe-area-inset-top))" }
-        : { left: 12, right: 12, bottom: "calc(12px + env(safe-area-inset-bottom))" };
+    const cardOnTop = rect.top + rect.height / 2 > window.innerHeight / 2;
+    arrowUp = !cardOnTop;
+    cardStyle = cardOnTop
+      ? { left: 12, right: 12, top: "calc(12px + env(safe-area-inset-top))" }
+      : { left: 12, right: 12, bottom: "calc(12px + env(safe-area-inset-bottom))" };
   } else {
     const left = Math.min(Math.max(rect.left, 16), window.innerWidth - cardWidth - 16);
-    const below = rect.bottom + pad + 14;
-    cardStyle =
-      below + 230 < window.innerHeight
-        ? { left, top: below, width: cardWidth }
-        : { left, top: Math.max(16, rect.top - pad - 14 - 230), width: cardWidth };
+    const below = rect.bottom + pad + ARROW;
+    arrowUp = below + 230 < window.innerHeight;
+    cardStyle = arrowUp
+      ? { left, top: below, width: cardWidth }
+      : { left, top: Math.max(16, rect.top - pad - ARROW - 230), width: cardWidth };
   }
+  const arrowLeft = rect
+    ? Math.min(Math.max(rect.left + rect.width / 2 - 30, 8), window.innerWidth - 68)
+    : 0;
+  const arrowTop = rect ? (arrowUp ? rect.bottom + pad + 4 : rect.top - pad - 4 - 70) : 0;
 
   return createPortal(
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-labelledby="miso-tour-title">
       {/* Dimmed page with a spotlight hole around the target. Clicks on the
           page are blocked during the tour so nothing happens by accident. */}
       {rect ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed rounded-[20px] ring-2 ring-caramel transition-all duration-300 motion-reduce:transition-none"
-          style={{
-            left: rect.left - pad,
-            top: rect.top - pad,
-            width: rect.width + pad * 2,
-            height: rect.height + pad * 2,
-            boxShadow: "0 0 0 9999px rgba(20, 12, 8, 0.62)",
-          }}
-        />
+        <>
+          {/* Spotlight: darker page around a thick glowing caramel frame. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed rounded-[22px] transition-all duration-300 motion-reduce:transition-none"
+            style={{
+              left: rect.left - pad,
+              top: rect.top - pad,
+              width: rect.width + pad * 2,
+              height: rect.height + pad * 2,
+              boxShadow:
+                "0 0 0 9999px rgba(20, 12, 8, 0.7), 0 0 0 4px #F5A24B, 0 0 28px 8px rgba(245, 162, 75, 0.55)",
+            }}
+          />
+          {/* A soft ring that keeps pulsing outwards to draw the eye. */}
+          <div
+            aria-hidden="true"
+            className="miso-tour-pulse pointer-events-none fixed rounded-[22px] border-4 border-caramel"
+            style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }}
+          />
+          {/* Miso riding a big bouncing arrow that points at the target. */}
+          <div
+            aria-hidden="true"
+            className={`${arrowUp ? "miso-tour-bounce flex-col" : "miso-tour-bounce-down flex-col-reverse"} pointer-events-none fixed flex w-[60px] items-center`}
+            style={{ left: arrowLeft, top: arrowTop, height: 70 }}
+          >
+            <svg viewBox="0 0 40 44" width="40" height="44" className={arrowUp ? "" : "rotate-180"}>
+              <path
+                d="M20 2 L37 21 H27 V42 H13 V21 H3 Z"
+                fill="#E07B39"
+                stroke="#FFF7EA"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <Image
+              src="/showcase/miso-app-icon.jpg"
+              alt=""
+              width={30}
+              height={30}
+              className="-my-0.5 h-[30px] w-[30px] max-w-none rounded-full border-2 border-[#FFF7EA] object-cover shadow"
+            />
+          </div>
+        </>
       ) : (
         <div aria-hidden="true" className="fixed inset-0 bg-[rgba(20,12,8,0.62)]" />
       )}
