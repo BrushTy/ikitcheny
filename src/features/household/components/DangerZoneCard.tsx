@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { leaveHousehold, deleteHousehold } from "@/features/household/actions";
+import { Icon } from "@/components/icons";
 
 /** Danger zone on the House settings page: Leave house (any owner) and
  * Delete house (main owner alone in the house), with the same confirm steps
@@ -35,7 +36,10 @@ export default function DangerZoneCard({ code, canDelete }: { code: string; canD
 
   return (
     <section className="rounded-2xl border border-red-300 bg-red-50 p-4 dark:border-zinc-300 dark:bg-zinc-100">
-      <p className="text-sm font-semibold uppercase tracking-wider text-red-700">⚠️ Danger zone</p>
+      <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-red-700">
+        <Icon name="TRASH" size={13} />
+        Danger zone
+      </p>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-zinc-700 dark:text-zinc-500">

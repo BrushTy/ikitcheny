@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { Icon } from "@/components/icons";
 
 /** Compact share control beside the house name: one popup containing the
  * tap-to-copy invite link AND the join QR code, plus a WhatsApp button. */
@@ -53,7 +54,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
         title: `Join our kitchen: ${name}`,
         // WhatsApp keeps this caption under the shared image; it includes the
         // link so people who can't scan can still tap through.
-        text: `Scan this QR to open our kitchen "${name}" on iKitcheny! 🏠\n${link}`,
+        text: `Scan this QR to open our kitchen "${name}" on iKitcheny!\n${link}`,
       };
       if (navigator.canShare?.({ files: shareData.files })) {
         await navigator.share(shareData);
@@ -81,7 +82,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
     return (
       <>
         <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-          ✓ Link copied!
+          Link copied!
         </span>
       </>
     );
@@ -96,7 +97,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
           aria-label="Show invite link and QR code"
           className="share-chip rounded-full border border-zinc-300 bg-white px-3 py-1 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95"
         >
-          🔗 Copy link
+          <Icon name="SEARCH" size={12} className="inline" /> Copy link
         </button>
       </span>
 
@@ -120,13 +121,13 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
               title="Tap to copy"
             >
               {copied ? (
-                <span className="font-semibold text-green-700">✓ Copied to clipboard!</span>
+                <span className="font-semibold text-green-700">Copied to clipboard!</span>
               ) : (
                 link
               )}
             </button>
             <p className="mt-1 text-xs text-zinc-500">
-              {copied ? "Send it to your housemates 👍" : "Tap the link to copy it"}
+              {copied ? "Send it to your housemates" : "Tap the link to copy it"}
             </p>
 
             {/* Scannable join QR with the link printed under it */}
@@ -145,12 +146,12 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
                 className="mt-4 w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
               >
                 {shareState === "unsupported"
-                  ? "⬇️ Save QR image"
+                  ? "Save QR image"
                   : shareState === "shared"
-                    ? "✓ QR image shared!"
+                    ? "QR image shared!"
                     : shareState === "error"
                       ? "Couldn't share — try Save instead"
-                      : "📤 Share QR image"}
+                      : "Share QR image"}
               </button>
             )}
 

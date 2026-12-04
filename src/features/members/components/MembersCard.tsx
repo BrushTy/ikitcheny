@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getHouseMembers, removeMember, setMemberRole } from "@/features/members/actions";
+import { Icon } from "@/components/icons";
 
 type Member = {
   userId: string;
@@ -102,8 +103,9 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
 
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-100 fade-in-on-load">
-      <p className="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-        👥 Members
+      <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400 dark:text-zinc-400">
+        <Icon name="USERS" size={13} className="text-terracotta" />
+        Members
       </p>
       <ul className="mt-2 flex flex-col gap-2">
         {members.map((m) => {

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getShoppingList, getHousehold } from "@/database/queries";
 import { getSignedInUser, getDisplayName } from "@/database/auth-server";
 import ShoppingBoard from "@/features/shopping/components/ShoppingBoard";
-import { ShoppingSkeleton } from "@/features/household/components/PageSkeletons";
+import { ShoppingSkeleton, ShoppingBasketSkeleton } from "@/features/household/components/PageSkeletons";
 
 /** Shopping list (showcase #page-shopping): the market-basket panel with
  * inline add, checkbox rows and buy-to-kitchen, plus the Miso note and tip
@@ -34,7 +34,7 @@ async function ShoppingList({ code }: { code: string }) {
         <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Shopping list</h1>
         <p className="mt-1 text-sm text-zinc-500">The little things that will make your kitchen complete.</p>
       </header>
-      <Suspense fallback={<p className="py-10 text-center text-sm text-zinc-500">Loading your basket…</p>}>
+      <Suspense fallback={<ShoppingBasketSkeleton />}>
         <ShoppingBoard
           key={entries.map((entry) => `${entry.id}:${entry.bought ? 1 : 0}`).join("|")}
           code={code}

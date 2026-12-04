@@ -67,7 +67,12 @@ async function HouseShell({
       <AppSidebar house={{ code, name: household.name, isOwner }} />
       <div className="flex min-h-dvh flex-col lg:pl-[72px] max-[780px]:pb-[76px]">
         <HouseTopbar current={{ code, name: household.name }} housesPromise={housesPromise} />
-        <div className="flex-1">{children}</div>
+        {/* Min-height = viewport minus top bar (and bottom nav on phones) so
+            the footer always starts below the fold and never shifts into view
+            while a page loads; short pages still pin it to the bottom. */}
+        <div className="min-h-[calc(100dvh-136px)] min-[781px]:min-h-[calc(100dvh-60px)] lg:min-h-[calc(100dvh-76px)] flex-1">
+          {children}
+        </div>
         <PublicAppFooter />
       </div>
       <HouseBottomNav code={code} isOwner={isOwner} houseName={household.name} />

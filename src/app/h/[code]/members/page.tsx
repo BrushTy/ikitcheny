@@ -5,16 +5,15 @@ import { notFound } from "next/navigation";
 import HouseMemberList from "@/features/members/components/HouseMemberList";
 import ShareHouse from "@/features/household/components/ShareHouse";
 import LeaveHouseButton from "@/features/household/components/LeaveHouseButton";
+import { MembersSkeleton } from "@/features/household/components/PageSkeletons";
 import { getHousehold } from "@/database/queries";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
 
 export default function HouseMembersPage({ params }: PageProps<"/h/[code]/members">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
-      <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening members…</p>}>
-        {params.then(({ code }) => <HouseMembers code={code} />)}
-      </Suspense>
-    </main>
+    <Suspense fallback={<MembersSkeleton />}>
+      {params.then(({ code }) => <HouseMembers code={code} />)}
+    </Suspense>
   );
 }
 
@@ -32,8 +31,10 @@ async function HouseMembers({ code }: { code: string }) {
 
   if (roleLevel === "guest") {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
-        <p className="text-4xl">👥</p>
+      <div className="flex flex-col items-center gap-4 rounded-[18px] border border-line-warm bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
+        <span className="grid h-14 w-14 place-items-center rounded-[16px] bg-peach-soft text-terracotta">
+          <Icon name="USERS" size={28} />
+        </span>
         <h1 className="text-xl font-bold">Sign in and join this house to see its members</h1>
         <a
           href={`/login?next=/h/${code}/members`}
@@ -47,8 +48,10 @@ async function HouseMembers({ code }: { code: string }) {
 
   if (roleLevel === "outsider") {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
-        <p className="text-4xl">👥</p>
+      <div className="flex flex-col items-center gap-4 rounded-[18px] border border-line-warm bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
+        <span className="grid h-14 w-14 place-items-center rounded-[16px] bg-peach-soft text-terracotta">
+          <Icon name="USERS" size={28} />
+        </span>
         <h1 className="text-xl font-bold">Join this house to see its members</h1>
         <p className="text-sm text-zinc-600">Use the “Join this house” button on the kitchen page.</p>
         <Link
@@ -65,8 +68,12 @@ async function HouseMembers({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
       <div className="flex flex-col gap-6">
         <header>
-          <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold"><Icon name="USERS" size={22} className="text-terracotta" /> Members</h1>
-          <p className="mt-1 text-sm text-zinc-600">
+          <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            <Icon name="USERS" size={13} className="text-terracotta" />
+            Your housemates
+          </p>
+          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Members</h1>
+          <p className="mt-1 text-sm text-zinc-500">
             Everyone in {household.name}. Only owners can change roles or remove people.
           </p>
         </header>
@@ -78,12 +85,14 @@ async function HouseMembers({ code }: { code: string }) {
             href={`/h/${code}/settings`}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-zinc-800 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 active:scale-95 dark:bg-zinc-100"
           >
+            <Icon name="SETTINGS" size={16} />
             Manage in House settings
           </Link>
         )}
 
-        <section className="rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-100">
-          <p className="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <section className="rounded-[18px] border border-line-warm bg-white p-4 shadow-sm dark:bg-zinc-100">
+          <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            <Icon name="PACKAGE" size={13} className="text-terracotta" />
             Invite housemates
           </p>
           <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">

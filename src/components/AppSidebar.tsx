@@ -135,6 +135,8 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
                 aria-current={isActive(link.href, link.exact) ? "page" : undefined}
                 title={link.label}
                 className={`group relative flex h-9 items-center gap-3 overflow-hidden rounded-xl px-3 text-sm font-bold transition ${
+                  expanded ? "" : "justify-center px-0"
+                } ${
                   isActive(link.href, link.exact)
                     ? "bg-peach-soft font-extrabold text-terracotta"
                     : "text-cocoa-soft hover:bg-cream hover:text-cocoa"
@@ -235,16 +237,21 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
 
   const shell = (
     <div className="flex h-full flex-col">
-      {/* Brand block */}
-      <Link href="/" className="flex items-center gap-3 px-1.5 pb-4 pt-1" title="iKitcheny">
+      {/* Brand block: logo keeps its square shape and is centred in the rail;
+          wordmark + tagline fade in when the sidebar expands. */}
+      <Link href="/" className="flex items-center gap-3 pb-4 pt-1" title="iKitcheny">
         <Image
           src="/showcase/miso-app-icon.jpg"
           alt=""
-          width={49}
-          height={49}
-          className="h-[42px] w-[42px] shrink-0 rounded-[13px] border border-[#f0d9be] object-cover"
+          width={40}
+          height={40}
+          className={`h-10 w-10 shrink-0 rounded-[13px] border border-[#f0d9be] object-contain ${expanded ? "" : "mx-auto"}`}
         />
-        <span className={`min-w-0 flex-1 transition-opacity duration-150 ${expanded ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+        <span
+          className={`min-w-0 flex-1 whitespace-nowrap transition-opacity duration-150 ${
+            expanded ? "opacity-100" : "pointer-events-none absolute opacity-0"
+          }`}
+        >
           <strong className="block truncate font-heading text-xl font-extrabold tracking-tight text-cocoa">
             iKitcheny
           </strong>
@@ -253,34 +260,49 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           </small>
         </span>
       </Link>
-      {/* Compact secondary link back to the house list */}
+      {/* Compact link back to the house list: a round icon button in the rail,
+          a labelled chip when expanded. */}
       <Link
         href="/"
         title="All my houses"
-        className="mb-3 inline-flex h-8 items-center gap-1.5 self-start overflow-hidden rounded-full border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel dark:text-zinc-800"
+        aria-label="All my houses"
+        className={`mb-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel dark:text-zinc-800 ${
+          expanded ? "h-8 self-start px-3" : "h-9 w-9 self-center"
+        }`}
       >
         <span aria-hidden="true">←</span>
-        <span className={`whitespace-nowrap transition-opacity duration-150 ${expanded ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-          All my houses
-        </span>
+        {expanded && <span className="whitespace-nowrap">All my houses</span>}
       </Link>
       {nav}
-      {/* Miso's little note */}
-      <div className="mt-3 flex items-center gap-2.5 overflow-hidden rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5" title="Miso's little note">
-        <Image
-          src="/showcase/miso-app-icon.jpg"
-          alt="Miso the kitchen cat"
-          width={42}
-          height={42}
-          className="h-[42px] w-[42px] shrink-0 rounded-xl object-cover"
-        />
-        <div className={`min-w-0 transition-opacity duration-150 ${expanded ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-          <strong className="block whitespace-nowrap font-heading text-[13px] font-bold text-cocoa">Miso&apos;s little note</strong>
-          <p className="mt-0.5 whitespace-nowrap text-[10px] leading-snug text-zinc-500">
-            Check what expires soon — let&apos;s cook it in time!
-          </p>
+      {/* Miso's little note: small round avatar in the rail, full card with a
+          two-line note when expanded — never stretched. */}
+      {expanded ? (
+        <div className="mt-3 flex items-center gap-2.5 overflow-hidden rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5" title="Miso's little note">
+          <Image
+            src="/showcase/miso-app-icon.jpg"
+            alt="Miso the kitchen cat"
+            width={42}
+            height={42}
+            className="h-10 w-10 shrink-0 rounded-full object-cover"
+          />
+          <div className="min-w-0">
+            <strong className="block whitespace-nowrap font-heading text-[13px] font-bold text-cocoa">Miso&apos;s little note</strong>
+            <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-zinc-500">
+              Check what expires soon — let&apos;s cook it in time!
+            </p>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="mt-3 grid justify-items-center p-1.5" title="Miso's little note">
+          <Image
+            src="/showcase/miso-app-icon.jpg"
+            alt="Miso the kitchen cat"
+            width={42}
+            height={42}
+            className="h-10 w-10 shrink-0 rounded-full object-cover"
+          />
+        </div>
+      )}
       {profileChip}
       <p className={`pt-2.5 text-center text-[8px] tracking-[0.1em] text-zinc-400 transition-opacity duration-150 ${expanded ? "opacity-100" : "opacity-0"}`}>
         A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.12em]">EST. 2026</span>
@@ -301,8 +323,8 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         aria-label={`House navigation for ${house.name}`}
         className={`fixed inset-y-0 left-0 hidden flex-col overflow-hidden border-r border-zinc-200 bg-paper pb-4 pt-6 transition-[width] duration-200 lg:flex dark:border-zinc-200 dark:bg-zinc-100 motion-reduce:transition-none ${
           expanded
-            ? "z-40 w-[250px] px-[17px] shadow-[12px_0_38px_rgba(69,45,30,0.14)]"
-            : "w-[72px] px-[15px] focus-within:z-40 focus-within:shadow-[12px_0_38px_rgba(69,45,30,0.14)]"
+            ? "z-50 w-[250px] px-[17px] shadow-[12px_0_38px_rgba(69,45,30,0.14)]"
+            : "z-40 w-[72px] px-[15px] focus-within:z-50 focus-within:shadow-[12px_0_38px_rgba(69,45,30,0.14)]"
         }`}
       >
         {shell}

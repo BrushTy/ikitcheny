@@ -1,5 +1,5 @@
-import { PageSkeleton } from "@/components/Skeleton";
+import { RoutineSkeleton } from "@/features/household/components/PageSkeletons";
 
 export default function Loading() {
-  return <PageSkeleton />;
+  return <RoutineSkeleton />;
 }
