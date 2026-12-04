@@ -120,6 +120,7 @@ export function HouseBottomNav({
         </div>
       )}
       <nav
+        style={{ viewTransitionName: "house-bottomnav" }}
         aria-label="House navigation"
         className="fixed inset-x-0 bottom-0 z-[45] flex justify-around border-t border-zinc-200 bg-paper px-1 pb-[calc(5px+env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
       >

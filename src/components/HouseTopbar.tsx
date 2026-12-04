@@ -57,7 +57,7 @@ export function HouseTopbar({
   const page = PAGE_NAMES[segment] ?? "My kitchen";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-cream/95 backdrop-blur dark:border-zinc-200">
+    <header style={{ viewTransitionName: "house-topbar" }} className="sticky top-0 z-40 border-b border-zinc-200 bg-cream/95 backdrop-blur dark:border-zinc-200">
       <div className="mx-auto flex h-[60px] max-w-[1600px] items-center justify-between gap-3 px-5 lg:h-[76px] lg:px-10">
         {/* Breadcrumb */}
         <p className="flex items-center gap-2.5 text-xs text-zinc-500 max-[780px]:hidden">

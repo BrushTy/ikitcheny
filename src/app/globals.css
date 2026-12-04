@@ -254,13 +254,33 @@ body {
   animation-timing-function: var(--vt-ease);
 }
 
+/* True crossfade: the old page stays solid underneath while the new page
+   fades in on top. (Fading the old one out at the same time left both half
+   see-through mid-way, so the whole screen flashed pale.) */
 ::view-transition-old(*) {
-  animation-name: vt-route-out;
+  animation: none;
 }
 ::view-transition-new(*) {
   animation-name: vt-route-in;
-  animation-delay: 60ms;
   animation-fill-mode: both;
+}
+
+/* The house shell (sidebar, top bar, phone bottom nav) is its own layer that
+   never fades: only the page content changes between house pages. */
+::view-transition-group(house-sidebar),
+::view-transition-group(house-topbar),
+::view-transition-group(house-bottomnav) {
+  animation: none;
+}
+::view-transition-old(house-sidebar),
+::view-transition-old(house-topbar),
+::view-transition-old(house-bottomnav) {
+  display: none;
+}
+::view-transition-new(house-sidebar),
+::view-transition-new(house-topbar),
+::view-transition-new(house-bottomnav) {
+  animation: none;
 }
 
 /* Route crossfade: opacity only — no slide/scale, so the layout never moves. */
