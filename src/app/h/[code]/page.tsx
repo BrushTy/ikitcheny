@@ -11,6 +11,7 @@ import { getFavourites } from "@/features/favourites/actions";
 import { getRoutine } from "@/features/routine/actions";
 import LeaveHouseButton from "@/features/household/components/LeaveHouseButton";
 import { ingredientIcon } from "@/lib/ingredientIcon";
+import { HomeSkeleton } from "@/features/household/components/PageSkeletons";
 
 /** Home dashboard (showcase #page-home): greeting, inspiration hero, storage
  * counts, gentle expiry reminder, quick actions, favourite-meal cards and a
@@ -34,7 +35,7 @@ function toneFor(key: string): keyof typeof TONE_CLASSES {
 export default function HomePage({ params }: PageProps<"/h/[code]">) {
   return (
     <main data-page-name="Home" className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
-      <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your kitchen…</p>}>
+      <Suspense fallback={<HomeSkeleton />}>
         {params.then(({ code }) => <HomeDashboard code={code} />)}
       </Suspense>
     </main>

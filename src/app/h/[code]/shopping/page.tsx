@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getShoppingList, getHousehold } from "@/database/queries";
 import { getSignedInUser, getDisplayName } from "@/database/auth-server";
 import ShoppingBoard from "@/features/shopping/components/ShoppingBoard";
+import { ShoppingSkeleton } from "@/features/household/components/PageSkeletons";
 
 /** Shopping list (showcase #page-shopping): the market-basket panel with
  * inline add, checkbox rows and buy-to-kitchen, plus the Miso note and tip
@@ -10,7 +11,7 @@ import ShoppingBoard from "@/features/shopping/components/ShoppingBoard";
 export default function ShoppingPage({ params }: PageProps<"/h/[code]/shopping">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
-      <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your list…</p>}>
+      <Suspense fallback={<ShoppingSkeleton />}>
         {params.then(({ code }) => <ShoppingList code={code} />)}
       </Suspense>
     </main>

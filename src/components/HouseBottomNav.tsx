@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { Icon } from "@/components/icons";
 import { useEscapeClose } from "@/components/useEscapeClose";
+import { NavPendingMarker } from "@/components/TopProgress";
 import ThemeToggle from "@/components/ThemeToggle";
 
 /** Showcase-style phone bottom nav (<760px): Home, Kitchen, Recipes,
@@ -122,38 +123,62 @@ export function HouseBottomNav({
         aria-label="House navigation"
         className="fixed inset-x-0 bottom-0 z-[45] flex justify-around border-t border-zinc-200 bg-paper px-1 pb-[calc(5px+env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
       >
-        {tabs.map((tab) => (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            onClick={() => setSheetOpen(false)}
-            aria-current={isActive(tab.href, tab.exact) ? "page" : undefined}
-            className={`grid min-w-[48px] justify-items-center gap-0.5 px-1.5 py-1 ${
-              isActive(tab.href, tab.exact) ? "text-terracotta" : "text-zinc-500"
-            }`}
-          >
-            <span
-              className={`grid h-[23px] w-[26px] place-items-center rounded-[9px] ${
-                isActive(tab.href, tab.exact) ? "bg-peach-soft" : ""
+        {tabs.map((tab) => {
+          const active = isActive(tab.href, tab.exact);
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              onClick={() => setSheetOpen(false)}
+              aria-current={active ? "page" : undefined}
+              className={`grid min-w-[48px] justify-items-center gap-0.5 px-1.5 py-1 ${
+                active ? "text-terracotta" : "text-zinc-500"
               }`}
             >
-              <Icon name={tab.icon} size={18} />
-            </span>
-            <small className="text-[9px] font-extrabold">{tab.label}</small>
-          </Link>
-        ))}
-        <button
-          type="button"
-          onClick={() => setSheetOpen(true)}
-          aria-haspopup="dialog"
-          aria-expanded={sheetOpen}
-          className="grid min-w-[48px] justify-items-center gap-0.5 px-1.5 py-1 text-zinc-500"
-        >
-          <span className="grid h-[23px] w-[26px] place-items-center rounded-[9px]">
-            <Icon name="USER" size={18} />
-          </span>
-          <small className="text-[9px] font-extrabold">More</small>
-        </button>
+              <span
+                className={`grid h-[23px] w-[26px] place-items-center rounded-[9px] ${
+                  active ? "bg-peach-soft" : ""
+                }`}
+              >
+                <Icon name={tab.icon} size={18} />
+              </span>
+              <small className="text-[9px] font-extrabold">{tab.label}</small>
+              <span
+                aria-hidden="true"
+                className={`h-1 w-1 rounded-full bg-terracotta transition-opacity ${active ? "opacity-100" : "opacity-0"}`}
+              />
+              <NavPendingMarker />
+            </Link>
+          );
+        })}
+        {(() => {
+          const moreActive = moreItems.some((item) => isActive(item.href));
+          return (
+            <button
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={sheetOpen}
+              aria-current={moreActive ? "true" : undefined}
+              className={`grid min-w-[48px] justify-items-center gap-0.5 px-1.5 py-1 ${
+                moreActive ? "text-terracotta" : "text-zinc-500"
+              }`}
+            >
+              <span
+                className={`grid h-[23px] w-[26px] place-items-center rounded-[9px] ${
+                  moreActive ? "bg-peach-soft" : ""
+                }`}
+              >
+                <Icon name="USER" size={18} />
+              </span>
+              <small className="text-[9px] font-extrabold">More</small>
+              <span
+                aria-hidden="true"
+                className={`h-1 w-1 rounded-full bg-terracotta transition-opacity ${moreActive ? "opacity-100" : "opacity-0"}`}
+              />
+            </button>
+          );
+        })()}
       </nav>
     </>
   );

@@ -263,13 +263,14 @@ body {
   animation-fill-mode: both;
 }
 
+/* Route crossfade: opacity only — no slide/scale, so the layout never moves. */
 @keyframes vt-route-out {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-6px); }
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 @keyframes vt-route-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Shared house name morphs between pages: just the position/size change at
@@ -344,6 +345,27 @@ body {
   .fade-in-on-load,
   .item-just-added {
     animation: none !important;
+  }
+}
+
+/* Top progress bar: a small caramel segment sweeps across the top edge. */
+@keyframes progress-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
+}
+.animate-progress-slide { animation: progress-slide 1s ease-in-out infinite; }
+
+/* Reduced motion: the hover sidebar expands/collapses without animating. */
+@media (prefers-reduced-motion: reduce) {
+  aside[class*="transition-[width]"],
+  aside[class*="transition-[width]"] * {
+    transition-duration: 0.01ms !important;
+  }
+  .animate-progress-slide {
+    animation: none !important;
+    width: 100% !important;
+    transform: none !important;
+    opacity: 0.5;
   }
 }
 

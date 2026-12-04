@@ -6,7 +6,7 @@ import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-
 import { todayISO } from "@/lib/dates";
 import { OpenAddButton } from "./OpenAddButton";
 import { KitchenBoardWrapper } from "./KitchenBoardWrapper";
-import { SkeletonLine } from "@/components/Skeleton";
+import { KitchenSkeleton } from "@/features/household/components/PageSkeletons";
 
 /** My kitchen (showcase #page-kitchen): count chips, filter tabs, search and
  * the ingredient card grid with add/edit modals. The board is a client
@@ -14,7 +14,7 @@ import { SkeletonLine } from "@/components/Skeleton";
 export default function KitchenPage({ params }: PageProps<"/h/[code]/kitchen">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
-      <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your kitchen…</p>}>
+      <Suspense fallback={<KitchenSkeleton />}>
         {params.then(({ code }) => (
           <Kitchen code={code} />
         ))}
@@ -65,20 +65,3 @@ async function Kitchen({ code }: { code: string }) {
   );
 }
 
-function KitchenSkeleton() {
-  return (
-    <div className="flex flex-col gap-4" aria-hidden="true">
-      <div className="grid grid-cols-4 gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <SkeletonLine key={i} className="h-16 rounded-[13px]" />
-        ))}
-      </div>
-      <SkeletonLine className="h-10 w-full rounded-xl" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <SkeletonLine key={i} className="h-40 rounded-[15px]" />
-        ))}
-      </div>
-    </div>
-  );
-}

@@ -7,11 +7,12 @@ import { getFavourites } from "@/features/favourites/actions";
 import { getRoutine, clearRoutineSlot } from "@/features/routine/actions";
 import { getHousehold } from "@/database/queries";
 import { DAY_NAMES } from "@/features/routine/routine";
+import { RoutineSkeleton } from "@/features/household/components/PageSkeletons";
 
 export default function RoutinePage({ params }: PageProps<"/h/[code]/routine">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
-      <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your routine…</p>}>
+      <Suspense fallback={<RoutineSkeleton />}>
         {params.then(({ code }) => <Routine code={code} />)}
       </Suspense>
     </main>

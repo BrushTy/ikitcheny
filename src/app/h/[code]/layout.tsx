@@ -4,6 +4,8 @@ import AppSidebar from "@/components/AppSidebar";
 import { HouseTopbar, type HouseSwitcherHouse } from "@/components/HouseTopbar";
 import { HouseBottomNav } from "@/components/HouseBottomNav";
 import { ToastProvider } from "@/components/Toast";
+import { TopProgress } from "@/components/TopProgress";
+import { ScrollToTopOnChange } from "@/components/ScrollToTopOnChange";
 import { PublicAppFooter } from "@/components/PublicAppFooter";
 import { SkeletonLine } from "@/components/Skeleton";
 import { getHousehold } from "@/database/queries";
@@ -60,8 +62,10 @@ async function HouseShell({
 
   return (
     <ToastProvider>
+      <TopProgress />
+      <ScrollToTopOnChange />
       <AppSidebar house={{ code, name: household.name, isOwner }} />
-      <div className="flex min-h-dvh flex-col lg:pl-[250px] max-[780px]:pb-[76px]">
+      <div className="flex min-h-dvh flex-col lg:pl-[72px] max-[780px]:pb-[76px]">
         <HouseTopbar current={{ code, name: household.name }} housesPromise={housesPromise} />
         <div className="flex-1">{children}</div>
         <PublicAppFooter />
@@ -75,7 +79,7 @@ async function HouseShell({
 /** Shell-shaped placeholder shown while the house data streams in. */
 function ShellSkeleton() {
   return (
-    <div className="lg:pl-[250px] max-[780px]:pb-[76px]">
+    <div className="lg:pl-[72px] max-[780px]:pb-[76px]">
       <div className="border-b border-zinc-200 bg-cream/95">
         <div className="mx-auto flex h-[60px] max-w-[1600px] items-center px-5 lg:h-[76px] lg:px-10">
           <SkeletonLine className="h-4 w-40" />

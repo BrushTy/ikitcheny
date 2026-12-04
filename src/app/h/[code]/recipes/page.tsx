@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getActiveItems, getHousehold } from "@/database/queries";
 import { freshness, todayISO } from "@/lib/dates";
 import DiscoverRecipes from "@/features/ai/components/DiscoverRecipes";
+import { RecipesSkeleton } from "@/features/household/components/PageSkeletons";
 
 /** Discover recipes (showcase #page-recipes): hero banner, meal filters,
  * AI recipe cards and the detail dialog. The existing suggestMeals /
@@ -10,7 +11,7 @@ import DiscoverRecipes from "@/features/ai/components/DiscoverRecipes";
 export default function RecipesPage({ params }: PageProps<"/h/[code]/recipes">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
-      <Suspense fallback={<p className="py-20 text-center text-zinc-500">Finding ideas…</p>}>
+      <Suspense fallback={<RecipesSkeleton />}>
         {params.then(({ code }) => <Recipes code={code} />)}
       </Suspense>
     </main>

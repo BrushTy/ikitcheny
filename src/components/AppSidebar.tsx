@@ -8,6 +8,7 @@ import { createAuthClient } from "@/database/auth-client";
 import { checkIsAdmin } from "@/features/admin/actions";
 import { Icon } from "@/components/icons";
 import ThemeToggle from "@/components/ThemeToggle";
+import { NavPendingMarker } from "@/components/TopProgress";
 
 export type SidebarHouse = { code: string; name: string; isOwner: boolean };
 
@@ -19,6 +20,22 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Desktop rail: collapsed to icons until hover/focus-within expands it as
+  // an overlay (content never reflows). 150ms close delay avoids flicker.
+  const [expanded, setExpanded] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function scheduleCollapse() {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setExpanded(false), 150);
+  }
+  function cancelCollapse() {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  }
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
   const [user, setUser] = useState<string | null>(null);
   const [admin, setAdmin] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -106,7 +123,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
     <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-label={`House navigation for ${house.name}`}>
       {links.map((group) => (
         <div key={group.section}>
-          <p className="px-3 pb-1.5 pt-3 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          <p className={`overflow-hidden px-3 pb-1.5 pt-3 text-[9px] font-extrabold uppercase tracking-[0.12em] text-zinc-400 transition-opacity duration-150 ${expanded ? "opacity-100" : "h-0 pb-0 opacity-0"}`}>
             {group.section}
           </p>
           <div className="grid gap-0.5">
@@ -116,16 +133,28 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
                 aria-current={isActive(link.href, link.exact) ? "page" : undefined}
-                className={`flex h-9 items-center gap-3 rounded-xl px-3 text-sm font-bold transition ${
+                title={link.label}
+                className={`group relative flex h-9 items-center gap-3 overflow-hidden rounded-xl px-3 text-sm font-bold transition ${
                   isActive(link.href, link.exact)
                     ? "bg-peach-soft font-extrabold text-terracotta"
                     : "text-cocoa-soft hover:bg-cream hover:text-cocoa"
                 }`}
               >
-                <span className="grid w-[18px] place-items-center">
+                {/* active marker: small terracotta bar on the left edge */}
+                {isActive(link.href, link.exact) && (
+                  <span aria-hidden="true" className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-full bg-terracotta" />
+                )}
+                <span className="grid w-[18px] shrink-0 place-items-center">
                   <Icon name={link.icon} size={18} />
                 </span>
-                {link.label}
+                <span
+                  className={`whitespace-nowrap transition-opacity duration-150 ${
+                    expanded ? "opacity-100" : "pointer-events-none opacity-0 group-focus-within:opacity-100"
+                  }`}
+                >
+                  {link.label}
+                </span>
+                <NavPendingMarker />
               </Link>
             ))}
           </div>
@@ -146,7 +175,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sage-pale text-sky-700">
           <Icon name="USER" size={16} />
         </span>
-        <span className="min-w-0 flex-1">
+        <span className={`min-w-0 flex-1 transition-opacity duration-150 ${expanded ? "opacity-100" : "pointer-events-none opacity-0"}`}>
           <strong className="block truncate text-xs">{user ?? "Guest"}</strong>
           <small className="mt-0.5 block truncate text-[10px] text-zinc-500">
             {user ? (house.isOwner ? "Owner" : "Member") : "Not signed in"}
@@ -207,19 +236,19 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const shell = (
     <div className="flex h-full flex-col">
       {/* Brand block */}
-      <Link href="/" className="flex items-center gap-3 px-1.5 pb-4 pt-1">
+      <Link href="/" className="flex items-center gap-3 px-1.5 pb-4 pt-1" title="iKitcheny">
         <Image
           src="/showcase/miso-app-icon.jpg"
           alt=""
           width={49}
           height={49}
-          className="rounded-[15px] border border-[#f0d9be] object-cover"
+          className="h-[42px] w-[42px] shrink-0 rounded-[13px] border border-[#f0d9be] object-cover"
         />
-        <span className="min-w-0">
+        <span className={`min-w-0 flex-1 transition-opacity duration-150 ${expanded ? "opacity-100" : "pointer-events-none opacity-0"}`}>
           <strong className="block truncate font-heading text-xl font-extrabold tracking-tight text-cocoa">
             iKitcheny
           </strong>
-          <small className="mt-1 block text-[8px] font-extrabold uppercase tracking-[0.14em] text-zinc-400">
+          <small className="mt-1 block whitespace-nowrap text-[8px] font-extrabold uppercase tracking-[0.14em] text-zinc-400">
             Your happy little kitchen
           </small>
         </span>
@@ -227,13 +256,17 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       {/* Compact secondary link back to the house list */}
       <Link
         href="/"
-        className="mb-3 inline-flex h-8 items-center gap-1.5 self-start rounded-full border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel dark:text-zinc-800"
+        title="All my houses"
+        className="mb-3 inline-flex h-8 items-center gap-1.5 self-start overflow-hidden rounded-full border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel dark:text-zinc-800"
       >
-        <span aria-hidden="true">←</span> All my houses
+        <span aria-hidden="true">←</span>
+        <span className={`whitespace-nowrap transition-opacity duration-150 ${expanded ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+          All my houses
+        </span>
       </Link>
       {nav}
       {/* Miso's little note */}
-      <div className="mt-3 flex items-center gap-2.5 rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5">
+      <div className="mt-3 flex items-center gap-2.5 overflow-hidden rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5" title="Miso's little note">
         <Image
           src="/showcase/miso-app-icon.jpg"
           alt="Miso the kitchen cat"
@@ -241,15 +274,15 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           height={42}
           className="h-[42px] w-[42px] shrink-0 rounded-xl object-cover"
         />
-        <div className="min-w-0">
-          <strong className="font-heading text-[13px] font-bold text-cocoa">Miso&apos;s little note</strong>
-          <p className="mt-0.5 text-[10px] leading-snug text-zinc-500">
+        <div className={`min-w-0 transition-opacity duration-150 ${expanded ? "opacity-100" : "pointer-events-none opacity-0"}`}>
+          <strong className="block whitespace-nowrap font-heading text-[13px] font-bold text-cocoa">Miso&apos;s little note</strong>
+          <p className="mt-0.5 whitespace-nowrap text-[10px] leading-snug text-zinc-500">
             Check what expires soon — let&apos;s cook it in time!
           </p>
         </div>
       </div>
       {profileChip}
-      <p className="pt-2.5 text-center text-[8px] tracking-[0.1em] text-zinc-400">
+      <p className={`pt-2.5 text-center text-[8px] tracking-[0.1em] text-zinc-400 transition-opacity duration-150 ${expanded ? "opacity-100" : "opacity-0"}`}>
         A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.12em]">EST. 2026</span>
       </p>
     </div>
@@ -258,7 +291,20 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   return (
     <>
       {/* Desktop: fixed left column, content flows beside it via the layout's padding. */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[250px] flex-col border-r border-zinc-200 bg-paper px-[17px] pb-4 pt-6 lg:flex dark:border-zinc-200 dark:bg-zinc-100">
+      <aside
+        onMouseEnter={() => { cancelCollapse(); setExpanded(true); }}
+        onMouseLeave={scheduleCollapse}
+        onFocus={() => { cancelCollapse(); setExpanded(true); }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node)) scheduleCollapse();
+        }}
+        aria-label={`House navigation for ${house.name}`}
+        className={`fixed inset-y-0 left-0 hidden flex-col overflow-hidden border-r border-zinc-200 bg-paper pb-4 pt-6 transition-[width] duration-200 lg:flex dark:border-zinc-200 dark:bg-zinc-100 motion-reduce:transition-none ${
+          expanded
+            ? "z-40 w-[250px] px-[17px] shadow-[12px_0_38px_rgba(69,45,30,0.14)]"
+            : "w-[72px] px-[15px] focus-within:z-40 focus-within:shadow-[12px_0_38px_rgba(69,45,30,0.14)]"
+        }`}
+      >
         {shell}
       </aside>
 

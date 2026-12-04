@@ -5,6 +5,7 @@ import { Icon } from "@/components/icons";
 import { getActiveItems, getHousehold } from "@/database/queries";
 import { getFavourites, type FavouriteMeal } from "@/features/favourites/actions";
 import FavouritesBoard from "@/features/favourites/components/FavouritesBoard";
+import { FavouritesSkeleton } from "@/features/household/components/PageSkeletons";
 
 /** Favourite recipes (showcase #page-favourites): the personal collection as
  * showcase-style cards with a view dialog (ingredients have/missing + steps)
@@ -13,7 +14,7 @@ import FavouritesBoard from "@/features/favourites/components/FavouritesBoard";
 export default function FavouritesPage({ params }: PageProps<"/h/[code]/favourites">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
-      <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your cookbook…</p>}>
+      <Suspense fallback={<FavouritesSkeleton />}>
         {params.then(({ code }) => <Favourites code={code} />)}
       </Suspense>
     </main>
