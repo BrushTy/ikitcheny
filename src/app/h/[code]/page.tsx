@@ -10,6 +10,8 @@ import { freshness, freshnessLabel, todayISO } from "@/lib/dates";
 import { getFavourites } from "@/features/favourites/actions";
 import { getRoutine } from "@/features/routine/actions";
 import LeaveHouseButton from "@/features/household/components/LeaveHouseButton";
+import JoinHouseCard from "@/features/household/components/JoinHouseCard";
+import { getMainOwnerId } from "@/features/household/actions";
 import { ingredientIcon } from "@/lib/ingredientIcon";
 import { HomeSkeleton } from "@/features/household/components/PageSkeletons";
 
@@ -49,6 +51,8 @@ async function HomeDashboard({ code }: { code: string }) {
 
   const user = await getSignedInUser();
   const membership = user ? await getMembership(household.id, user.id) : null;
+  // Non-members (e.g. just scanned the house QR) get a Join / Sign in card.
+  const hasOwner = membership ? true : (await getMainOwnerId(household.id)) !== null;
 
   // Greeting computed on the server (after connection()) — no hydration
   // mismatch; guests get no name.
@@ -126,6 +130,10 @@ async function HomeDashboard({ code }: { code: string }) {
             <span className="max-w-[160px] truncate">{household.name}</span> <span className="text-sage">✿</span>
           </div>
         </header>
+
+        {!membership && (
+          <JoinHouseCard code={code} houseName={household.name} signedIn={!!user} hasOwner={hasOwner} returnTo={`/h/${code}`} />
+        )}
 
         {/* Inspiration hero: today's planned meal wins over the generic one */}
         <section className="grid overflow-hidden rounded-[22px] border border-[#f0dcc3] bg-[#f6e4ce] shadow-[0_8px_24px_rgba(120,78,44,0.045)] sm:grid-cols-[1.05fr_.95fr] dark:border-zinc-200 dark:bg-zinc-100">

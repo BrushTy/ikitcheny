@@ -64,7 +64,7 @@ async function HouseShell({
     <ToastProvider>
       <TopProgress />
       <ScrollToTopOnChange />
-      <AppSidebar house={{ code, name: household.name, isOwner }} />
+      <AppSidebar house={{ code, name: household.name, isOwner, isMember: role !== null }} />
       <div className="flex min-h-dvh flex-col lg:pl-[72px] max-[780px]:pb-[76px]">
         <HouseTopbar current={{ code, name: household.name }} housesPromise={housesPromise} />
         {/* Min-height = viewport minus top bar (and bottom nav on phones) so

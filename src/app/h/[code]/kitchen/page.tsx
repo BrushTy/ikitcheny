@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { getActiveItems, getHousehold } from "@/database/queries";
 import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-server";
 import { getKitchenPrefs } from "@/lib/getKitchenPrefs";
 import { addDays, todayISO } from "@/lib/dates";
 import { OpenAddButton } from "./OpenAddButton";
+import JoinHouseCard from "@/features/household/components/JoinHouseCard";
+import { getMainOwnerId } from "@/features/household/actions";
 import { KitchenBoardWrapper } from "./KitchenBoardWrapper";
 import { KitchenSkeleton, KitchenBoardSkeleton } from "@/features/household/components/PageSkeletons";
 
@@ -54,10 +55,17 @@ async function Kitchen({ code }: { code: string }) {
         <OpenAddButton label="Add new stock" />
       </header>
 
-      {role === "outsider" && (
-        <p className="rounded-xl border border-line-warm bg-paper px-4 py-3 text-sm text-zinc-500">
-          Viewing as a guest. <Link href={`/login?next=/h/${code}/kitchen`} className="font-bold text-terracotta underline">Sign in</Link> to edit or delete items.
-        </p>
+      {/* Not a member yet (guest or signed-in outsider): a Join / Sign in card
+          instead of the old "Sign in to edit" line, which was wrong for people
+          who were already signed in. */}
+      {(role === "outsider" || role === "guest") && (
+        <JoinHouseCard
+          code={code}
+          houseName={household.name}
+          signedIn={role === "outsider"}
+          hasOwner={(await getMainOwnerId(household.id)) !== null}
+          returnTo={`/h/${code}/kitchen`}
+        />
       )}
 
       {/* The interactive board (client): chips, tabs, search, grid, modals. */}

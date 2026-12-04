@@ -10,7 +10,9 @@ import { Icon } from "@/components/icons";
 import ThemeToggle from "@/components/ThemeToggle";
 import { NavPendingMarker } from "@/components/TopProgress";
 
-export type SidebarHouse = { code: string; name: string; isOwner: boolean };
+/** isMember: owner or member of this house (false for guests and signed-in
+ * people who haven't joined yet). */
+export type SidebarHouse = { code: string; name: string; isOwner: boolean; isMember: boolean };
 
 /** Showcase-style house sidebar (desktop column / phone drawer). Brand block,
  * "YOUR KITCHEN" links with count badges, "YOUR COLLECTION", "YOUR HOUSE",
@@ -236,7 +238,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         <span className={`${full ? "min-w-0 flex-1" : "sr-only"} ${fade}`}>
           <strong className="block truncate text-xs">{user ?? "Guest"}</strong>
           <small className="mt-0.5 block truncate text-[0.625rem] text-zinc-500">
-            {user ? (house.isOwner ? "Owner" : "Member") : "Not signed in"}
+            {user ? (house.isOwner ? "Owner" : house.isMember ? "Member" : "Not a member yet") : "Not signed in"}
           </small>
         </span>
         {full && (

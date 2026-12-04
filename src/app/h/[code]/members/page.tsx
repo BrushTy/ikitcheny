@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import HouseMemberList from "@/features/members/components/HouseMemberList";
 import ShareHouse from "@/features/household/components/ShareHouse";
 import LeaveHouseButton from "@/features/household/components/LeaveHouseButton";
+import JoinHouseCard from "@/features/household/components/JoinHouseCard";
+import { getMainOwnerId } from "@/features/household/actions";
 import { MembersSkeleton } from "@/features/household/components/PageSkeletons";
 import { getHousehold } from "@/database/queries";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
@@ -20,8 +22,7 @@ export default function HouseMembersPage({ params }: PageProps<"/h/[code]/member
 }
 
 /** Read-only members view. Members and owners see the list (owners also get
- * a link into House settings); signed-in outsiders see a join hint via their
- * own status on the kitchen page; guests are asked to sign in first. */
+ * a link into House settings); anyone else gets the Join / Sign in card. */
 async function HouseMembers({ code }: { code: string }) {
   const household = await getHousehold(code);
   if (!household) notFound();
@@ -31,37 +32,26 @@ async function HouseMembers({ code }: { code: string }) {
   const roleLevel: "guest" | "member" | "owner" | "outsider" =
     role === "owner" ? "owner" : role === "member" ? "member" : user ? "outsider" : "guest";
 
-  if (roleLevel === "guest") {
+  // Not a member yet: the same Join / Sign in card as Home and My kitchen
+  // (the old text pointed to a "Join" button that no longer existed).
+  if (roleLevel === "guest" || roleLevel === "outsider") {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-[18px] border border-line-warm bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
-        <span className="grid h-14 w-14 place-items-center rounded-[16px] bg-peach-soft text-terracotta">
-          <Icon name="USERS" size={28} />
-        </span>
-        <h1 className="text-xl font-bold">Sign in and join this house to see its members</h1>
-        <a
-          href={`/login?next=/h/${code}/members`}
-          className="rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800 active:scale-95"
-        >
-          Sign in
-        </a>
-      </div>
-    );
-  }
-
-  if (roleLevel === "outsider") {
-    return (
-      <div className="flex flex-col items-center gap-4 rounded-[18px] border border-line-warm bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
-        <span className="grid h-14 w-14 place-items-center rounded-[16px] bg-peach-soft text-terracotta">
-          <Icon name="USERS" size={28} />
-        </span>
-        <h1 className="text-xl font-bold">Join this house to see its members</h1>
-        <p className="text-sm text-zinc-600">Use the “Join this house” button on the kitchen page.</p>
-        <Link
-          href={`/h/${code}`}
-          className="share-chip inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95"
-        >
-          ← Back to kitchen
-        </Link>
+      <div className="flex flex-col gap-6">
+        <header>
+          <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            <Icon name="USERS" size={13} className="text-terracotta" />
+            Your housemates
+          </p>
+          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Members</h1>
+          <p className="mt-1 text-sm text-zinc-500">Join {household.name} to see who&apos;s in the house.</p>
+        </header>
+        <JoinHouseCard
+          code={code}
+          houseName={household.name}
+          signedIn={roleLevel === "outsider"}
+          hasOwner={(await getMainOwnerId(household.id)) !== null}
+          returnTo={`/h/${code}/members`}
+        />
       </div>
     );
   }
