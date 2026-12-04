@@ -347,11 +347,11 @@ export default function LoginPage() {
       <div className="flex flex-col items-center text-center">
         <Image
           src="/brand/ikitcheny-logo-512.png"
-          alt="iKitcheny logo: a ginger-and-white cat in a chef hat sitting in a mixing bowl"
+          alt="iKitcheny logo: a happy ginger cat chef holding a tablet with a shopping basket in a cosy kitchen"
           width={120}
           height={120}
           priority
-          className="h-[120px] w-[120px] rounded-full shadow-[0_8px_24px_rgba(74,46,31,0.16)]"
+          className="h-[120px] w-[120px] drop-shadow-[0_8px_18px_rgba(74,46,31,0.22)]"
         />
         <h1 className="mt-4 font-heading text-3xl font-semibold">
           {mode === "signin" ? "Welcome back" : "Create your account"}

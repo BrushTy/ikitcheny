@@ -33,7 +33,7 @@ export default function NotFound() {
             alt=""
             width={120}
             height={120}
-            className="h-[120px] w-[120px] rounded-full shadow-[0_8px_24px_rgba(74,46,31,0.16)]"
+            className="h-[120px] w-[120px] drop-shadow-[0_8px_18px_rgba(74,46,31,0.22)]"
           />
           <h1 className="font-heading text-2xl font-semibold">Page not found</h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">That page doesn&apos;t exist or has moved.</p>
@@ -57,7 +57,7 @@ export default function NotFound() {
           alt=""
           width={120}
           height={120}
-          className="h-[120px] w-[120px] rounded-full shadow-[0_8px_24px_rgba(74,46,31,0.16)]"
+          className="h-[120px] w-[120px] drop-shadow-[0_8px_18px_rgba(74,46,31,0.22)]"
         />
         <h1 className="font-heading text-2xl font-semibold">House not found</h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">

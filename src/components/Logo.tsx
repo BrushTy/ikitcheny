@@ -17,7 +17,7 @@ export default function Logo() {
         width={36}
         height={36}
         priority
-        className="rounded-full ring-1 ring-[#8a5a2b]"
+        className="drop-shadow-[0_2px_6px_rgba(74,46,31,0.18)]"
       />
       <span className="font-heading text-lg font-semibold tracking-tight text-zinc-800 dark:text-zinc-100">
         iKitcheny
