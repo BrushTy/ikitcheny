@@ -2,9 +2,8 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import FooterJoinLink from "@/components/FooterJoinLink";
 
-
 const linkClasses =
-  "text-sm text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:text-zinc-600 dark:hover:text-zinc-700";
+  "text-[13px] text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:text-zinc-600 dark:hover:text-zinc-700";
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -14,11 +13,15 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   );
 }
 
-/** Full 4-column footer for public pages (/, /login, /account, 404): a
- * full-width warm band slightly darker than the page, pinned to the bottom
- * of short pages (root body is flex-col + footer mt-auto). Markup only —
- * no server-only imports — so client pages like /login can render it. The
- * account column is a separate server component that streams in. */
+function ColumnHeading({ children }: { children: React.ReactNode }) {
+  return <h2 className="text-xs font-bold text-zinc-800">{children}</h2>;
+}
+
+/** Full footer band used on every page (public, house and admin): warm
+ * background, top border, compact 4-column layout, slim bottom bar. Markup
+ * only — no server-only imports — so client pages like /login can render it;
+ * the account column is passed in (server-rendered) or falls back to a
+ * Sign-in link. */
 export default function AppFooter({
   account = true,
   accountSlot = null,
@@ -31,21 +34,18 @@ export default function AppFooter({
 } = {}) {
   return (
     <footer className="mt-auto w-full border-t border-zinc-200 bg-[#f6ead9] dark:border-zinc-200 dark:bg-[#160f0c]">
-      <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-        {/* Brand */}
-        <div className="flex flex-col gap-3">
+      <div className="mx-auto grid w-full max-w-3xl grid-cols-3 gap-4 px-5 py-4 lg:grid-cols-4 lg:px-8">
+        {/* Brand: logo + tagline on one short line (full row on phone) */}
+        <div className="col-span-3 flex flex-col gap-1.5 lg:col-span-1">
           <Logo />
-          <p className="font-heading text-sm font-medium text-terracotta">
+          <p className="font-heading text-[11px] font-medium leading-snug text-terracotta">
             Your Personal Kitchen Companion in Your Pocket.
-          </p>
-          <p className="text-sm text-zinc-600">
-            A shared fridge, freezer and pantry list for housemates — know what you have, waste less.
           </p>
         </div>
 
         {/* Product */}
-        <nav aria-label="Product" className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-zinc-800">Product</h2>
+        <nav aria-label="Product" className="flex flex-col gap-1.5">
+          <ColumnHeading>Product</ColumnHeading>
           <FooterLink href="/#how-it-works">How it works</FooterLink>
           <FooterLink href="/#features">Features</FooterLink>
           <FooterLink href="/#create">Create a house</FooterLink>
@@ -53,15 +53,14 @@ export default function AppFooter({
         </nav>
 
         {/* Account: the signed-in links stream in their own server component. */}
-        <nav aria-label="Account" className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-zinc-800">Account</h2>
+        <nav aria-label="Account" className="flex flex-col gap-1.5">
+          <ColumnHeading>Account</ColumnHeading>
           {account ? accountSlot : <FooterLink href="/login">Sign in</FooterLink>}
         </nav>
 
         {/* About */}
-        <div className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-zinc-800">About</h2>
-          <p className="text-sm text-zinc-600">Built by Chefs Team for the 2026 hackathon (1–8 Dec)</p>
+        <div className="flex flex-col gap-1.5">
+          <ColumnHeading>About</ColumnHeading>
           <a
             href="https://github.com/BrushTy/ikitcheny"
             target="_blank"
@@ -70,12 +69,13 @@ export default function AppFooter({
           >
             Source code
           </a>
+          <p className="text-[13px] text-zinc-600">Chefs Team · 2026</p>
         </div>
       </div>
 
-      {/* Bottom bar */}
-      <div className="mx-auto w-full max-w-3xl border-t border-zinc-200 px-5 pb-6 pt-4 text-xs text-zinc-500 sm:flex sm:items-center sm:justify-between lg:px-8">
-        <p>© 2026 Chefs Team. All rights reserved.</p>
+      {/* Slim bottom bar */}
+      <div className="mx-auto w-full max-w-3xl border-t border-zinc-200 px-5 py-3 text-center text-xs text-zinc-500 sm:flex sm:items-center sm:justify-between lg:px-8">
+        <p>© 2026 Chefs Team</p>
         <p className="inline-flex items-center gap-1">
           Made with <span className="text-terracotta" aria-hidden="true">♥</span> in Malaysia
           <span className="sr-only">love</span>
