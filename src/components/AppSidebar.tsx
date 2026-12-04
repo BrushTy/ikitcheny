@@ -43,6 +43,15 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       contentTimer.current = setTimeout(() => setFull(false), 210);
     }, 150);
   }
+  /** A page was picked: close the overlay (same smooth close as mouse-out)
+   * and drop focus so focus-within doesn't hold it open. */
+  function collapseAfterClick(event: React.MouseEvent<HTMLElement>) {
+    setMenuOpen(false);
+    event.currentTarget.blur();
+    cancelCollapse();
+    setExpanded(false);
+    contentTimer.current = setTimeout(() => setFull(false), 210);
+  }
   function cancelCollapse() {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     if (contentTimer.current) clearTimeout(contentTimer.current);
@@ -155,7 +164,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
               <Link
                 key={link.href}
                 href={link.href}
-                onClick={() => setMenuOpen(false)}
+                onClick={collapseAfterClick}
                 aria-current={isActive(link.href, link.exact) ? "page" : undefined}
                 title={link.label}
                 className={`group relative flex h-9 items-center gap-3 overflow-hidden rounded-xl px-3 text-sm font-bold transition ${
@@ -270,7 +279,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           alt=""
           width={40}
           height={40}
-          className={`h-10 w-10 shrink-0 rounded-[13px] border border-[#f0d9be] object-contain ${full ? "" : "mx-auto"}`}
+          className={`h-10 w-10 max-w-none shrink-0 rounded-[13px] border border-[#f0d9be] object-contain ${full ? "" : "mx-auto"}`}
         />
         <span
           className={`min-w-0 flex-1 whitespace-nowrap transition-opacity duration-150 ${
@@ -302,13 +311,21 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       {/* Miso's little note: small round avatar in the rail, full card with a
           two-line note when full — never stretched. */}
       {full ? (
-        <div className="mt-3 flex items-center gap-2.5 overflow-hidden rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5" title="Miso's little note">
+        // Fades out as soon as closing starts, so the shrinking edge never
+        // slices through the card.
+        <div
+          className={`mt-3 flex min-w-[216px] items-center gap-2.5 overflow-hidden rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5 transition-opacity duration-100 ${
+            expanded ? "opacity-100" : "opacity-0"
+          }`}
+          title="Miso's little note"
+        >
           <Image
             src="/showcase/miso-app-icon.jpg"
             alt="Miso the kitchen cat"
-            width={42}
-            height={42}
-            className="h-10 w-10 shrink-0 rounded-full object-cover"
+            width={40}
+            height={40}
+            sizes="40px"
+            className="h-10 w-10 max-w-none shrink-0 rounded-full object-cover"
           />
           <div className="min-w-0">
             <strong className="block whitespace-nowrap font-heading text-[13px] font-bold text-cocoa">Miso&apos;s little note</strong>
@@ -318,13 +335,16 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           </div>
         </div>
       ) : (
-        <div className="mt-3 grid justify-items-center p-1.5" title="Miso's little note">
+        <div className="mt-3 flex justify-center" title="Miso's little note">
+          {/* Fixed 36px circle; max-w-none stops the 42px rail column from
+              squeezing it into an oval. */}
           <Image
             src="/showcase/miso-app-icon.jpg"
             alt="Miso the kitchen cat"
-            width={42}
-            height={42}
-            className="h-10 w-10 shrink-0 rounded-full object-cover"
+            width={36}
+            height={36}
+            sizes="36px"
+            className="h-9 w-9 max-w-none shrink-0 rounded-full object-cover ring-1 ring-[#f0d9be]"
           />
         </div>
       )}

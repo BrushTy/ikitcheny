@@ -38,8 +38,9 @@ async function Kitchen({ code }: { code: string }) {
   return (
     <div className="flex flex-col gap-5">
       {/* Page topline */}
-      <header className="flex items-end justify-between gap-4">
-        <div>
+      {/* Phone: title then the button underneath; sm+: side by side. */}
+      <header className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+        <div className="min-w-0">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             Everything in its happy place
           </p>

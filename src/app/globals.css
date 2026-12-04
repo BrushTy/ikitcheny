@@ -245,24 +245,16 @@ body {
   --vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Route crossfades: the old page fades out with a small move up, the new
-   page rises in a beat later so the two don't overlap harshly. */
-::view-transition-group(*),
+/* Calm by default: nothing in a view transition animates unless a rule
+   below names it. No whole-page fades and no box-size morphing (both made
+   navigation feel wobbly). What does animate: page content fading in
+   (.content-enter), kitchen item cards (.item-*), the house name. */
+::view-transition-group(*) {
+  animation-duration: 0s;
+}
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: var(--vt-duration);
-  animation-timing-function: var(--vt-ease);
-}
-
-/* True crossfade: the old page stays solid underneath while the new page
-   fades in on top. (Fading the old one out at the same time left both half
-   see-through mid-way, so the whole screen flashed pale.) */
-::view-transition-old(*) {
   animation: none;
-}
-::view-transition-new(*) {
-  animation-name: vt-route-in;
-  animation-fill-mode: both;
 }
 
 /* The house shell (sidebar, top bar, phone bottom nav) is its own layer that
@@ -283,16 +275,6 @@ body {
   animation: none;
 }
 
-/* Route crossfade: opacity only — no slide/scale, so the layout never moves. */
-@keyframes vt-route-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-@keyframes vt-route-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 /* Shared house name morphs between pages: just the position/size change at
    the same pace, no fade on either snapshot. */
 ::view-transition-group(house-name) {
@@ -304,13 +286,13 @@ body {
   animation: none;
 }
 
-/* Loading skeleton hands off to the real content: the skeleton leaves fast,
-   the content fades in and rises slightly slower. */
+/* Loading skeleton hands off to the real content: the skeleton leaves fast
+   and the content fades in quickly. Opacity only, no rise, so nothing moves. */
 ::view-transition-old(.skeleton-exit) {
-  animation: 200ms var(--vt-ease) both vt-fade-out;
+  animation: 150ms var(--vt-ease) both vt-fade-out;
 }
 ::view-transition-new(.content-enter) {
-  animation: 300ms var(--vt-ease) both vt-content-in;
+  animation: 180ms var(--vt-ease) both vt-content-in;
 }
 
 @keyframes vt-fade-out {
@@ -318,12 +300,16 @@ body {
   to { opacity: 0; }
 }
 @keyframes vt-content-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Client-side lists (Your houses, Members) fade in after their skeleton. */
-.fade-in-on-load { animation: 300ms var(--vt-ease) both vt-content-in; }
+.fade-in-on-load { animation: 180ms var(--vt-ease) both vt-content-in; }
+
+/* Page skeletons stay invisible for the first 250ms, so quick navigations
+   go straight to the real page without a grey skeleton popping up. */
+.skeleton-delay { animation: 150ms ease 250ms both vt-content-in; }
 
 /* Kitchen item cards (named item-* ViewTransitions): new items rise in,
    removed ones shrink away, and the others slide into their new place. */
@@ -363,6 +349,7 @@ body {
   }
   .animate-pulse,
   .fade-in-on-load,
+  .skeleton-delay,
   .item-just-added {
     animation: none !important;
   }

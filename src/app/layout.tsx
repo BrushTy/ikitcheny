@@ -67,10 +67,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body className="flex min-h-dvh flex-col">
-        {/* Crossfade route changes (~350ms, tuned in globals.css). The header
-            (with the theme toggle) is rendered by each layout so it can stay
-            outside the page snapshot; the footer is static so it lives here. */}
-        <ViewTransition default="auto">{children}</ViewTransition>
+        {/* No whole-page crossfade on route changes (it stacked two fades and
+            morphed box sizes, which felt wobbly). Pages fade only their own
+            content in (content-enter in globals.css); named transitions such
+            as kitchen item cards still animate. */}
+        <ViewTransition default="none">{children}</ViewTransition>
       </body>
     </html>
   );

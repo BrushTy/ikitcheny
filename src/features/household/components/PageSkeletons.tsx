@@ -18,7 +18,7 @@ export function PageShell({ children }: { children: React.ReactNode }) {
 export function HomeSkeleton() {
   return (
     <>
-      <div className="flex flex-col gap-7" aria-hidden="true">
+      <div className="skeleton-delay flex flex-col gap-7" aria-hidden="true">
         <header className="flex items-end justify-between gap-4">
           <div>
             <SkeletonLine className="h-3 w-48" />
@@ -58,16 +58,16 @@ export function HomeSkeleton() {
 
 export function KitchenSkeleton() {
   return (
-    <div className="flex flex-col gap-5" aria-hidden="true">
-      <header className="flex items-end justify-between gap-4">
-        <div>
+    <div className="skeleton-delay flex flex-col gap-5" aria-hidden="true">
+      <header className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+        <div className="min-w-0">
           <SkeletonLine className="h-3 w-48" />
           <SkeletonLine className="mt-2 h-9 w-40" />
-          <SkeletonLine className="mt-2 h-3 w-72" />
+          <SkeletonLine className="mt-2 h-3 w-64 max-w-full" />
         </div>
         <div className="flex gap-2">
+          <SkeletonLine className="hidden h-[38px] w-32 rounded-xl lg:block" />
           <SkeletonLine className="h-[38px] w-32 rounded-xl" />
-          <SkeletonLine className="h-[38px] w-28 rounded-xl" />
         </div>
       </header>
       <KitchenBoardSkeleton />
@@ -79,7 +79,7 @@ export function KitchenSkeleton() {
  * board's own Suspense, which streams in below the already-rendered header. */
 export function KitchenBoardSkeleton() {
   return (
-    <div className="flex flex-col gap-5" aria-hidden="true">
+    <div className="skeleton-delay flex flex-col gap-5" aria-hidden="true">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           {[0, 1, 2, 3, 4].map((i) => (
             <SkeletonLine key={i} className="h-[70px] rounded-[13px]" />
@@ -109,7 +109,7 @@ export function KitchenBoardSkeleton() {
 export function RecipesSkeleton() {
   return (
     <>
-      <div className="flex flex-col gap-6" aria-hidden="true">
+      <div className="skeleton-delay flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-56" />
           <SkeletonLine className="mt-2 h-9 w-64" />
@@ -132,7 +132,7 @@ export function RecipesSkeleton() {
 export function ShoppingSkeleton() {
   return (
     <>
-      <div className="flex flex-col gap-6" aria-hidden="true">
+      <div className="skeleton-delay flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-48" />
           <SkeletonLine className="mt-2 h-9 w-52" />
@@ -153,7 +153,7 @@ export function ShoppingSkeleton() {
 export function FavouritesSkeleton() {
   return (
     <>
-      <div className="flex flex-col gap-6" aria-hidden="true">
+      <div className="skeleton-delay flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-56" />
           <SkeletonLine className="mt-2 h-9 w-48" />
@@ -176,7 +176,7 @@ export function FavouritesSkeleton() {
 export function RoutineSkeleton() {
   return (
     <>
-      <div className="flex flex-col gap-6" aria-hidden="true">
+      <div className="skeleton-delay flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-48" />
           <SkeletonLine className="mt-2 h-9 w-52" />
@@ -197,7 +197,7 @@ export function RoutineSkeleton() {
 export function MembersSkeleton() {
   return (
     <>
-      <div className="flex flex-col gap-6" aria-hidden="true">
+      <div className="skeleton-delay flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-44" />
           <SkeletonLine className="mt-2 h-9 w-40" />
@@ -215,7 +215,7 @@ export function MembersSkeleton() {
 export function HouseSettingsSkeleton() {
   return (
     <>
-      <div className="flex flex-col gap-6" aria-hidden="true">
+      <div className="skeleton-delay flex flex-col gap-6" aria-hidden="true">
         <header>
           <SkeletonLine className="h-3 w-52" />
           <SkeletonLine className="mt-2 h-9 w-52" />
@@ -234,7 +234,7 @@ export function HouseSettingsSkeleton() {
  * grid as the loaded board). */
 export function ShoppingBasketSkeleton() {
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(230px,.8fr)]" aria-hidden="true">
+    <div className="skeleton-delay grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(230px,.8fr)]" aria-hidden="true">
       <SkeletonLine className="h-[320px] rounded-[18px]" />
       <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1">
         <SkeletonLine className="h-[220px] rounded-[18px]" />

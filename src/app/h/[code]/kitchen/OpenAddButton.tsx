@@ -6,7 +6,9 @@ import { Icon } from "@/components/icons";
 
 /** Header actions for My kitchen: "Add new stock" (primary, sets ?add=1 —
  * the board opens the modal on mount and whenever the param appears) and
- * "Scan groceries" (secondary, sets ?scan=1, desktop + phone both). */
+ * "Scan groceries" (secondary, sets ?scan=1). The Scan button shows from lg
+ * up only: smaller screens have the floating Scan button instead, and both
+ * side by side were wider than a phone, which pushed the bottom nav off. */
 export function OpenAddButton({ label }: { label: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -21,7 +23,7 @@ export function OpenAddButton({ label }: { label: string }) {
     <div className="flex shrink-0 items-center gap-2">
       <Link
         href={hrefWith("scan")}
-        className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-extrabold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta dark:text-zinc-800"
+        className="hidden items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-extrabold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta lg:inline-flex dark:text-zinc-800"
       >
         <Icon name="SCAN" size={15} /> Scan groceries
       </Link>
