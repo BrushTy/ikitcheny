@@ -3,8 +3,16 @@
 import { useActionState, useEffect, useRef } from "react";
 import { addItem } from "@/features/inventory/actions";
 import { LOCATIONS } from "@/lib/locations";
-import { notifyItemAdded } from "./LocationSections";
 import { useToast } from "@/components/Toast";
+
+/** Set after a successful add; consumed by nothing external anymore (the
+ * board shows toasts), kept for the just-added ring animation API. */
+const JUST_ADDED_EVENT = "ikitcheny:item-added";
+function notifyItemAdded(name: string) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(JUST_ADDED_EVENT, { detail: { name, at: Date.now() } }));
+  }
+}
 
 // State carried between submissions: the last used "Your name" value so
 // housemates adding several items don't have to retype it, plus an error

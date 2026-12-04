@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Baloo_2, Nunito, Fraunces, Nunito_Sans } from "next/font/google";
 import { ViewTransition } from "react";
 import "./globals.css";
+import { AppFooterSwitch } from "@/components/AppFooterSwitch";
 import AppFooter from "@/components/AppFooter";
 
 /** Baloo 2: chunky rounded headings/wordmark. Nunito: readable UI text.
@@ -66,12 +67,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-dvh flex-col">
         {/* Crossfade route changes (~350ms, tuned in globals.css). The header
             (with the theme toggle) is rendered by each layout so it can stay
             outside the page snapshot; the footer is static so it lives here. */}
         <ViewTransition default="auto">{children}</ViewTransition>
-        <AppFooter />
+        <AppFooterSwitch>
+          <AppFooter />
+        </AppFooterSwitch>
       </body>
     </html>
   );

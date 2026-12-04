@@ -5,9 +5,9 @@ import { LOCATIONS } from "@/lib/locations";
 
 const LABELS: Record<string, string> = {
   all: "All spots",
-  fridge: "❄️ Fridge",
-  freezer: "🧊 Freezer",
-  pantry: "🥫 Pantry",
+  fridge: "Fridge",
+  freezer: "Freezer",
+  pantry: "Pantry",
 };
 
 /** Dropdown that filters the fridge/freezer/pantry sections below it. */

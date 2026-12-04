@@ -11,28 +11,19 @@ import { SkeletonLine } from "@/components/Skeleton";
 /** My kitchen (showcase #page-kitchen): count chips, filter tabs, search and
  * the ingredient card grid with add/edit modals. The board is a client
  * component fed by cached server data; nothing here blocks on the AI scan. */
-export default function KitchenPage({
-  params,
-  searchParams,
-}: PageProps<"/h/[code]/kitchen">) {
+export default function KitchenPage({ params }: PageProps<"/h/[code]/kitchen">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
       <Suspense fallback={<p className="py-20 text-center text-zinc-500">Opening your kitchen…</p>}>
-        {Promise.all([params, searchParams]).then(([{ code }, sp]) => (
-          <Kitchen code={code} openScan={sp.scan === "1"} />
+        {params.then(({ code }) => (
+          <Kitchen code={code} />
         ))}
       </Suspense>
     </main>
   );
 }
 
-async function Kitchen({
-  code,
-  openScan,
-}: {
-  code: string;
-  openScan: boolean;
-}) {
+async function Kitchen({ code }: { code: string }) {
   const household = await getHousehold(code);
   if (!household) notFound();
 
@@ -66,13 +57,7 @@ async function Kitchen({
 
       {/* The interactive board (client): chips, tabs, search, grid, modals. */}
       <Suspense fallback={<KitchenSkeleton />}>
-        <KitchenBoardWrapper
-          code={code}
-          role={role}
-          today={today}
-          myName={myName}
-          openScan={openScan}
-        >
+        <KitchenBoardWrapper code={code} role={role} today={today} myName={myName}>
           {items}
         </KitchenBoardWrapper>
       </Suspense>

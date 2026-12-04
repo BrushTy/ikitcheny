@@ -4,19 +4,33 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
 
-/** "Add new stock" primary button: sets ?add=1 which opens the add modal in
- * the board (also linked from the home dashboard's quick actions). */
+/** Header actions for My kitchen: "Add new stock" (primary, sets ?add=1 —
+ * the board opens the modal on mount and whenever the param appears) and
+ * "Scan groceries" (secondary, sets ?scan=1, desktop + phone both). */
 export function OpenAddButton({ label }: { label: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const params = new URLSearchParams(searchParams.toString());
-  params.set("add", "1");
+
+  function hrefWith(key: string): string {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set(key, "1");
+    return `${pathname}?${params.toString()}`;
+  }
+
   return (
-    <Link
-      href={`${pathname}?${params.toString()}`}
-      className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-green-700"
-    >
-      <Icon name="PLUS" size={15} /> {label}
-    </Link>
+    <div className="flex shrink-0 items-center gap-2">
+      <Link
+        href={hrefWith("scan")}
+        className="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-extrabold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta dark:text-zinc-800"
+      >
+        <Icon name="SCAN" size={15} /> Scan groceries
+      </Link>
+      <Link
+        href={hrefWith("add")}
+        className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-green-700"
+      >
+        <Icon name="PLUS" size={15} /> {label}
+      </Link>
+    </div>
   );
 }

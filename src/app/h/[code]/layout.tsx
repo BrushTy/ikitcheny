@@ -4,6 +4,7 @@ import AppSidebar from "@/components/AppSidebar";
 import { HouseTopbar, type HouseSwitcherHouse } from "@/components/HouseTopbar";
 import { HouseBottomNav } from "@/components/HouseBottomNav";
 import { ToastProvider } from "@/components/Toast";
+import { HouseSlimFooter } from "@/components/HouseSlimFooter";
 import { SkeletonLine } from "@/components/Skeleton";
 import { getHousehold } from "@/database/queries";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
@@ -60,9 +61,10 @@ async function HouseShell({
   return (
     <ToastProvider>
       <AppSidebar house={{ code, name: household.name, isOwner }} />
-      <div className="lg:pl-[250px] max-[780px]:pb-[76px]">
+      <div className="flex min-h-dvh flex-col lg:pl-[250px] max-[780px]:pb-[76px]">
         <HouseTopbar current={{ code, name: household.name }} housesPromise={housesPromise} />
-        {children}
+        <div className="flex-1">{children}</div>
+        <HouseSlimFooter />
       </div>
       <HouseBottomNav code={code} isOwner={isOwner} houseName={household.name} />
 

@@ -36,7 +36,7 @@ export function ingredientIcon(name: string, location: string): Parameters<typeo
   if (/milk|susu/.test(n)) return "MILK";
   if (/egg|telur/.test(n)) return "EGG";
   if (/fish|ikan|salmon|tuna/.test(n)) return "FISH";
-  if (/chicken|ayam|beef|daging|meat|daging|prawn|udang/.test(n)) return "BEEF";
+  if (/chicken|ayam|beef|daging|meat|prawn|udang/.test(n)) return "BEEF";
   if (/rice|beras|bread|roti|pasta|mee|noodle|flour|tepung/.test(n)) return "WHEAT";
   if (/cheese|keju/.test(n)) return "CHEESE";
   if (/carrot|sayur|vegetable|spinach|bayam|tomato|cucumber|onion|pepper|cili|bawang/.test(n)) return "CARROT";

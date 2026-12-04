@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
+import { Icon } from "@/components/icons";
 import { addScannedItems, scanGroceriesPhoto } from "@/features/ai/actions";
 import { LOCATIONS } from "@/lib/locations";
 import type { ScanResponse, ScannedItem } from "@/features/ai/scan";
@@ -103,7 +104,11 @@ export default function ScanGroceries({ code, myName }: { code: string; myName: 
           onClick={() => fileInputRef.current?.click()}
           className="flex-1 rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
         >
-          {scanning ? "Scanning…" : "📷 Take / choose photo"}
+          {scanning ? "Scanning…" : (
+            <span className="inline-flex items-center gap-2">
+              <Icon name="CAMERA" size={15} /> Take / choose photo
+            </span>
+          )}
         </button>
         {drafts && !scanning && (
           <button

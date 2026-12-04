@@ -9,9 +9,9 @@ import { useToast } from "@/components/Toast";
 import EditItemForm from "./EditItemForm";
 
 const LABELS: Record<string, string> = {
-  fridge: "❄️ Fridge",
-  freezer: "🧊 Freezer",
-  pantry: "🥫 Pantry",
+  fridge: "Fridge",
+  freezer: "Freezer",
+  pantry: "Pantry",
 };
 
 /** Set by AddItemForm after a successful add; LocationSections listens and

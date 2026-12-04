@@ -61,16 +61,12 @@ export default function KitchenBoard({
   role,
   today,
   myName,
-  openAdd,
-  openScan,
 }: {
   code: string;
   items: BoardItem[];
   role: Role;
   today: string;
   myName: string | null;
-  openAdd: boolean;
-  openScan: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -81,8 +77,26 @@ export default function KitchenBoard({
   // can deep-link into a filtered view; derived, not mirrored in state.
   const spot = searchParams.get("spot") ?? "all";
   const [query, setQuery] = useState("");
-  const [addOpen, setAddOpen] = useState(openAdd);
-  const [scanOpen, setScanOpen] = useState(openScan);
+  // The add/scan dialogs are open whenever ?add=1 / ?scan=1 are in the URL
+  // (quick actions from Home, the header buttons) OR the user just opened
+  // one manually. Closing clears both, so refreshes don't reopen them.
+  const [manuallyOpened, setManuallyOpened] = useState<"add" | "scan" | null>(null);
+  const addOpen = searchParams.get("add") === "1" || manuallyOpened === "add";
+  const scanOpen = searchParams.get("scan") === "1" || manuallyOpened === "scan";
+
+  function closeAdd() {
+    setManuallyOpened(null);
+    const url = new URLSearchParams(searchParams.toString());
+    url.delete("add");
+    router.replace(`?${url.toString()}`, { scroll: false });
+  }
+
+  function closeScan() {
+    setManuallyOpened(null);
+    const url = new URLSearchParams(searchParams.toString());
+    url.delete("scan");
+    router.replace(`?${url.toString()}`, { scroll: false });
+  }
   const [editing, setEditing] = useState<BoardItem | null>(null);
   const [deleting, setDeleting] = useState<BoardItem | null>(null);
   const [busy, setBusy] = useState(false);
@@ -91,7 +105,6 @@ export default function KitchenBoard({
     const url = new URLSearchParams(searchParams.toString());
     if (next === "all") url.delete("spot");
     else url.set("spot", next);
-    url.delete("add");
     router.replace(`?${url.toString()}`, { scroll: false });
   }
 
@@ -100,6 +113,7 @@ export default function KitchenBoard({
   useEffect(() => {
     if (searchParams.get("focus") === "search") searchRef.current?.focus();
   }, [searchParams]);
+
 
   const counts = useMemo(() => {
     const fridge = initialItems.filter((item) => item.location === "fridge").length;
@@ -167,7 +181,7 @@ export default function KitchenBoard({
   return (
     <div className="flex flex-col gap-5">
       {/* Count chips */}
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {[
           { key: "all", label: "All", icon: "CHECKLIST" as const, value: counts.all },
           { key: "fridge", label: "Fridge", icon: "FRIDGE" as const, value: counts.fridge },
@@ -253,7 +267,7 @@ export default function KitchenBoard({
           <p className="text-sm text-zinc-500">Add an ingredient and Miso will keep it in its happy place.</p>
           <button
             type="button"
-            onClick={() => setAddOpen(true)}
+            onClick={() => setManuallyOpened("add")}
             className="mt-1 inline-flex items-center gap-2 rounded-xl bg-green-600 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-green-700"
           >
             <Icon name="PLUS" size={14} /> Add an ingredient
@@ -372,14 +386,10 @@ export default function KitchenBoard({
         <AddDialog
           code={code}
           myName={myName}
-          onClose={() => {
-            setAddOpen(false);
-            const url = new URLSearchParams(searchParams.toString());
-            url.delete("add");
-            router.replace(`?${url.toString()}`, { scroll: false });
-          }}
+          onClose={closeAdd}
           onAdded={(name) => {
             toast(`${name} found its place in your kitchen!`);
+            closeAdd();
             router.refresh();
           }}
         />
@@ -409,24 +419,13 @@ export default function KitchenBoard({
         />
       )}
 
-      {/* Scan modal (existing AI flow, opened via ?scan=1 or the floating button) */}
-      {scanOpen && (
-        <ScanDialog
-          code={code}
-          myName={myName}
-          onClose={() => {
-            setScanOpen(false);
-            const url = new URLSearchParams(searchParams.toString());
-            url.delete("scan");
-            router.replace(`?${url.toString()}`, { scroll: false });
-          }}
-        />
-      )}
+      {/* Scan modal (existing AI flow, opened via ?scan=1 or the buttons) */}
+      {scanOpen && <ScanDialog code={code} myName={myName} onClose={closeScan} />}
 
       {/* Floating scan button on phone */}
       <button
         type="button"
-        onClick={() => setScanOpen(true)}
+        onClick={() => setManuallyOpened("scan")}
         className="fixed bottom-[86px] right-4 z-40 inline-flex items-center gap-2 rounded-full bg-cocoa px-4 py-3 text-xs font-extrabold text-paper shadow-[0_10px_25px_rgba(71,48,36,0.3)] max-[780px]:inline-flex lg:hidden"
       >
         <Icon name="SCAN" size={16} /> Scan groceries

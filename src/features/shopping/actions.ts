@@ -55,6 +55,19 @@ export async function removeListEntry(formData: FormData) {
   refresh();
 }
 
+/** Removes every ticked-off entry from the list (showcase "Clear ticked
+ * items"). Only this household's rows are touched. */
+export async function clearBought(formData: FormData) {
+  const household = await requireHousehold(formData);
+  const { error } = await db()
+    .from("shopping_list")
+    .delete()
+    .eq("household_id", household.id)
+    .eq("bought", true);
+  if (error) throw new Error(`Could not clear ticked items: ${error.message}`);
+  refresh();
+}
+
 /** "Got it" on the shopping list: marks the entry bought and adds the item
  * to the kitchen (quantity 1, same buyer). */
 export async function buyListEntry(formData: FormData): Promise<void> {

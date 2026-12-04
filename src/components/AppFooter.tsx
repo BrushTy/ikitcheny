@@ -2,18 +2,17 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import Logo from "@/components/Logo";
-import FooterShell from "@/components/FooterShell";
 import FooterJoinLink from "@/components/FooterJoinLink";
 import { getSignedInUser } from "@/database/auth-server";
 
-/** Footer shown at the bottom of every page: brand, product links, account
- * links and a short about note, with a copyright bar underneath. The
- * account column streams inside Suspense (session read) with the
- * signed-out links as the fallback, so the shell renders instantly. */
+/** Full 4-column footer for public pages (/, /login, /account, 404): a
+ * full-width warm band slightly darker than the page, pinned to the bottom
+ * of short pages (root layout body is flex-col + footer mt-auto). House and
+ * admin pages render the slim HouseSlimFooter instead and never mount this. */
 export default function AppFooter() {
   return (
-    <FooterShell>
-      <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-8 px-5 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+    <footer className="mt-auto w-full border-t border-zinc-200 bg-[#f6ead9] dark:border-zinc-200 dark:bg-[#160f0c]">
+      <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
         {/* Brand */}
         <div className="flex flex-col gap-3">
           <Logo />
@@ -59,11 +58,11 @@ export default function AppFooter() {
       </div>
 
       {/* Bottom bar */}
-      <div className="mx-auto mt-10 flex w-full max-w-3xl flex-col gap-1 border-t border-zinc-200 px-5 pt-4 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+      <div className="mx-auto w-full max-w-3xl border-t border-zinc-200 px-5 pb-6 pt-4 text-xs text-zinc-500 sm:flex sm:items-center sm:justify-between lg:px-8">
         <p>© 2026 Chefs Team. All rights reserved.</p>
         <p>Made with 🍳 in Malaysia</p>
       </div>
-    </FooterShell>
+    </footer>
   );
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import AppHeader from "@/components/AppHeader";
 import AdminNav from "@/features/admin/components/AdminNav";
+import { HouseSlimFooter } from "@/components/HouseSlimFooter";
 import { isAdmin, requireAdmin } from "@/database/auth-server";
 
 // Keep every admin page out of search engines, and give the tab a generic
@@ -31,6 +32,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <AdminNav />
         {children}
       </main>
+      <HouseSlimFooter />
     </>
   );
 }

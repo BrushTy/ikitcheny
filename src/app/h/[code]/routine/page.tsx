@@ -1,11 +1,12 @@
 import { Suspense, ViewTransition } from "react";
-import { Icon } from "@/components/icons";
+import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import SlotPicker from "@/features/routine/components/SlotPicker";
 import { getFavourites } from "@/features/favourites/actions";
 import { getRoutine, clearRoutineSlot } from "@/features/routine/actions";
 import { getHousehold } from "@/database/queries";
-import { DAY_NAMES, MEAL_EMOJI } from "@/features/routine/routine";
+import { DAY_NAMES } from "@/features/routine/routine";
 
 export default function RoutinePage({ params }: PageProps<"/h/[code]/routine">) {
   return (
@@ -34,76 +35,126 @@ async function Routine({ code }: { code: string }) {
     <ViewTransition enter="content-enter" default="none">
     <div className="flex flex-col gap-4">
       <header>
-        {/* Shared with the house name on the kitchen page. */}
-        <ViewTransition name="house-name" default="none">
-          <h1 className="flex items-center gap-2 font-heading text-2xl font-semibold">{household.name}<Icon name="CHECKLIST" size={22} className="text-terracotta" /></h1>
-        </ViewTransition>
-        <p className="mt-1 text-sm text-zinc-600">
-          📅 Weekly routine · plan your favourite meals for each day. Tap a slot to pick, again to change.
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+          Small habits, happy kitchen
+        </p>
+        <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Kitchen routine</h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Plan your favourite meals for each day. Tap a slot to pick, again to change.
         </p>
       </header>
 
       {favourites.length === 0 && (
-        <div className="rounded-2xl bg-white p-8 text-center shadow-sm dark:bg-zinc-100">
-          <p className="text-4xl">⭐</p>
-          <p className="mt-3 text-lg font-semibold">Save a favourite meal first — tap ☆ on any recipe idea</p>
-          <p className="mt-1 text-sm text-zinc-500">Then plan them here for each day of the week.</p>
-          <div className="mt-4">
-            <a
-              href={`/h/${code}`}
-              className="share-chip inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95"
-            >
-              ← Back to kitchen
-            </a>
-          </div>
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-paper p-8 text-center">
+          <span aria-hidden="true" className="text-3xl text-terracotta">♡</span>
+          <h2 className="mt-1 font-heading text-lg font-bold text-cocoa">Save a favourite meal first.</h2>
+          <p className="text-sm text-zinc-500">
+            Tap the heart on any recipe idea, then plan it here.{" "}
+            <Link href={`/h/${code}/recipes`} className="font-bold text-terracotta hover:underline">
+              Discover recipes →
+            </Link>
+          </p>
         </div>
       )}
 
       {favourites.length > 0 && (
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start">
-        {WEEK_ORDER.map((day) => {
-        const dayName = DAYS[day];
-        const entries = MEAL_ORDER.map((meal) => planned.get(`${day}-${meal}`)).filter(Boolean);
-        return (
-          <section key={dayName} className="rounded-2xl bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold">{dayName}</h2>
-              {entries.length > 0 && (
-                <form action={clearRoutineSlot}>
-                  <input type="hidden" name="code" value={code} />
-                  <input type="hidden" name="day" value={day} />
-                  <input type="hidden" name="meal" value="" />
-                  <button className="rounded-lg px-2 py-1 text-xs font-semibold text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600">
-                    Clear day
-                  </button>
-                </form>
-              )}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(230px,.8fr)] lg:items-start">
+        {/* This week panel */}
+        <section className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">This week</p>
+              <h2 className="mt-0.5 font-heading text-lg font-bold text-cocoa">One day at a time.</h2>
+              <p className="mt-0.5 text-xs text-zinc-500">Every planned day is a small win.</p>
             </div>
-            <div className="mt-2 flex flex-col gap-1.5">
-              {MEAL_ORDER.map((meal) => {
-                const entry = planned.get(`${day}-${meal}`);
-                return (
-                  <div key={meal} className="flex items-center gap-2">
-                    <span className="w-24 shrink-0 text-xs text-zinc-500">
-                      {MEAL_EMOJI[meal]} {meal[0].toUpperCase() + meal.slice(1)}
-                    </span>
-                    <SlotPicker
-                      code={code}
-                      day={day}
-                      meal={meal}
-                      current={entry ? { favouriteId: entry.favouriteId, name: entry.favouriteName } : null}
-                      favourites={favourites.map((f) => ({ id: f.id, name: f.name }))}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+            <span aria-hidden="true" className="text-3xl text-[#d7a76a]">✿</span>
+          </div>
+          <RoutineProgress plannedDays={new Set(routine.map((entry) => entry.dayOfWeek)).size} />
+          <div className="mt-1 grid gap-3">
+            {WEEK_ORDER.map((day) => {
+            const dayName = DAYS[day];
+            const entries = MEAL_ORDER.map((meal) => planned.get(`${day}-${meal}`)).filter(Boolean);
+            return (
+              <div key={dayName} className="rounded-xl border border-zinc-100 p-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-heading text-sm font-bold text-cocoa">{dayName}</h3>
+                  {entries.length > 0 && (
+                    <form action={clearRoutineSlot}>
+                      <input type="hidden" name="code" value={code} />
+                      <input type="hidden" name="day" value={day} />
+                      <input type="hidden" name="meal" value="" />
+                      <button className="rounded-md px-2 py-1 text-[11px] font-bold text-zinc-400 hover:bg-zinc-50 hover:text-zinc-600">
+                        Clear day
+                      </button>
+                    </form>
+                  )}
+                </div>
+                <div className="mt-1.5 flex flex-col gap-1">
+                  {MEAL_ORDER.map((meal) => {
+                    const entry = planned.get(`${day}-${meal}`);
+                    return (
+                      <div key={meal} className="flex items-center gap-2">
+                        <span className="w-20 shrink-0 text-[11px] font-bold text-zinc-400">
+                          {meal[0].toUpperCase() + meal.slice(1)}
+                        </span>
+                        <SlotPicker
+                          code={code}
+                          day={day}
+                          meal={meal}
+                          current={entry ? { favouriteId: entry.favouriteId, name: entry.favouriteName } : null}
+                          favourites={favourites.map((f) => ({ id: f.id, name: f.name }))}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+            })}
+          </div>
+        </section>
+
+        {/* Aside: Miso + quote */}
+        <aside className="grid gap-3.5 lg:sticky lg:top-24">
+          <div className="rounded-[18px] border border-[#dce7d4] bg-[#eaf0e4] p-5 text-center dark:border-zinc-200 dark:bg-zinc-100">
+            <Image src="/showcase/miso-app-icon.jpg" alt="Miso the chef cat" width={102} height={102} className="mx-auto h-[102px] w-[102px] rounded-[25px] border-4 border-[#fffdf6] object-cover" />
+            <p className="font-accent mt-1 text-[15px] text-[#81976d]">Miso says</p>
+            <h3 className="mt-1 font-heading text-lg font-bold leading-tight text-cocoa">Little by little, your kitchen blooms.</h3>
+            <p className="mt-2 text-xs leading-relaxed text-zinc-500">
+              You don&apos;t have to do it all at once. A happy kitchen is built one small step at a time.
+            </p>
+          </div>
+          <div className="rounded-[15px] bg-[#fbf0d6] p-4 text-center dark:!bg-zinc-100">
+            <span aria-hidden="true" className="font-accent block text-4xl leading-none text-[#c69752]">“</span>
+            <p className="font-accent mt-1 text-[15px] text-[#886844]">Cooking is love made visible.</p>
+            <small className="mt-1 block text-[10px] text-zinc-400">— A little kitchen wisdom</small>
+          </div>
+        </aside>
       </div>
       )}
     </div>
     </ViewTransition>
+  );
+}
+
+/** Progress bar: planned days out of 7, sage fill like the showcase. */
+function RoutineProgress({ plannedDays }: { plannedDays: number }) {
+  const percent = Math.round((plannedDays / 7) * 100);
+  return (
+    <div className="mt-4 flex items-center gap-3">
+      <div
+        className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100"
+        role="progressbar"
+        aria-valuenow={plannedDays}
+        aria-valuemin={0}
+        aria-valuemax={7}
+        aria-label="Days planned this week"
+      >
+        <span className="block h-full rounded-full bg-gradient-to-r from-sage to-[#adc18f] transition-[width] duration-300" style={{ width: `${percent}%` }} />
+      </div>
+      <b className="whitespace-nowrap text-[10px] text-[#8c9b74]">
+        {plannedDays} of 7 {plannedDays === 1 ? "day" : "days"} planned
+      </b>
+    </div>
   );
 }
