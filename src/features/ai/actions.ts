@@ -12,6 +12,8 @@ import { refresh } from "next/cache";
 import { db } from "@/database/client";
 import { requireHousehold, getHousehold, LOCATIONS, type Location } from "@/database/queries";
 import { getSignedInUser, getDisplayName } from "@/database/auth-server";
+import { getKitchenPrefs } from "@/lib/getKitchenPrefs";
+import { prefsPromptLine } from "@/lib/kitchenPrefs";
 import { callIlmu, parseIlmuJson } from "@/services/ilmu";
 import type { ScannedItem, ScanResponse } from "@/features/ai/scan";
 import { text } from "@/lib/formText";
@@ -60,11 +62,16 @@ export async function suggestMeals(input: {
     ? "STRICT PANTRY MODE: use ONLY the inventory items listed above. Every single ingredient must be one of those items — do NOT add anything else, not even water, salt, sugar, oil or rice. If a dish truly cannot be made without extras, suggest a different dish instead."
     : "";
 
+  // The signed-in user's diet preferences (guests get halal-by-default).
+  const prefs = await getKitchenPrefs();
+  const dietLine = prefsPromptLine(prefs);
+
   const prompt = `You are helping housemates in Malaysia cook so food doesn't get wasted.
 ${soonest}
 ${others}
 ${mealLine}
 ${pantryLine}
+DIETARY REQUIREMENTS (apply to every recipe): ${dietLine}
 (Round ${input.nonce ?? 1}: suggest different recipes from any previous round.)
 The items above have ids like "a1b2". Suggest 3 simple recipes (Malaysian-style home cooking where it fits).
 Reply with JSON ONLY, no markdown fences, in exactly this shape:

@@ -11,7 +11,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 /** Showcase-style phone bottom nav (<760px): Home, Kitchen, Recipes,
  * Shopping, More. "More" opens a bottom sheet with Favourites, Routine,
- * Members, House settings (owners only), All my houses, Account settings,
+ * Members, House settings (owners only), All my houses, Settings,
  * theme toggle and Sign out. Respects safe-area insets. */
 export function HouseBottomNav({
   code,
@@ -106,7 +106,7 @@ export function HouseBottomNav({
               onClick={() => setSheetOpen(false)}
               className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-cocoa-soft hover:bg-cream"
             >
-              <Icon name="SETTINGS" size={18} /> Account settings
+              <Icon name="SETTINGS" size={18} /> Settings
             </Link>
             <ThemeToggle variant="row" />
             <button

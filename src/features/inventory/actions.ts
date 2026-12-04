@@ -9,6 +9,8 @@ import { refresh } from "next/cache";
 import { db } from "@/database/client";
 import { requireHousehold, getHousehold, LOCATIONS, type Location } from "@/database/queries";
 import { requireMember, getSignedInUser, getDisplayName } from "@/database/auth-server";
+import { getKitchenPrefs } from "@/lib/getKitchenPrefs";
+import { addDays, todayISO } from "@/lib/dates";
 import { text } from "@/lib/formText";
 
 /** Called via useActionState, so it receives the previous form state and
@@ -28,6 +30,13 @@ export async function addItem(_prev: { addedBy: string; error?: string } | null,
   const location = text(formData, "location", 10) as Location;
   const expiresOn = text(formData, "expires_on", 10);
 
+  // No date typed? Fall back to the signed-in user's default expiry
+  // ("New items expire after N days" in Settings); guests keep 5.
+  const prefs = await getKitchenPrefs();
+  const resolvedExpiry = /^\d{4}-\d{2}-\d{2}$/.test(expiresOn)
+    ? expiresOn
+    : addDays(todayISO(), prefs.defaultExpiryDays);
+
   const { error } = await db()
     .from("items")
     .insert({
@@ -36,7 +45,7 @@ export async function addItem(_prev: { addedBy: string; error?: string } | null,
       quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
       unit: text(formData, "unit", 20) || null,
       location: LOCATIONS.includes(location) ? location : "fridge",
-      expires_on: /^\d{4}-\d{2}-\d{2}$/.test(expiresOn) ? expiresOn : null,
+      expires_on: resolvedExpiry,
       added_by: addedBy || null,
     });
   if (error) return { addedBy, error: `Could not add item: ${error.message}` };

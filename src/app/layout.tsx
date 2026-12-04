@@ -44,15 +44,31 @@ export const metadata: Metadata = {
   },
 };
 
-// Runs before paint: applies the saved theme (or the system preference on
-// first visit) so dark mode never flashes white on load.
+// Runs before paint: applies the saved theme (light/dark, or the system
+// preference for "system") and text size, so neither flashes on load. The
+// matchMedia listener keeps "system" reacting to OS changes while open.
 const themeInit = `
 (function () {
+  var root = document.documentElement;
   var saved = null;
   try { saved = localStorage.getItem("ikitcheny:theme"); } catch (e) {}
-  var dark = saved ? saved === "dark"
-    : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  if (dark) document.documentElement.classList.add("dark");
+  var choice = (saved === "light" || saved === "dark" || saved === "system") ? saved : "system";
+  var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var apply = function () {
+    var dark = choice === "dark" || (choice === "system" && mq && mq.matches);
+    root.classList.toggle("dark", !!dark);
+  };
+  apply();
+  if (mq) {
+    if (mq.addEventListener) mq.addEventListener("change", apply);
+    else if (mq.addListener) mq.addListener(apply);
+  }
+  var size = null;
+  try { size = localStorage.getItem("ikitcheny:text-size"); } catch (e) {}
+  if (size === "small" || size === "normal" || size === "large") {
+    root.dataset.textSize = size;
+    root.style.fontSize = size === "small" ? "15px" : size === "large" ? "18px" : "16px";
+  }
 })();
 `;
 

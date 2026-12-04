@@ -47,12 +47,16 @@ export default function KitchenBoard({
   role,
   today,
   myName,
+  defaultExpiry,
 }: {
   code: string;
   items: BoardItem[];
   role: Role;
   today: string;
   myName: string | null;
+  /** Pre-filled expiry date in the add dialog (the user's "New items expire
+   * after N days" setting, applied server-side too). */
+  defaultExpiry?: string;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -372,6 +376,7 @@ export default function KitchenBoard({
         <AddDialog
           code={code}
           myName={myName}
+          defaultExpiry={defaultExpiry}
           onClose={closeAdd}
           focusReturnId="kitchen-add-trigger"
           onAdded={(name) => {
@@ -427,7 +432,7 @@ const fieldLabel = "grid gap-1.5 text-[10px] font-extrabold text-[#866d58]";
 const fieldInput =
   "h-9 w-full rounded-lg border border-zinc-200 bg-paper-2 px-2.5 text-sm text-cocoa outline-none focus:border-caramel";
 
-function ItemFields({ item }: { item?: BoardItem | null }) {
+function ItemFields({ item, defaultExpiry }: { item?: BoardItem | null; defaultExpiry?: string }) {
   return (
     <div className="grid grid-cols-2 gap-3">
       <label className={`${fieldLabel} col-span-2`}>
@@ -452,7 +457,7 @@ function ItemFields({ item }: { item?: BoardItem | null }) {
       </label>
       <label className={fieldLabel}>
         Expiry
-        <input name="expires_on" type="date" defaultValue={item?.expires_on ?? ""} className={fieldInput} />
+        <input name="expires_on" type="date" defaultValue={item?.expires_on ?? defaultExpiry ?? ""} className={fieldInput} />
       </label>
     </div>
   );
@@ -461,12 +466,14 @@ function ItemFields({ item }: { item?: BoardItem | null }) {
 function AddDialog({
   code,
   myName,
+  defaultExpiry,
   onClose,
   onAdded,
   focusReturnId,
 }: {
   code: string;
   myName: string | null;
+  defaultExpiry?: string;
   onClose: () => void;
   onAdded: (name: string) => void;
   focusReturnId?: string;
@@ -505,7 +512,7 @@ function AddDialog({
     >
       <form onSubmit={onSubmit} className="grid gap-3">
         <input type="hidden" name="code" value={code} />
-        <ItemFields />
+        <ItemFields defaultExpiry={defaultExpiry} />
         {!myName && (
           <label className={fieldLabel}>
             Your name

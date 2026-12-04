@@ -9,15 +9,24 @@ export function KitchenBoardWrapper({
   role,
   today,
   myName,
+  defaultExpiry,
   children,
 }: {
   code: string;
   role: "guest" | "member" | "owner" | "outsider";
   today: string;
   myName: string | null;
+  defaultExpiry?: string;
   children: BoardItem[];
 }) {
   return (
-    <KitchenBoard code={code} items={children} role={role} today={today} myName={myName} />
+    <KitchenBoard
+      code={code}
+      items={children}
+      role={role}
+      today={today}
+      myName={myName}
+      defaultExpiry={defaultExpiry}
+    />
   );
 }

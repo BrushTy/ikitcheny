@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getActiveItems, getHousehold } from "@/database/queries";
 import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-server";
-import { todayISO } from "@/lib/dates";
+import { getKitchenPrefs } from "@/lib/getKitchenPrefs";
+import { addDays, todayISO } from "@/lib/dates";
 import { OpenAddButton } from "./OpenAddButton";
 import { KitchenBoardWrapper } from "./KitchenBoardWrapper";
 import { KitchenSkeleton, KitchenBoardSkeleton } from "@/features/household/components/PageSkeletons";
@@ -34,6 +35,9 @@ async function Kitchen({ code }: { code: string }) {
     membership === "owner" ? "owner" : membership === "member" ? "member" : user ? "outsider" : "guest";
   const myName = user ? getDisplayName(user) : null;
   const today = todayISO();
+  // The signed-in user's "New items expire after N days" (5 for guests).
+  const prefs = await getKitchenPrefs();
+  const defaultExpiry = addDays(today, prefs.defaultExpiryDays);
 
   return (
     <div className="flex flex-col gap-5">
@@ -58,7 +62,7 @@ async function Kitchen({ code }: { code: string }) {
 
       {/* The interactive board (client): chips, tabs, search, grid, modals. */}
       <Suspense fallback={<KitchenBoardSkeleton />}>
-        <KitchenBoardWrapper code={code} role={role} today={today} myName={myName}>
+        <KitchenBoardWrapper code={code} role={role} today={today} myName={myName} defaultExpiry={defaultExpiry}>
           {items}
         </KitchenBoardWrapper>
       </Suspense>

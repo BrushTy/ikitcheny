@@ -15,7 +15,7 @@ export type SidebarHouse = { code: string; name: string; isOwner: boolean };
 /** Showcase-style house sidebar (desktop column / phone drawer). Brand block,
  * "YOUR KITCHEN" links with count badges, "YOUR COLLECTION", "YOUR HOUSE",
  * a "Miso's little note" card, and a profile chip opening a menu (All my
- * houses, Account settings, Admin for admins, theme toggle, Sign out). */
+ * houses, Settings, Admin for admins, theme toggle, Sign out). */
 export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -252,7 +252,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
             onClick={() => setMenuOpen(false)}
             className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
           >
-            <Icon name="SETTINGS" size={16} /> Account settings
+            <Icon name="SETTINGS" size={16} /> Settings
           </Link>
           {admin && (
             <Link

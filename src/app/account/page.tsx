@@ -4,14 +4,19 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createAuthClient } from "@/database/auth-client";
 import DisplayNameForm from "@/features/account/components/DisplayNameForm";
+import ChangePasswordForm from "@/features/account/components/ChangePasswordForm";
+import AppearanceCard from "@/features/account/components/AppearanceCard";
+import KitchenPrefsCard from "@/features/account/components/KitchenPrefsCard";
+import { Icon } from "@/components/icons";
+import SettingsCard from "@/features/account/components/SettingsCard";
 import AppHeader from "@/components/AppHeader";
 import AppFooter from "@/components/AppFooter";
 
-/** Account page: shows the signed-in user's email and how they sign in, and
- * lets them change the display name other members see. The /account route is
- * protected by the proxy's guest redirect. The display-name form lives in
- * features/account/components. */
-export default function AccountPage() {
+/** Settings (the /account route): account info + password, appearance
+ * (theme & text size) and kitchen preferences (recipes & default expiry),
+ * each card saving on its own. The route is protected by the proxy's guest
+ * redirect. */
+export default function SettingsPage() {
   const [email, setEmail] = useState<string | null>(null);
   const [provider, setProvider] = useState<"google" | "password" | null>(null);
   const [name, setName] = useState("");
@@ -34,27 +39,43 @@ export default function AccountPage() {
   return (
     <>
       <AppHeader />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
-        <div className="text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-          <h1 className="mt-2 text-3xl font-bold">Your account</h1>
-        </div>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-10 lg:max-w-2xl">
+        <header>
+          <p className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
+            <Icon name="SETTINGS" size={13} className="text-terracotta" />
+            Make it yours
+          </p>
+          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Settings</h1>
+          <p className="mt-1 text-sm text-zinc-500">Your account, how the app looks, and how it cooks.</p>
+        </header>
 
-        <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
-          <div>
+        <SettingsCard icon="USER" title="Account">
+          <div className="flex flex-col gap-1">
             <p className="text-sm font-medium">Email</p>
-            <p className="mt-1 text-sm text-zinc-600">{email}</p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="text-sm text-zinc-600 dark:text-zinc-300">{email}</p>
+            <p className="text-xs text-zinc-500">
               Signs in with {provider === "google" ? "Google" : "Email and password"}.
             </p>
           </div>
 
-          <DisplayNameForm name={name} setName={setName} provider={provider} />
+          <div className="border-t border-zinc-200 pt-4 dark:border-zinc-300">
+            <DisplayNameForm name={name} setName={setName} provider={provider} />
+          </div>
+
+          {provider === "password" && (
+            <div className="border-t border-zinc-200 pt-4 dark:border-zinc-300">
+              <ChangePasswordForm email={email} />
+            </div>
+          )}
 
           <Link href="/" className="text-center text-sm font-semibold text-zinc-500 underline">
             Back to your kitchens
           </Link>
-        </div>
+        </SettingsCard>
+
+        <AppearanceCard />
+
+        <KitchenPrefsCard />
       </main>
       <AppFooter account={false} />
     </>
