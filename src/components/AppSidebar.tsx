@@ -192,6 +192,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
                 href={link.href}
                 onClick={collapseAfterClick}
                 aria-current={isActive(link.href, link.exact) ? "page" : undefined}
+                data-tour={link.label === "Members" ? "invite" : undefined}
                 title={link.label}
                 className={`group relative flex h-9 items-center gap-3 overflow-hidden rounded-xl px-3 text-sm font-bold transition ${
                   full ? "" : "justify-center px-0"

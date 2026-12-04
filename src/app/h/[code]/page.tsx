@@ -11,6 +11,7 @@ import { getFavourites } from "@/features/favourites/actions";
 import { getRoutine } from "@/features/routine/actions";
 import LeaveHouseButton from "@/features/household/components/LeaveHouseButton";
 import JoinHouseCard from "@/features/household/components/JoinHouseCard";
+import MisoTour from "@/features/onboarding/components/MisoTour";
 import { getMainOwnerId } from "@/features/household/actions";
 import { ingredientIcon } from "@/lib/ingredientIcon";
 import { HomeSkeleton } from "@/features/household/components/PageSkeletons";
@@ -34,23 +35,34 @@ function toneFor(key: string): keyof typeof TONE_CLASSES {
   return "fridge";
 }
 
-export default function HomePage({ params }: PageProps<"/h/[code]">) {
+/** Accounts created from this moment on get Miso's welcome tour once; older
+ * accounts (everyone using the app before the tour existed) never do. */
+const TOUR_SINCE = new Date("2026-12-04T15:00:00Z");
+
+export default function HomePage({ params, searchParams }: PageProps<"/h/[code]">) {
   return (
     <main data-page-name="Home" className="mx-auto w-full max-w-md flex-1 px-4 py-6 lg:max-w-4xl">
       <Suspense fallback={<HomeSkeleton />}>
-        {params.then(({ code }) => <HomeDashboard code={code} />)}
+        {Promise.all([params, searchParams]).then(([{ code }, query]) => (
+          <HomeDashboard code={code} forceTour={query.tour === "1"} />
+        ))}
       </Suspense>
     </main>
   );
 }
 
-async function HomeDashboard({ code }: { code: string }) {
+async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boolean }) {
   await connection(); // time-of-day greeting is per-request, computed once here
   const household = await getHousehold(code);
   if (!household) notFound();
 
   const user = await getSignedInUser();
   const membership = user ? await getMembership(household.id, user.id) : null;
+  // Miso's tour: new accounts only, once, and only inside a house they're in
+  // (?tour=1 shows it to anyone, for testing and demos).
+  const isNewAccount = !!user && new Date(user.created_at) >= TOUR_SINCE && !user.user_metadata?.tour_done;
+  const showTour = forceTour || (!!membership && isNewAccount);
+
   // Non-members (e.g. just scanned the house QR) get a Join / Sign in card.
   const hasOwner = membership ? true : (await getMainOwnerId(household.id)) !== null;
 
@@ -132,6 +144,8 @@ async function HomeDashboard({ code }: { code: string }) {
           </div>
         </header>
 
+        {showTour && <MisoTour houseName={household.name} firstName={firstName} force={forceTour} />}
+
         {!membership && (
           <JoinHouseCard
             code={code}
@@ -144,11 +158,12 @@ async function HomeDashboard({ code }: { code: string }) {
         )}
 
         {/* 1. What do you want to do? Three big, clear actions first. */}
-        <section aria-label="Quick actions" className="grid grid-cols-3 gap-2.5">
+        <section aria-label="Quick actions" data-tour="actions" className="grid grid-cols-3 gap-2.5">
           {quickActions.map((action) => (
             <Link
               key={action.title}
               href={action.href}
+              data-tour={action.href.endsWith("/recipes") ? "recipes" : undefined}
               className="flex flex-col items-center gap-2 rounded-[18px] border border-line-warm bg-paper px-2 py-4 text-center shadow-[0_5px_18px_rgba(107,74,59,0.035)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_38px_rgba(107,74,59,0.075)] sm:flex-row sm:px-4 sm:text-left"
             >
               <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${action.tone}`}>
@@ -160,7 +175,7 @@ async function HomeDashboard({ code }: { code: string }) {
         </section>
 
         {/* 2. Use these soon: the most useful info on the page. */}
-        <section className="rounded-[18px] border border-line-warm bg-paper p-4 shadow-[0_5px_18px_rgba(107,74,59,0.025)] sm:p-5">
+        <section data-tour="soon" className="rounded-[18px] border border-line-warm bg-paper p-4 shadow-[0_5px_18px_rgba(107,74,59,0.025)] sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
               <Icon name="CLOCK" size={18} className="text-terracotta" /> Use these soon

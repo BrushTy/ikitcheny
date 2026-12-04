@@ -175,6 +175,7 @@ export function HouseBottomNav({
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
+              data-tour="invite"
               aria-haspopup="dialog"
               aria-expanded={sheetOpen}
               aria-current={moreActive ? "true" : undefined}
