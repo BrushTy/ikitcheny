@@ -20,6 +20,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuOpenRef = useRef(false);
   // Desktop rail: collapsed to icons until hover/focus-within expands it as
   // an overlay (content never reflows). 150ms close delay avoids flicker.
   // `expanded` drives the width (animated 200ms); `full` drives the content
@@ -42,6 +43,9 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   function scheduleCollapse() {
     cancelCollapse();
     closeTimer.current = setTimeout(() => {
+      // Never close under an open profile menu (it would be squeezed into
+      // the 72px rail); the menu-close effect below collapses afterwards.
+      if (menuOpenRef.current) return;
       setExpanded(false);
       contentTimer.current = setTimeout(() => setFull(false), 210);
     }, 150);
@@ -89,6 +93,15 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
     });
     return () => subscription.unsubscribe();
   }, []);
+
+  // Keep the sidebar open while the profile menu is open; once it closes,
+  // collapse if the cursor has already left the sidebar.
+  useEffect(() => {
+    menuOpenRef.current = menuOpen;
+    if (!menuOpen && !hovering.current) scheduleCollapse();
+    // scheduleCollapse only touches refs and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menuOpen]);
 
   // Close the profile menu on outside click / Escape.
   useEffect(() => {
