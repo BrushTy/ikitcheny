@@ -52,6 +52,14 @@ function normalUnit(unit: string | null | undefined): string {
  * - Different units the app can't convert (500 g of chicken from "1 bowl"):
  *   one of the kitchen's units is used up, or none for a spoonful from a
  *   jar. No shortfall is guessed: "499 bowl short" made no sense. */
+/**
+ * How much of a kitchen item one cooking session uses, and whether the
+ * recipe and kitchen units are comparable:
+ * - Same unit (or g↔kg, ml↔l): the exact amount, and a real shortfall can
+ *   be worked out.
+ * - Different units the app can't convert (500 g of chicken from "1 bowl"):
+ *   one of the kitchen's units is used up, or none for a spoonful from a
+ *   jar. No shortfall is guessed: "499 bowl short" made no sense. */
 export function recipeUsage(
   recipeQuantity: number,
   recipeUnit: string,

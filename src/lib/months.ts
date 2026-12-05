@@ -3,11 +3,13 @@
 
 const OFFSET_MS = 8 * 60 * 60 * 1000;
 
+/** Type guard for month keys ("2026-12") coming from the client. */
 export function isMonthKey(value: unknown): value is string {
   return typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }
 
 /** The current month in Malaysia. */
+/** Today's month key in Malaysia time — the "this month" of the tracker. */
 export function currentMonthKey(now = new Date()): string {
   const local = new Date(now.getTime() + OFFSET_MS);
   return `${local.getUTCFullYear()}-${String(local.getUTCMonth() + 1).padStart(2, "0")}`;

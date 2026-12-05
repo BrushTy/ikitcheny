@@ -16,8 +16,13 @@ export type StockEvent = {
   kind: "added" | "restocked";
 };
 
-/** What arrived in the kitchen recently: new items, and basket items that
- * topped up an existing item. Newest first. Feeds the bell's "Just added". */
+/**
+ * What arrived in the kitchen in the last `days` days: brand-new items
+ * ("added") and basket ticks that topped an existing item up ("restocked").
+ * Newest first, capped at 20. Own additions are filtered out by the bell
+ * component, not here, because "who" matters to the UI. Never throws —
+ * the bell is a side panel and a failed read shows no news instead of an
+ * error page. */
 export async function getRecentStock(householdId: string, days: number): Promise<StockEvent[]> {
   const sinceISO = new Date(Date.now() - days * 86_400_000).toISOString();
   const [items, restocks] = await Promise.all([

@@ -5,7 +5,11 @@ export type { MessageKey };
 export type Vars = Record<string, string | number>;
 export type T = (key: MessageKey, vars?: Vars) => string;
 
-/** A translate function for one language: t("nav.home") → "Utama".
+/**
+ * Builds a translate function for one language. Every key in
+ * messages/*.ts is a [en, ms] pair; the missing-translation case can't
+ * happen silently because MessageKey is derived from the table, so both
+ * the typecheck and a fallthrough to the key itself catch gaps.
  * {name} placeholders are filled from vars: t("home.greeting", { name }). */
 export function makeT(lang: Lang): T {
   const column = lang === "ms" ? 1 : 0;

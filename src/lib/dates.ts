@@ -46,6 +46,11 @@ export function freshnessLabel(expiresOn: string | null, today: string, t: T = E
  * covers today up to 2 days left, the same window as "Use these soon". */
 export type ExpiryCategory = "fresh" | "soon" | "expired" | "none";
 
+/**
+ * Buckets an item's expiry into the three card states: "fresh" (more than
+ * 2 days left), "soon" (today up to 2 days left — the same window as the
+ * expiry bell's "Use these soon"), "expired", or "none" (no date set).
+ * Pure date math; the caller supplies today's ISO date. */
 export function expiryCategory(expiresOn: string | null, today: string): ExpiryCategory {
   const state = freshness(expiresOn, today);
   if (state === "unknown") return "none";
@@ -62,7 +67,10 @@ export const EXPIRY_LABELS: Record<ExpiryCategory, MessageKey> = {
   none: "expiry.none",
 };
 
-/** The part after the category: "2 days ago", "Use today", "5 days left". */
+/**
+ * The human detail shown under the category on kitchen cards: how long ago
+ * it expired ("Expired · 3 days ago"), "Use today", or "N days left".
+ * Takes a translate function so the phrase follows the chosen language. */
 export function expiryDetail(expiresOn: string, today: string, t: T = EN): string {
   const days = daysUntil(expiresOn, today);
   if (days < -1) return t("expiry.daysAgo", { n: -days });

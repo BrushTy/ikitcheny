@@ -35,7 +35,10 @@ export function useLang(): Lang {
   return useContext(LangContext);
 }
 
-/** Translate function for client components: const t = useT(); t("nav.home"). */
+/**
+ * Translate function for client components: const t = useT(); t("nav.home").
+ * Reads the language from the provider the root layout wraps everything in,
+ * so switching languages re-renders the whole tree without a reload. */
 export function useT(): T {
   const lang = useLang();
   return useMemo(() => makeT(lang), [lang]);

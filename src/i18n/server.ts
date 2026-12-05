@@ -10,7 +10,10 @@ export const getLang = cache(async function getLang(): Promise<Lang> {
   return isLang(value) ? value : DEFAULT_LANG;
 });
 
-/** Translate function for server components and server actions. */
+/**
+ * Translate function for server components and server actions. Reads the
+ * language cookie once per request (cache()), so a page, its queries and
+ * any server action it calls all translate consistently. */
 export async function getT(): Promise<T> {
   return makeT(await getLang());
 }
