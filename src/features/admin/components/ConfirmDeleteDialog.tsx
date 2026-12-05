@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { AdminActionResult } from "@/features/admin/actions";
+import type { AdminActionResult } from "@/features/admin/action-helpers";
 import { AdminActionForm } from "./AdminActionForm";
 
 type Counts = { label: string; count: number }[];

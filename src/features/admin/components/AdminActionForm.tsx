@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useActionState } from "react";
-import type { AdminActionResult } from "@/features/admin/actions";
+import type { AdminActionResult } from "@/features/admin/action-helpers";
 
 type State = AdminActionResult | null;
 

@@ -12,6 +12,7 @@ import AppHeader from "@/components/layout/AppHeader";
 import AppFooter from "@/components/layout/AppFooter";
 import Image from "next/image";
 import { useT } from "@/i18n/client";
+import { useLoginSession } from "@/features/account/useLoginSession";
 
 type Mode = "signin" | "signup";
 type Stage = "form" | "verify" | "forgot";
@@ -25,17 +26,25 @@ export default function LoginPage() {
   const [mode, setMode] = useState<Mode>("signin");
   const t = useT();
   const [stage, setStage] = useState<Stage>("form");
+  const { loggedIn, name, applyUrlMessage } = useLoginSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [name, setName] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState("");
+  // Set when sign-up puts the user straight in (no confirmation email);
+  // the session listener in useLoginSession then takes over.
+  const [localSignIn, setLocalSignIn] = useState<string | null>(null);
   const [forgotEmail, setForgotEmail] = useState("");
   // Password visibility is tracked per form and reset to hidden when
   // switching between sign-in and sign-up.
   const [showPwSignin, setShowPwSignin] = useState(false);
   const [showPwSignup, setShowPwSignup] = useState(false);
+
+  // URL-driven messages: confirmed email links, expired OTP links, callback errors.
+  useEffect(() => {
+    applyUrlMessage({ setMode, setInfo, setError });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -43,69 +52,6 @@ export default function LoginPage() {
     setShowPwSignup(false);
     setError(null);
   }
-
-  // Detect an already-established session (e.g. user pressed back after login)
-  // and keep the card in sync when the user signs out elsewhere.
-  useEffect(() => {
-    const supabase = createAuthClient();
-    supabase.auth.getUser().then(({ data }) => {
-      // /auth/callback sends the results of sign-in links here.
-      const query = new URLSearchParams(window.location.search);
-      // A cached page may render this effect after the session is already
-      // gone (e.g. the user signed out on the homepage) — clear the card.
-      if (!data.user) {
-        setLoggedIn(false);
-        setName(null);
-        // PKCE sign-up link opened in another browser: Supabase already
-        // confirmed the email even though the exchange failed.
-        if (query.get("confirmed") === "1") {
-          setMode("signin");
-          setInfo(t("auth.confirmed"));
-        } else if (window.location.hash.includes("error_code=otp_expired")) {
-          setError(t("auth.linkUsed"));
-        } else if (query.get("reason") === "confirm") {
-          setError(t("auth.confirmExpired"));
-        } else if (query.get("error")) {
-          setError(t("auth.linkFailed"));
-        }
-      } else {
-        setLoggedIn(true);
-        setName(
-          data.user.user_metadata?.display_name ??
-            data.user.user_metadata?.full_name ??
-            data.user.user_metadata?.username ??
-            data.user.email ??
-            "you",
-        );
-      }
-    });
-
-    // Keep the card in sync when the user signs out (e.g. from the homepage
-    // chip) or signs in again elsewhere.
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
-        setLoggedIn(false);
-        setName(null);
-      } else if (event === "SIGNED_IN") {
-        supabase.auth.getUser().then(({ data }) => {
-          if (data.user) {
-            setLoggedIn(true);
-            setName(
-              data.user.user_metadata?.display_name ??
-                data.user.user_metadata?.full_name ??
-                data.user.user_metadata?.username ??
-                data.user.email ??
-                "you",
-            );
-          }
-        });
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [t]);
 
   // Safe-next: "/foo" is fine, "//evil.com" or "/\..." or full URLs are not.
   function safeNext(): string {
@@ -164,9 +110,10 @@ export default function LoginPage() {
       return;
     }
     if (data.session) {
-      // Email confirmation disabled — straight in.
-      setLoggedIn(true);
-      setName(username || email);
+      // Email confirmation disabled — straight in. Reload so the session
+      // listener flips the card to the logged-in state.
+      setLocalSignIn(username || email);
+      router.refresh();
       return;
     }
     // Email confirmation enabled — ask them to click the link we emailed.
@@ -243,12 +190,10 @@ export default function LoginPage() {
   async function signOut() {
     const supabase = createAuthClient();
     await supabase.auth.signOut();
-    setLoggedIn(false);
-    setName(null);
   }
 
   /* ---------- Logged-in card ---------- */
-  if (loggedIn) {
+  if (loggedIn || localSignIn) {
     return (
       <>
         <AppHeader />

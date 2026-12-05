@@ -3,14 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
-import { createAuthClient } from "@/database/auth-client";
-import { checkIsAdmin } from "@/features/admin/actions";
+import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
-import ThemeToggle from "@/components/ui/ThemeToggle";
 import { NavPendingMarker } from "@/components/ui/TopProgress";
-import LanguageToggle from "@/components/ui/LanguageToggle";
 import { useT } from "@/i18n/client";
+import ProfileChip from "./ProfileChip";
 
 /** isMember: owner or member of this house (false for guests and signed-in
  * people who haven't joined yet). */
@@ -22,9 +19,7 @@ export type SidebarHouse = { code: string; name: string; isOwner: boolean; isMem
  * houses, Settings, Admin for admins, theme toggle, Sign out). */
 export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const pathname = usePathname();
-  const router = useRouter();
   const t = useT();
-  const [menuOpen, setMenuOpen] = useState(false);
   const menuOpenRef = useRef(false);
   // Desktop rail: collapsed to icons until hover/focus-within expands it as
   // an overlay (content never reflows). 150ms close delay avoids flicker.
@@ -59,7 +54,6 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
    * it (mouse-out closes it as usual). Focus is dropped so the focused link
    * doesn't hold it open after the cursor leaves. */
   function collapseAfterClick(event: React.MouseEvent<HTMLElement>) {
-    setMenuOpen(false);
     event.currentTarget.blur();
   }
   function cancelCollapse() {
@@ -72,66 +66,12 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     if (contentTimer.current) clearTimeout(contentTimer.current);
   }, []);
-  const [user, setUser] = useState<string | null>(null);
-  const [admin, setAdmin] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // Session + admin state for the profile chip (same as AccountMenu).
-  useEffect(() => {
-    const supabase = createAuthClient();
-    supabase.auth.getUser().then(({ data }) => {
-      const u = data.user;
-      setUser(u ? (u.user_metadata?.display_name ?? u.user_metadata?.full_name ?? u.email ?? "account") : null);
-      if (u) {
-        checkIsAdmin().then(setAdmin).catch(() => setAdmin(false));
-      } else {
-        setAdmin(false);
-      }
-    });
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      const u = session?.user ?? null;
-      setUser(u ? (u.user_metadata?.display_name ?? u.user_metadata?.full_name ?? u.email ?? "account") : null);
-      if (u) checkIsAdmin().then(setAdmin).catch(() => setAdmin(false));
-      else setAdmin(false);
-    });
-    return () => subscription.unsubscribe();
-  }, []);
-
-  // Keep the sidebar open while the profile menu is open; once it closes,
-  // collapse if the cursor has already left the sidebar.
-  useEffect(() => {
-    menuOpenRef.current = menuOpen;
-    if (!menuOpen && !hovering.current) scheduleCollapse();
-    // scheduleCollapse only touches refs and state setters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [menuOpen]);
-
-  // Close the profile menu on outside click / Escape.
-  useEffect(() => {
-    if (!menuOpen) return;
-    function onClick(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
-    }
-    document.addEventListener("mousedown", onClick);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onClick);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menuOpen]);
-
-  async function signOut() {
-    setMenuOpen(false);
-    const supabase = createAuthClient();
-    await supabase.auth.signOut();
-    router.push("/");
-    router.refresh();
-  }
+  /** The profile chip reports menu open/close so the sidebar can stay
+   * open while the menu is up (see the effect in ProfileChip's parent). */
+  const handleMenuOpen = (open: boolean) => {
+    menuOpenRef.current = open;
+    if (!open && !hovering.current) scheduleCollapse();
+  };
 
   const links: { section: string; items: { href: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; exact?: boolean }[] }[] = [
     {
@@ -225,82 +165,6 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
     </nav>
   );
 
-  const profileChip = (
-    <div className="relative mt-3" ref={menuRef}>
-      <button
-        type="button"
-        onClick={() => setMenuOpen((value) => !value)}
-        aria-expanded={menuOpen}
-        aria-haspopup="menu"
-        title={full ? undefined : (user ?? t("common.guest"))}
-        className={`flex w-full items-center gap-2.5 rounded-xl py-2 text-left transition hover:bg-zinc-50 ${
-          full ? "px-[5px]" : "justify-center px-0"
-        }`}
-      >
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sage-pale text-sky-700">
-          <Icon name="USER" size={16} />
-        </span>
-        <span className={`${full ? "min-w-0 flex-1" : "sr-only"} ${fade}`}>
-          <strong className="block truncate text-xs">{user ?? t("common.guest")}</strong>
-          <small className="mt-0.5 block truncate text-[0.625rem] text-zinc-500">
-            {user ? (house.isOwner ? t("nav.owner") : house.isMember ? t("nav.member") : t("nav.notMemberYet")) : t("nav.notSignedIn")}
-          </small>
-        </span>
-        {full && (
-          <span className={`text-zinc-400 ${fade}`}>
-            <Icon name="SETTINGS" size={15} />
-          </span>
-        )}
-      </button>
-      {menuOpen && (
-        <div
-          role="menu"
-          aria-label={t("nav.accountMenu")}
-          className="absolute bottom-full left-0 right-0 z-10 mb-2 rounded-2xl border border-line-warm bg-paper p-2 shadow-[0_25px_100px_rgba(69,45,30,0.24)] dark:border-zinc-200 dark:bg-zinc-100"
-        >
-          <Link
-            href="/"
-            role="menuitem"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
-          >
-            <Icon name="HOME" size={16} /> {t("nav.allHouses")}
-          </Link>
-          <Link
-            href="/account"
-            role="menuitem"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
-          >
-            <Icon name="SETTINGS" size={16} /> {t("nav.settings")}
-          </Link>
-          {admin && (
-            <Link
-              href="/admin"
-              role="menuitem"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
-            >
-              <Icon name="CHECKLIST" size={16} /> {t("nav.admin")}
-            </Link>
-          )}
-          <ThemeToggle variant="row" />
-          <LanguageToggle />
-          {user && (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={signOut}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
-            >
-              <Icon name="LOGOUT" size={16} /> {t("common.signOut")}
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  );
-
   const shell = (
     <div className="flex h-full flex-col">
       {/* Brand block: fixed height and the logo in the same spot whether the
@@ -364,7 +228,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       ) : (
         <div aria-hidden="true" className="mt-3 h-[62px] shrink-0" />
       )}
-      {profileChip}
+      <ProfileChip house={house} full={expanded} onMenuOpenChange={handleMenuOpen} />
       {/* Always takes its space (invisible in the rail) so the profile above
           stays put when the sidebar opens or closes. */}
       <p
