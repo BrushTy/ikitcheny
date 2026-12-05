@@ -8,11 +8,11 @@ import { TopProgress } from "@/components/TopProgress";
 import { ScrollToTopOnChange } from "@/components/ScrollToTopOnChange";
 import { PublicAppFooter } from "@/components/PublicAppFooter";
 import { SkeletonLine } from "@/components/Skeleton";
-import { getHousehold, getActiveItems } from "@/database/queries";
+import { getHousehold, getActiveItems, getRecentStock } from "@/database/queries";
 import { expiryCategory, expiryDetail, todayISO } from "@/lib/dates";
 import type { ExpiryAlerts } from "@/features/inventory/components/ExpiryBell";
 import { getT } from "@/i18n/server";
-import { getSignedInUser, getMembership } from "@/database/auth-server";
+import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-server";
 import { getMyHouseholds } from "@/features/household/actions";
 
 /** Showcase-style shell for every house page (/h/[code]/*): fixed sidebar on
@@ -59,11 +59,30 @@ async function HouseShell({
 
   // Expiry alerts for the top-bar bell: in-stock food that has expired or
   // expires within 2 days, soonest first. Streamed, never blocks the page.
-  const alertsPromise: Promise<ExpiryAlerts> = Promise.all([getActiveItems(household.id), getT()])
-    .then(([items, t]) => {
+  // Plus "Just added": stock housemates added in the last 3 days (not
+  // your own), so everyone sees new groceries arrive.
+  const alertsPromise: Promise<ExpiryAlerts> = Promise.all([
+    getActiveItems(household.id),
+    getT(),
+    getRecentStock(household.id, 3),
+    getSignedInUser(),
+  ])
+    .then(([items, t, recent, viewer]) => {
       const today = todayISO();
+      const me = viewer ? getDisplayName(viewer) : null;
+      const ago = (iso: string) => {
+        const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
+        if (minutes < 1) return t("ago.now");
+        if (minutes < 60) return t("ago.min", { n: minutes });
+        if (minutes < 24 * 60) return t("ago.hour", { n: Math.round(minutes / 60) });
+        const days = Math.round(minutes / (24 * 60));
+        return days === 1 ? t("ago.yesterday") : t("ago.days", { n: days });
+      };
       return {
         today,
+        added: recent
+          .filter((event) => !me || event.by !== me)
+          .map((event) => ({ key: event.key, name: event.name, location: event.location, by: event.by, kind: event.kind, when: ago(event.at) })),
         items: items.flatMap((item) => {
           const category = expiryCategory(item.expires_on, today);
           if (item.quantity <= 0 || !item.expires_on || (category !== "expired" && category !== "soon")) return [];
@@ -71,7 +90,7 @@ async function HouseShell({
         }),
       };
     })
-    .catch(() => ({ today: todayISO(), items: [] }));
+    .catch(() => ({ today: todayISO(), items: [], added: [] }));
 
   // The viewer is still awaited here (cheap after cache()); the full list is
   // only needed inside the dropdown, which streams separately.

@@ -18,7 +18,18 @@ export type ExpiryAlert = {
   detail: string;
 };
 
-export type ExpiryAlerts = { today: string; items: ExpiryAlert[] };
+/** Stock a housemate added or restocked recently (not your own). */
+export type StockAlert = {
+  key: string;
+  name: string;
+  location: string | null;
+  by: string | null;
+  kind: "added" | "restocked";
+  /** "5 min ago", "yesterday"... */
+  when: string;
+};
+
+export type ExpiryAlerts = { today: string; items: ExpiryAlert[]; added: StockAlert[] };
 
 // "Seen" notes live on this device: which alerts were already looked at
 // (badge), and the day the once-a-day reminder was last shown.
@@ -61,7 +72,7 @@ function notify() {
  * bubble from Miso. Links go to recipe ideas (which use the soonest-to-
  * expire food first) and to the kitchen's "Use soon" list. */
 export default function ExpiryBell({ code, alertsPromise }: { code: string; alertsPromise: Promise<ExpiryAlerts> }) {
-  const { today, items } = use(alertsPromise);
+  const { today, items, added } = use(alertsPromise);
   const t = useT();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -77,13 +88,18 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
   } catch {
     /* a damaged note just counts everything as new */
   }
-  const unseen = seenRaw === SERVER ? 0 : items.filter((alert) => !seen.has(alertKey(alert))).length;
+  const known = seenRaw !== SERVER;
+  const unseenExpiry = known ? items.filter((alert) => !seen.has(alertKey(alert))).length : 0;
+  // New stock is "news": it pops up until you've looked at it, any time of day.
+  const freshStock = known ? added.filter((event) => !seen.has(`stock:${event.key}`)) : [];
+  const unseen = unseenExpiry + freshStock.length;
   const expired = items.filter((alert) => alert.category === "expired");
   const soon = items.filter((alert) => alert.category === "soon");
-  const showNotice = !open && items.length > 0 && noticeDay !== today;
+  const showStockNotice = !open && freshStock.length > 0;
+  const showNotice = !open && !showStockNotice && items.length > 0 && noticeDay !== today;
 
   function markSeen() {
-    writeStorage(seenKey(code), JSON.stringify(items.map(alertKey)));
+    writeStorage(seenKey(code), JSON.stringify([...items.map(alertKey), ...added.map((event) => `stock:${event.key}`)]));
     writeStorage(noticeKey(code), today);
     notify();
   }
@@ -91,6 +107,11 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
   function toggle() {
     if (!open) markSeen();
     setOpen((value) => !value);
+  }
+
+  function dismissStock() {
+    writeStorage(seenKey(code), JSON.stringify([...seen, ...added.map((event) => `stock:${event.key}`)]));
+    notify();
   }
 
   function dismissNotice() {
@@ -121,11 +142,20 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
   }, [open]);
 
   const label =
-    items.length === 0
+    items.length === 0 && unseen === 0
       ? t("bell.labelNone")
       : unseen > 0
         ? t("bell.labelNew", { n: items.length, new: unseen })
         : t("bell.label", { n: items.length });
+  // "Member Two added Eggs" / "Member Two added 3 things" / "4 new things…"
+  const stockBy = new Set(freshStock.map((event) => event.by ?? ""));
+  const stockWho = freshStock[0]?.by || t("bell.someone");
+  const stockHeadline =
+    stockBy.size > 1
+      ? t("bell.newStockMixed", { n: freshStock.length })
+      : freshStock.length === 1
+        ? t("bell.newStockOne", { name: stockWho, item: freshStock[0].name })
+        : t("bell.newStockMany", { name: stockWho, n: freshStock.length });
   const names = items
     .slice(0, 3)
     .map((alert) => alert.name)
@@ -140,7 +170,7 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="dialog"
-        title={t("bell.title")}
+        title={t("bell.panelTitle")}
         className="relative grid h-[34px] w-[34px] place-items-center rounded-full text-cocoa-soft transition hover:bg-zinc-50"
       >
         <Icon name="BELL" size={18} />
@@ -150,6 +180,43 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
           </span>
         )}
       </button>
+
+      {/* A housemate added groceries: shown until you've looked. */}
+      {showStockNotice && (
+        <div
+          role="status"
+          className="absolute right-0 top-full z-30 mt-2 w-[min(300px,calc(100vw-24px))] rounded-2xl border border-[#d8e4cf] bg-paper p-3 pr-8 shadow-[0_18px_50px_rgba(69,45,30,0.22)] dark:border-[#3d2e24] dark:bg-[#261b15]"
+        >
+          <span aria-hidden="true" className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-[#d8e4cf] bg-paper dark:border-[#3d2e24] dark:bg-[#261b15]" />
+          <button
+            type="button"
+            onClick={dismissStock}
+            aria-label={t("bell.dismiss")}
+            className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-cocoa dark:hover:bg-[#3d2e24]"
+          >
+            <Icon name="X" size={13} />
+          </button>
+          <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.1em] text-sage">{t("bell.newStock")}</p>
+          <p className="mt-1 text-sm font-bold leading-snug text-cocoa">{stockHeadline}</p>
+          <p className="mt-0.5 truncate text-xs text-zinc-500">
+            {freshStock
+              .slice(0, 3)
+              .map((event) => event.name)
+              .join(", ")}
+            {freshStock.length > 3 ? "…" : ""}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              markSeen();
+              setOpen(true);
+            }}
+            className="mt-2 rounded-full bg-caramel px-3 py-1.5 text-xs font-extrabold text-paper hover:brightness-95"
+          >
+            {t("bell.showMe")}
+          </button>
+        </div>
+      )}
 
       {/* Once a day: Miso's reminder bubble under the bell. */}
       {showNotice && (
@@ -195,19 +262,42 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
           <div
             ref={panelRef}
             role="dialog"
-            aria-label={t("bell.title")}
+            aria-label={t("bell.panelTitle")}
             className="fixed right-3 top-[66px] z-[70] flex max-h-[min(560px,calc(100dvh-160px))] w-[min(380px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-line-warm bg-paper shadow-[0_25px_100px_rgba(69,45,30,0.28)] lg:right-10 lg:top-[80px]"
           >
             <div className="border-b border-zinc-100 px-4 pb-3 pt-4 dark:border-[#3d2e24]">
               <p className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
-                <Icon name="CLOCK" size={18} className="text-terracotta" /> {t("bell.title")}
+                <Icon name="BELL" size={18} className="text-terracotta" /> {t("bell.panelTitle")}
               </p>
               <p className="mt-0.5 text-xs text-zinc-500">
-                {items.length === 0 ? t("bell.nothing") : t("bell.cookFirst")}
+                {added.length > 0 ? t("bell.panelSub") : items.length === 0 ? t("bell.nothing") : t("bell.cookFirst")}
               </p>
             </div>
-            {items.length > 0 && (
+            {(items.length > 0 || added.length > 0) && (
               <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
+                {added.length > 0 && (
+                  <div className="py-1">
+                    <p className="px-2 pb-1 text-[0.625rem] font-extrabold uppercase tracking-[0.1em] text-zinc-400">
+                      {t("bell.justAdded")} · {added.length}
+                    </p>
+                    <ul>
+                      {added.map((event) => (
+                        <li key={event.key} className="flex items-center gap-2.5 rounded-xl px-2 py-1.5">
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-sage-pale text-sky-700">
+                            <Icon name={ingredientIcon(event.name, event.location ?? "pantry")} size={16} />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <strong className="block truncate text-sm text-cocoa">{event.name}</strong>
+                            <small className="block truncate text-[0.6875rem] text-zinc-500">
+                              {t(event.kind === "added" ? "bell.addedBy" : "bell.restockedBy", { name: event.by || t("bell.someone") })}
+                            </small>
+                          </span>
+                          <span className="whitespace-nowrap text-[0.6875rem] font-bold text-zinc-400">{event.when}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {[
                   { title: t("expiry.expired"), rows: expired, tone: "bg-[#f8e3df] text-[#a84e43] dark:bg-[#3d2620] dark:text-[#e59a8c]" },
                   { title: t("expiry.soon"), rows: soon, tone: "bg-[#fbf0d4] text-[#a37c2e] dark:bg-[#3d3220] dark:text-[#e2b968]" },
