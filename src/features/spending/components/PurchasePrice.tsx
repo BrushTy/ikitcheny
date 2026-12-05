@@ -66,7 +66,7 @@ export default function PurchasePrice({ code, id, name, total }: { code: string;
       type="button"
       onClick={() => setEditing(true)}
       title={total == null ? "Add what you paid" : "Change what you paid"}
-      className={`rounded-lg px-2 py-1 text-sm font-extrabold transition hover:bg-paper-2 ${
+      className={`rounded-lg px-2 py-1 text-sm font-extrabold transition hover:bg-paper-2 dark:hover:bg-[#3d2e24] ${
         total == null ? "text-xs text-terracotta underline-offset-2 hover:underline" : "text-cocoa"
       }`}
     >

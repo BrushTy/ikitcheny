@@ -43,7 +43,7 @@ async function ShoppingList({ code }: { code: string }) {
         </div>
         <Link
           href={`/h/${code}/spending`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line-warm bg-paper px-3 py-2 text-xs font-extrabold text-cocoa-soft hover:bg-paper-2"
+          className="inline-flex items-center gap-1.5 rounded-full border border-line-warm bg-paper px-3 py-2 text-xs font-extrabold text-cocoa-soft hover:bg-paper-2 dark:hover:bg-[#3d2e24]"
         >
           <Icon name="WALLET" size={14} /> Spending
         </Link>

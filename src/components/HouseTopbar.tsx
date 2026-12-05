@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { SkeletonLine } from "@/components/Skeleton";
+import ExpiryBell, { type ExpiryAlerts } from "@/features/inventory/components/ExpiryBell";
 
 export type HouseSwitcherHouse = { code: string; name: string; isCurrent: boolean };
 
@@ -16,8 +17,11 @@ export type HouseSwitcherHouse = { code: string; name: string; isCurrent: boolea
 export function HouseTopbar({
   current,
   housesPromise,
+  alertsPromise,
 }: {
   current: { code: string; name: string };
+  /** Expired / expiring-soon items for the bell; streamed like the houses. */
+  alertsPromise: Promise<ExpiryAlerts>;
   /** Promise of the user's houses; streamed inside its own Suspense so the
    * switcher list never blocks the page. */
   housesPromise: Promise<HouseSwitcherHouse[]>;
@@ -112,6 +116,10 @@ export function HouseTopbar({
         </button>
 
         <div className="flex items-center gap-3">
+          {/* Expiry alerts bell (streams in; nothing shows until it's ready) */}
+          <Suspense fallback={<span className="h-[34px] w-[34px]" aria-hidden="true" />}>
+            <ExpiryBell code={current.code} alertsPromise={alertsPromise} />
+          </Suspense>
           {/* Search icon → My kitchen with the search box focused */}
           <Link
             href={`/h/${current.code}/kitchen?focus=search`}

@@ -8,7 +8,9 @@ import { TopProgress } from "@/components/TopProgress";
 import { ScrollToTopOnChange } from "@/components/ScrollToTopOnChange";
 import { PublicAppFooter } from "@/components/PublicAppFooter";
 import { SkeletonLine } from "@/components/Skeleton";
-import { getHousehold } from "@/database/queries";
+import { getHousehold, getActiveItems } from "@/database/queries";
+import { expiryCategory, expiryDetail, todayISO } from "@/lib/dates";
+import type { ExpiryAlerts } from "@/features/inventory/components/ExpiryBell";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
 import { getMyHouseholds } from "@/features/household/actions";
 
@@ -54,6 +56,22 @@ async function HouseShell({
     })
     .catch(() => [{ code, name: household.name, isCurrent: true }]);
 
+  // Expiry alerts for the top-bar bell: in-stock food that has expired or
+  // expires within 2 days, soonest first. Streamed, never blocks the page.
+  const alertsPromise: Promise<ExpiryAlerts> = getActiveItems(household.id)
+    .then((items) => {
+      const today = todayISO();
+      return {
+        today,
+        items: items.flatMap((item) => {
+          const category = expiryCategory(item.expires_on, today);
+          if (item.quantity <= 0 || !item.expires_on || (category !== "expired" && category !== "soon")) return [];
+          return [{ id: item.id, name: item.name, location: item.location, expiresOn: item.expires_on, category, detail: expiryDetail(item.expires_on, today) }];
+        }),
+      };
+    })
+    .catch(() => ({ today: todayISO(), items: [] }));
+
   // The viewer is still awaited here (cheap after cache()); the full list is
   // only needed inside the dropdown, which streams separately.
   const user = await getSignedInUser();
@@ -66,7 +84,7 @@ async function HouseShell({
       <ScrollToTopOnChange />
       <AppSidebar house={{ code, name: household.name, isOwner, isMember: role !== null }} />
       <div className="flex min-h-dvh flex-col lg:pl-[72px] max-[780px]:pb-[76px]">
-        <HouseTopbar current={{ code, name: household.name }} housesPromise={housesPromise} />
+        <HouseTopbar current={{ code, name: household.name }} housesPromise={housesPromise} alertsPromise={alertsPromise} />
         {/* Min-height = viewport minus top bar (and bottom nav on phones) so
             the footer always starts below the fold and never shifts into view
             while a page loads; short pages still pin it to the bottom. */}

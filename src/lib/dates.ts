@@ -38,3 +38,30 @@ export function freshnessLabel(expiresOn: string | null, today: string): string 
   if (days === 1) return "Use by tomorrow";
   return `${days} days left`;
 }
+
+/** The three expiry categories people see (plus "no date"). "Expiring soon"
+ * covers today up to 2 days left, the same window as "Use these soon". */
+export type ExpiryCategory = "fresh" | "soon" | "expired" | "none";
+
+export function expiryCategory(expiresOn: string | null, today: string): ExpiryCategory {
+  const state = freshness(expiresOn, today);
+  if (state === "unknown") return "none";
+  if (state === "expired") return "expired";
+  if (state === "today" || state === "soon") return "soon";
+  return "fresh";
+}
+
+export const EXPIRY_LABELS: Record<ExpiryCategory, string> = {
+  fresh: "Fresh",
+  soon: "Expiring soon",
+  expired: "Expired",
+  none: "No date",
+};
+
+/** The part after the category: "2 days ago", "Use today", "5 days left". */
+export function expiryDetail(expiresOn: string, today: string): string {
+  const days = daysUntil(expiresOn, today);
+  if (days < -1) return `${-days} days ago`;
+  if (days === -1) return "yesterday";
+  return freshnessLabel(expiresOn, today);
+}

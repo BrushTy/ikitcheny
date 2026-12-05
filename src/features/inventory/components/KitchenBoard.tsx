@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
 import { changeQuantityById, deleteItemById, finishItemById, editItem } from "@/features/inventory/actions";
-import { freshness, freshnessLabel } from "@/lib/dates";
+import { freshness, expiryCategory, expiryDetail, EXPIRY_LABELS } from "@/lib/dates";
 import ScanGroceries from "@/features/ai/components/ScanGroceries";
 import { useEscapeClose } from "@/components/useEscapeClose";
 import { ingredientIcon } from "@/lib/ingredientIcon";
@@ -332,7 +332,16 @@ export default function KitchenBoard({
                 </div>
                 <div className="mt-2.5 flex items-center justify-between">
                   <span className={`flex items-center gap-1 text-xs font-bold ${expiryTone}`}>
-                    <Icon name="CALENDAR" size={11} /> {freshnessLabel(item.expires_on, today)}
+                    <Icon name="CALENDAR" size={11} />
+                    {item.expires_on ? (
+                      <>
+                        <span className="font-extrabold">{EXPIRY_LABELS[expiryCategory(item.expires_on, today)]}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-semibold">{expiryDetail(item.expires_on, today)}</span>
+                      </>
+                    ) : (
+                      "No expiry date"
+                    )}
                   </span>
                   {canManage && (
                     <span className="flex items-center gap-1">

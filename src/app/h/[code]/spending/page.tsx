@@ -85,7 +85,7 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
         </div>
         <Link
           href={`/h/${code}/shopping`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line-warm bg-paper px-3 py-2 text-xs font-extrabold text-cocoa-soft hover:bg-paper-2"
+          className="inline-flex items-center gap-1.5 rounded-full border border-line-warm bg-paper px-3 py-2 text-xs font-extrabold text-cocoa-soft hover:bg-paper-2 dark:hover:bg-[#3d2e24]"
         >
           <Icon name="BASKET" size={14} /> Shopping list
         </Link>
@@ -96,7 +96,7 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
         <Link
           href={monthHref(shiftMonth(month, -1))}
           aria-label={`Previous month, ${monthLabel(shiftMonth(month, -1))}`}
-          className="grid h-9 w-9 rotate-180 place-items-center rounded-full text-cocoa-soft hover:bg-paper-2"
+          className="grid h-9 w-9 rotate-180 place-items-center rounded-full text-cocoa-soft hover:bg-paper-2 dark:hover:bg-[#3d2e24]"
         >
           <Icon name="CHEVRON" size={16} />
         </Link>
@@ -110,7 +110,7 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
           <Link
             href={monthHref(shiftMonth(month, 1))}
             aria-label={`Next month, ${monthLabel(shiftMonth(month, 1))}`}
-            className="grid h-9 w-9 place-items-center rounded-full text-cocoa-soft hover:bg-paper-2"
+            className="grid h-9 w-9 place-items-center rounded-full text-cocoa-soft hover:bg-paper-2 dark:hover:bg-[#3d2e24]"
           >
             <Icon name="CHEVRON" size={16} />
           </Link>
