@@ -279,3 +279,24 @@ export async function findInventoryMatches(
   if (error) return [];
   return data ?? [];
 }
+
+/** Spending tracker: set (or clear) what was actually paid for a purchase.
+ * An empty value clears it. Only purchases of this household are touched. */
+export async function setPurchaseTotal(code: string, purchaseId: string, value: string): Promise<{ error?: string }> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) return { error: "Household not found. Check your link." };
+  if (!/^[0-9a-f-]{36}$/i.test(purchaseId)) return { error: "Purchase not found." };
+  const trimmed = value.trim().replace(/^rm\s*/i, "");
+  const total = trimmed ? parseAmount(trimmed, 100000) : null;
+  if (trimmed && total === null) return { error: "Enter an amount like 12.50." };
+  const { data, error } = await db()
+    .from("purchases")
+    .update({ total })
+    .eq("id", purchaseId)
+    .eq("household_id", household.id) // never touch another household's purchases
+    .select("id");
+  if (error) return { error: `Could not save the price: ${error.message}` };
+  if (!data || data.length === 0) return { error: "Purchase not found." };
+  refresh();
+  return {};
+}

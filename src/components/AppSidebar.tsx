@@ -138,6 +138,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         { href: `/h/${house.code}/kitchen`, label: "My kitchen", icon: "FRIDGE" },
         { href: `/h/${house.code}/recipes`, label: "Discover recipes", icon: "COOK" },
         { href: `/h/${house.code}/shopping`, label: "Shopping list", icon: "BASKET" },
+        { href: `/h/${house.code}/spending`, label: "Spending", icon: "WALLET" },
       ],
     },
     {

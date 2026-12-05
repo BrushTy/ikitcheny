@@ -52,6 +52,7 @@ export function HouseBottomNav({
   ];
 
   const moreItems = [
+    { href: `/h/${code}/spending`, label: "Spending", icon: "WALLET" as const },
     { href: `/h/${code}/favourites`, label: "Favourite recipes", icon: "HEART" as const },
     { href: `/h/${code}/routine`, label: "Kitchen routine", icon: "CHECKLIST" as const },
     { href: `/h/${code}/members`, label: "Members", icon: "USERS" as const },

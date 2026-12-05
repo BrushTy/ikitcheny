@@ -11,6 +11,7 @@ const PATHS: Record<string, string> = {
   SNOW: '<path d="M12 2v20M4.93 6l14.14 12M4.93 18 19.07 6M8 4l4 2 4-2M8 20l4-2 4 2M3 9l4-1 1-4M21 15l-4 1-1 4M3 15l4 1 1 4M21 9l-4-1-1-4"/>',
   PANTRY: '<path d="M4 4h16v17H4zM4 9h16M9 4v5m6-5v5M8 13h8M8 17h5"/>',
   COOK: '<path d="M4 10h16v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2 10h20M8 6c-1-1 1-2 0-4m4 4c-1-1 1-2 0-4m4 4c-1-1 1-2 0-4"/>',
+  WALLET: '<path d="M4 7a2 2 0 0 1 2-2h12v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2Z"/><path d="M16 14.5h.01"/>',
   BASKET: '<path d="m3 10 2 10h14l2-10H3zM8 10l4-7 4 7M8 14v3m4-3v3m4-3v3"/>',
   HEART: '<path d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0 1 12 6.1a4.6 4.6 0 0 1 8.8 2.5Z"/>',
   HEART_FILLED: '<path fill="currentColor" stroke="none" d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0 1 12 6.1a4.6 4.6 0 0 1 8.8 2.5Z"/>',

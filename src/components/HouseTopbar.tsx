@@ -60,6 +60,7 @@ export function HouseTopbar({
     kitchen: "My kitchen",
     recipes: "Discover recipes",
     shopping: "Shopping list",
+    spending: "Spending",
     favourites: "Favourite recipes",
     routine: "Kitchen routine",
     members: "Members",

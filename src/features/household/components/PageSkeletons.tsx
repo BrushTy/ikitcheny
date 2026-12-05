@@ -230,3 +230,21 @@ export function ShoppingBasketSkeleton() {
     </div>
   );
 }
+
+export function SpendingSkeleton() {
+  return (
+    <div className="skeleton-delay flex flex-col gap-6" aria-hidden="true">
+      <header>
+        <SkeletonLine className="h-3 w-40" />
+        <SkeletonLine className="mt-2 h-9 w-44" />
+        <SkeletonLine className="mt-2 h-3 w-64" />
+      </header>
+      <SkeletonLine className="h-11 w-full rounded-full" />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <SkeletonLine className="h-[200px] rounded-[18px]" />
+        <SkeletonLine className="h-[200px] rounded-[18px]" />
+      </div>
+      <SkeletonLine className="h-[280px] rounded-[18px]" />
+    </div>
+  );
+}
