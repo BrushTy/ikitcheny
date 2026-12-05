@@ -1,4 +1,4 @@
-import { SkeletonLine } from "@/components/Skeleton";
+import { SkeletonLine } from "@/components/ui/Skeleton";
 
 /** Skeleton matching the admin table shape (pulsing rows) so the page
  * doesn't jump when data streams in. */

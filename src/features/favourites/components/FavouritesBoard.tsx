@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "@/components/icons";
-import { useToast } from "@/components/Toast";
-import { useEscapeClose } from "@/components/useEscapeClose";
+import { Icon } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/Toast";
+import { useEscapeClose } from "@/hooks/useEscapeClose";
 import type { FavouriteMeal, FavouriteIngredient } from "@/features/favourites/actions";
 import MissingListButtons from "./MissingListButtons";
 import { CookFavouriteButton } from "./MissingListButtons";

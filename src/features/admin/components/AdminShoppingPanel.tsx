@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { adminAddShoppingEntry, adminEditShoppingEntry, adminDeleteShoppingEntry } from "@/features/admin/actions";
 import { AdminActionForm } from "./AdminActionForm";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 
 export type AdminShoppingEntry = { id: string; name: string; addedBy: string; bought: boolean };

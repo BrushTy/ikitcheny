@@ -1,4 +1,4 @@
-import { SkeletonCard } from "@/components/Skeleton";
+import { SkeletonCard } from "@/components/ui/Skeleton";
 
 /** Admin loading skeleton: a few card-shaped placeholders. */
 export default function Loading() {

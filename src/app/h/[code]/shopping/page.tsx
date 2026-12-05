@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { getT } from "@/i18n/server";
 import { notFound } from "next/navigation";
-import { getShoppingList, getHousehold, getRestockSuggestions } from "@/database/queries";
+import { getHousehold } from "@/database/household-lookup";
+import { getShoppingList, getRestockSuggestions } from "@/features/shopping/queries";
 import { getSignedInUser, getDisplayName } from "@/database/auth-server";
 import ShoppingBoard from "@/features/shopping/components/ShoppingBoard";
 import { ShoppingSkeleton, ShoppingBasketSkeleton } from "@/features/household/components/PageSkeletons";

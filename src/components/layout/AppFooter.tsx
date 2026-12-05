@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Logo from "@/components/Logo";
-import FooterJoinLink from "@/components/FooterJoinLink";
+import Logo from "@/components/ui/Logo";
+import FooterJoinLink from "@/components/layout/FooterJoinLink";
 import { useT } from "@/i18n/client";
-import { ClientFooterAccountColumn } from "@/components/ClientFooterAccountColumn";
+import { ClientFooterAccountColumn } from "@/components/layout/ClientFooterAccountColumn";
 
 const linkClasses =
   "text-[0.8125rem] text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:text-zinc-600 dark:hover:text-zinc-700";

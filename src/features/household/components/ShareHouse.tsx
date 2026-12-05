@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { useT } from "@/i18n/client";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 
 /** Compact share control beside the house name: one popup containing the
  * tap-to-copy invite link AND the join QR code, plus a WhatsApp button. */

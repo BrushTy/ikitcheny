@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
-import { Icon, type IconName } from "@/components/icons";
+import { Icon, type IconName } from "@/components/ui/icons";
 
 export type SettingsTab = {
   id: string;

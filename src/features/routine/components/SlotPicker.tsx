@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import { setRoutineSlot, clearRoutineSlot } from "@/features/routine/actions";
-import { useToast } from "@/components/Toast";
-import { Icon } from "@/components/icons";
+import { useToast } from "@/components/ui/Toast";
+import { Icon } from "@/components/ui/icons";
 import { useT } from "@/i18n/client";
 import { useRouter } from "next/navigation";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { createAuthClient } from "@/database/auth-client";
-import type { Diet, Spice } from "@/lib/kitchenPrefs";
+import type { Diet, Spice } from "@/features/account/kitchen-prefs/prefs";
 
 export type KitchenPrefsValues = {
   diet: Diet;

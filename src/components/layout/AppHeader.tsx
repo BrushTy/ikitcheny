@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import ThemeToggle from "@/components/ThemeToggle";
-import AccountMenu from "@/components/AccountMenu";
-import LanguageToggle from "@/components/LanguageToggle";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import AccountMenu from "@/components/layout/AccountMenu";
+import LanguageToggle from "@/components/ui/LanguageToggle";
 
 /** Sticky top bar for pages outside a house (/, /login, /account, /admin,
  * 404): the miso cat mark + wordmark, theme toggle and the account menu.

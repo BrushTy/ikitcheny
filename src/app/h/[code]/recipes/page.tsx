@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getActiveItems, getCookHistory, getHousehold } from "@/database/queries";
+import { getHousehold } from "@/database/household-lookup";
+import { getActiveItems } from "@/features/inventory/queries";
+import { getCookHistory } from "@/features/ai/queries";
 import Link from "next/link";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { freshness, todayISO } from "@/lib/dates";
 import DiscoverRecipes from "@/features/ai/components/DiscoverRecipes";
-import { prefsLabel } from "@/lib/kitchenPrefs";
-import { getKitchenPrefs } from "@/lib/getKitchenPrefs";
+import { prefsLabel } from "@/features/account/kitchen-prefs/prefs";
+import { getKitchenPrefs } from "@/features/account/kitchen-prefs/server";
 import { getLang } from "@/i18n/server";
 import { makeT, type T } from "@/i18n/translate";
 import { localeOf, type Lang } from "@/i18n/config";

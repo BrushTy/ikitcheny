@@ -1,4 +1,4 @@
-import { SkeletonLine } from "@/components/Skeleton";
+import { SkeletonLine } from "@/components/ui/Skeleton";
 
 /** Page-shaped skeletons matching each house page's real layout (same max
  * width, padding, top margin and block order) so nothing shifts when the

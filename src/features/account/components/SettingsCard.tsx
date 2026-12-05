@@ -1,4 +1,4 @@
-import { Icon, type IconName } from "@/components/icons";
+import { Icon, type IconName } from "@/components/ui/icons";
 
 /** Warm-white card with the fine border and SVG-icon heading shared by all
  * settings cards. */

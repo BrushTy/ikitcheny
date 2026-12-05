@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { setPurchaseTotal } from "@/features/shopping/actions";
+import { setPurchaseTotal } from "@/features/spending/actions";
 import { formatRM } from "@/lib/stock";
 import { useT } from "@/i18n/client";
 

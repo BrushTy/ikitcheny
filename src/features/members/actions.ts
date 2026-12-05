@@ -5,7 +5,7 @@
  * removing members. Owner-only changes guard the "at least one owner" rule. */
 
 import { db } from "@/database/client";
-import { getHousehold } from "@/database/queries";
+import { getHousehold } from "@/database/household-lookup";
 import { getSignedInUser, getMembership, requireOwner, type MemberRole } from "@/database/auth-server";
 import { maskEmail } from "@/lib/maskEmail";
 import { getT } from "@/i18n/server";

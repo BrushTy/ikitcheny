@@ -1,8 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Icon } from "@/components/icons";
-import { useToast } from "@/components/Toast";
+import { Icon } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/Toast";
 import {
   readTheme,
   readTextSize,

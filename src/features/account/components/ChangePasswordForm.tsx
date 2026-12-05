@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { friendlyAuthError } from "@/lib/authErrors";
-import { useToast } from "@/components/Toast";
+import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/i18n/client";
 import { field, PasswordToggle } from "./PasswordField";
 

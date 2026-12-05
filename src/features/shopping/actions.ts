@@ -7,7 +7,9 @@
 
 import { refresh } from "next/cache";
 import { db } from "@/database/client";
-import { requireHousehold, getHousehold, nameKey, LOCATIONS, type Location } from "@/database/queries";
+import { LOCATIONS, type Location } from "@/lib/locations";
+import { getHousehold, requireHousehold } from "@/database/household-lookup";
+import { nameKey } from "@/features/shopping/queries";
 import { parseAmount } from "@/lib/stock";
 import { getSignedInUser, getDisplayName } from "@/database/auth-server";
 import { addDays, todayISO } from "@/lib/dates";
@@ -279,25 +281,4 @@ export async function findInventoryMatches(
     .limit(5);
   if (error) return [];
   return data ?? [];
-}
-
-/** Spending tracker: set (or clear) what was actually paid for a purchase.
- * An empty value clears it. Only purchases of this household are touched. */
-export async function setPurchaseTotal(code: string, purchaseId: string, value: string): Promise<{ error?: string }> {
-  const household = await getHousehold(code.slice(0, 20));
-  if (!household) return { error: (await getT())("err.household") };
-  if (!/^[0-9a-f-]{36}$/i.test(purchaseId)) return { error: (await getT())("err.purchase") };
-  const trimmed = value.trim().replace(/^rm\s*/i, "");
-  const total = trimmed ? parseAmount(trimmed, 100000) : null;
-  if (trimmed && total === null) return { error: (await getT())("err.amount") };
-  const { data, error } = await db()
-    .from("purchases")
-    .update({ total })
-    .eq("id", purchaseId)
-    .eq("household_id", household.id) // never touch another household's purchases
-    .select("id");
-  if (error) return { error: `Could not save the price: ${error.message}` };
-  if (!data || data.length === 0) return { error: (await getT())("err.purchase") };
-  refresh();
-  return {};
 }

@@ -1,4 +1,4 @@
-import { PublicAppFooter } from "@/components/PublicAppFooter";
+import { PublicAppFooter } from "@/components/layout/PublicAppFooter";
 
 /** Account/Settings layout: the page is a client component, so its footer is
  * rendered here as a server component with the real session's Account

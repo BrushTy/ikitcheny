@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Icon } from "@/components/icons";
-import { useToast } from "@/components/Toast";
-import { DEFAULT_PREFS, type Diet, type Spice } from "@/lib/kitchenPrefs";
-import { loadKitchenPrefsClient, saveKitchenPrefs, type KitchenPrefsValues } from "../kitchenPrefsClient";
+import { Icon } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/Toast";
+import { DEFAULT_PREFS, type Diet, type Spice } from "@/features/account/kitchen-prefs/prefs";
+import { loadKitchenPrefsClient, saveKitchenPrefs, type KitchenPrefsValues } from "../kitchen-prefs/client";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/translate";
-import { prefsLabel } from "@/lib/kitchenPrefs";
+import { prefsLabel } from "@/features/account/kitchen-prefs/prefs";
 import SettingsCard from "@/features/account/components/SettingsCard";
 
 const DIET_OPTIONS: { key: keyof Diet; label: MessageKey }[] = [

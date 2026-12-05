@@ -1,13 +1,15 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getActiveItems, getHousehold, getMemberCount } from "@/database/queries";
+import { getHousehold } from "@/database/household-lookup";
+import { getActiveItems } from "@/features/inventory/queries";
+import { getMemberCount } from "@/features/household/queries";
 import { getSignedInUser, getMembership, getDisplayName } from "@/database/auth-server";
-import { getKitchenPrefs } from "@/lib/getKitchenPrefs";
+import { getKitchenPrefs } from "@/features/account/kitchen-prefs/server";
 import { addDays, todayISO } from "@/lib/dates";
-import { OpenAddButton } from "./OpenAddButton";
+import { OpenAddButton } from "@/features/inventory/components/OpenAddButton";
 import JoinHouseCard from "@/features/household/components/JoinHouseCard";
 import { getMainOwnerId } from "@/features/household/actions";
-import { KitchenBoardWrapper } from "./KitchenBoardWrapper";
+import { KitchenBoardWrapper } from "@/features/inventory/components/KitchenBoardWrapper";
 import { KitchenSkeleton, KitchenBoardSkeleton } from "@/features/household/components/PageSkeletons";
 import { getT } from "@/i18n/server";
 

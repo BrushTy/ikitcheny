@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { getT } from "@/i18n/server";
-import { FooterSignInLink } from "@/components/FooterJoinLink";
+import { FooterSignInLink } from "@/components/layout/FooterJoinLink";
 import { getSignedInUser } from "@/database/auth-server";
 
 const linkClasses =

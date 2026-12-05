@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { resetInviteCode } from "@/features/household/actions";
 import { rememberHouse } from "@/features/household/components/YourHouses";
 import { useT } from "@/i18n/client";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 
 type Stage = "confirm" | "done";
 

@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { forgetHouse } from "@/features/household/components/YourHouses";
-import AppHeader from "@/components/AppHeader";
-import { Icon } from "@/components/icons";
-import AppFooter from "@/components/AppFooter";
+import AppHeader from "@/components/layout/AppHeader";
+import { Icon } from "@/components/ui/icons";
+import AppFooter from "@/components/layout/AppFooter";
 import { useT } from "@/i18n/client";
 import Image from "next/image";
 

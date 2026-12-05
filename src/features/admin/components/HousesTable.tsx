@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import type { AdminHouseRow } from "@/features/admin/queries";
 import { adminCreateHouse, adminRenameHouse, adminDeleteHouse } from "@/features/admin/actions";
 import { AdminActionForm } from "./AdminActionForm";

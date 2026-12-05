@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { readTheme, setTheme, type ThemeChoice } from "@/lib/appearance";
 import { useT } from "@/i18n/client";
 

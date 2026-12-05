@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { friendlyAuthError } from "@/lib/authErrors";
-import AppHeader from "@/components/AppHeader";
+import AppHeader from "@/components/layout/AppHeader";
 import { useT } from "@/i18n/client";
-import AppFooter from "@/components/AppFooter";
+import AppFooter from "@/components/layout/AppFooter";
 
 const field =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 dark:bg-transparent";

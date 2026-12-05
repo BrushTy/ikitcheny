@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { editItem } from "@/features/inventory/actions";
 import { LOCATIONS } from "@/lib/locations";
-import type { Item } from "@/database/queries";
+import type { Item } from "@/features/inventory/queries";
 
 /** Full-width inline edit form for one inventory item. Rendered inside the
  * item card (below name/badges) while editing; closes after save. */

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { type FavouriteMeal, type FavouriteIngredient } from "@/features/favourites/actions";
 import { cookRecipe } from "@/features/ai/actions";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { useT } from "@/i18n/client";
 import { addToList } from "@/features/shopping/actions";
 

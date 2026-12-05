@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import type { AdminUserRow } from "@/features/admin/queries";
 import { adminUpdateUserName, adminDeleteUser } from "@/features/admin/actions";
 import { AdminActionForm } from "./AdminActionForm";

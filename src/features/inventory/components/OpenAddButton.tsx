@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { useT } from "@/i18n/client";
 
 /** Header actions for My kitchen: "Add new stock" (primary, sets ?add=1 —

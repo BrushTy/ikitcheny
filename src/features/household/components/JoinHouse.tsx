@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { lookupByRecoveryCode } from "@/features/household/actions";
 import { useT } from "@/i18n/client";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 
 const CODE_PATTERN = /^[A-Za-z0-9_-]{12}$/;
 

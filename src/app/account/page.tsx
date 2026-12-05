@@ -7,10 +7,10 @@ import DisplayNameForm from "@/features/account/components/DisplayNameForm";
 import ChangePasswordForm from "@/features/account/components/ChangePasswordForm";
 import AppearanceCard from "@/features/account/components/AppearanceCard";
 import KitchenPrefsCard from "@/features/account/components/KitchenPrefsCard";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import SettingsCard from "@/features/account/components/SettingsCard";
 import SettingsTabs from "@/features/account/components/SettingsTabs";
-import AppHeader from "@/components/AppHeader";
+import AppHeader from "@/components/layout/AppHeader";
 import LanguageCard from "@/features/account/components/LanguageCard";
 import { useT } from "@/i18n/client";
 

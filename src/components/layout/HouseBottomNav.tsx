@@ -4,11 +4,11 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
-import { Icon } from "@/components/icons";
-import { useEscapeClose } from "@/components/useEscapeClose";
-import { NavPendingMarker } from "@/components/TopProgress";
-import ThemeToggle from "@/components/ThemeToggle";
-import LanguageToggle from "@/components/LanguageToggle";
+import { Icon } from "@/components/ui/icons";
+import { useEscapeClose } from "@/hooks/useEscapeClose";
+import { NavPendingMarker } from "@/components/ui/TopProgress";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import LanguageToggle from "@/components/ui/LanguageToggle";
 import { useT } from "@/i18n/client";
 
 /** Showcase-style phone bottom nav (<760px): Home, Kitchen, Recipes,

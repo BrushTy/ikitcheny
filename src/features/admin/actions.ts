@@ -9,7 +9,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { db } from "@/database/client";
-import { LOCATIONS, type Location } from "@/database/queries";
+import { LOCATIONS, type Location } from "@/lib/locations";
 import { isAdmin, requireAdmin } from "@/database/auth-server";
 import { text } from "@/lib/formText";
 

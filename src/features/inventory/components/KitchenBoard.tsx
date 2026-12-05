@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Icon } from "@/components/icons";
-import { useToast } from "@/components/Toast";
+import { Icon } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/Toast";
 import { changeQuantityById, deleteItemById, finishItemById, editItem } from "@/features/inventory/actions";
 import { freshness, expiryCategory, expiryDetail, EXPIRY_LABELS } from "@/lib/dates";
 import ScanGroceries from "@/features/ai/components/ScanGroceries";
-import { useEscapeClose } from "@/components/useEscapeClose";
+import { useEscapeClose } from "@/hooks/useEscapeClose";
 import { ingredientIcon } from "@/lib/ingredientIcon";
 import { stockLevel, UNIT_SUGGESTIONS, type StockLevel } from "@/lib/stock";
 import { useT } from "@/i18n/client";

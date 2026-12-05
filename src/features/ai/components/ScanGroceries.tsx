@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import { useFormStatus } from "react-dom";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { addScannedItems, scanGroceriesPhoto } from "@/features/ai/actions";
 import { LOCATIONS } from "@/lib/locations";
 import type { ScanResponse, ScannedItem } from "@/features/ai/scan";

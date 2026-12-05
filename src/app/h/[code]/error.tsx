@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { useT } from "@/i18n/client";
-import AppFooter from "@/components/AppFooter";
+import AppFooter from "@/components/layout/AppFooter";
 
 /** Error boundary for house pages: server actions inside a house (adding,
  * editing, deleting items) surface here with a friendly recovery screen.

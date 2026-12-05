@@ -1,7 +1,7 @@
 import "server-only";
 
 import { db } from "@/database/client";
-import type { HouseholdMemberRow } from "@/database/queries";
+import type { HouseholdMemberRow } from "@/database/household-lookup";
 
 /** Read-only aggregate queries for the developer admin dashboard. All of
  * these run on the server with the service-role client. View-only: nothing

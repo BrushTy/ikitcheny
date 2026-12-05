@@ -8,8 +8,8 @@ import { friendlyAuthError } from "@/lib/authErrors";
 import SignInForm from "@/features/account/components/SignInForm";
 import SignUpForm from "@/features/account/components/SignUpForm";
 import ForgotPasswordForm from "@/features/account/components/ForgotPasswordForm";
-import AppHeader from "@/components/AppHeader";
-import AppFooter from "@/components/AppFooter";
+import AppHeader from "@/components/layout/AppHeader";
+import AppFooter from "@/components/layout/AppFooter";
 import Image from "next/image";
 import { useT } from "@/i18n/client";
 

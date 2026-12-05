@@ -7,7 +7,8 @@
 
 import { refresh } from "next/cache";
 import { db } from "@/database/client";
-import { requireHousehold, getHousehold, LOCATIONS, type Location } from "@/database/queries";
+import { LOCATIONS, type Location } from "@/lib/locations";
+import { requireHousehold, getHousehold } from "@/database/household-lookup";
 import { requireMember, getSignedInUser, getDisplayName } from "@/database/auth-server";
 import { text } from "@/lib/formText";
 import { getT } from "@/i18n/server";

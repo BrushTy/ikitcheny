@@ -3,8 +3,8 @@
 import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Icon } from "@/components/icons";
-import { useToast } from "@/components/Toast";
+import { Icon } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/Toast";
 import {
   addRestockToBasket,
   addToList,

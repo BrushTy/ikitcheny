@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getHouseMembers, removeMember, setMemberRole } from "@/features/members/actions";
 import { useT } from "@/i18n/client";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 
 type Member = {
   userId: string;

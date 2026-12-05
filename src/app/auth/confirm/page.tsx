@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 
 
 type Props = {

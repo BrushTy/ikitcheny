@@ -3,7 +3,7 @@
 import { use, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { ingredientIcon } from "@/lib/ingredientIcon";
 import { useT } from "@/i18n/client";
 

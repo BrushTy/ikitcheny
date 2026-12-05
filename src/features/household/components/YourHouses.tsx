@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { getMyHouseholds } from "@/features/household/actions";
 import { useT } from "@/i18n/client";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 
 export const STORAGE_KEY = "ikitcheny:houses";
 const MAX_HOUSES = 5;

@@ -1,4 +1,4 @@
-import type { IconName } from "@/components/icons";
+import type { IconName } from "@/components/ui/icons";
 
 /** Shared ingredient-name → icon keyword map (used by the My kitchen cards,
  * the home reminder list and anywhere else items show an icon tile). Pure

@@ -9,7 +9,7 @@ import { randomBytes } from "node:crypto";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { db } from "@/database/client";
-import { getHousehold } from "@/database/queries";
+import { getHousehold } from "@/database/household-lookup";
 import { getT } from "@/i18n/server";
 import { getSignedInUser, getMembership, requireOwner, type MemberRole } from "@/database/auth-server";
 

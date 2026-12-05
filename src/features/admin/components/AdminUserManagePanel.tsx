@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { adminUpdateUserName, adminDeleteUser } from "@/features/admin/actions";
 import { AdminActionForm } from "./AdminActionForm";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 
 /** Manage card for one user: edit display name, delete the account
  * (typed-name confirmation). Adding to houses happens via the add-to-house

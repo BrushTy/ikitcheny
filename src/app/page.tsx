@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { Icon, type IconName } from "@/components/icons";
+import { Icon, type IconName } from "@/components/ui/icons";
 import Image from "next/image";
 import { connection } from "next/server";
 import YourHouses from "@/features/household/components/YourHouses";
 import { isConfigured } from "@/database/client";
-import AppHeader from "@/components/AppHeader";
-import { PublicAppFooter } from "@/components/PublicAppFooter";
-import HomeActions, { HeroActions } from "@/components/HomeActions";
+import AppHeader from "@/components/layout/AppHeader";
+import { PublicAppFooter } from "@/components/layout/PublicAppFooter";
+import HomeActions, { HeroActions } from "@/components/layout/HomeActions";
 import { getSignedInUser } from "@/database/auth-server";
 import { getT } from "@/i18n/server";
 import MisoTour from "@/features/onboarding/components/MisoTour";

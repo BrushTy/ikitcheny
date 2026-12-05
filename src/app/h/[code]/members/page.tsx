@@ -1,5 +1,5 @@
 import { Suspense, ViewTransition } from "react";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import HouseMemberList from "@/features/members/components/HouseMemberList";
@@ -8,7 +8,8 @@ import LeaveHouseButton from "@/features/household/components/LeaveHouseButton";
 import JoinHouseCard from "@/features/household/components/JoinHouseCard";
 import { getMainOwnerId } from "@/features/household/actions";
 import { MembersSkeleton } from "@/features/household/components/PageSkeletons";
-import { getHousehold, getMemberCount } from "@/database/queries";
+import { getHousehold } from "@/database/household-lookup";
+import { getMemberCount } from "@/features/household/queries";
 import { getT } from "@/i18n/server";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
 

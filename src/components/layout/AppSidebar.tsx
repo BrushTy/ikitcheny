@@ -6,10 +6,10 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { checkIsAdmin } from "@/features/admin/actions";
-import { Icon } from "@/components/icons";
-import ThemeToggle from "@/components/ThemeToggle";
-import { NavPendingMarker } from "@/components/TopProgress";
-import LanguageToggle from "@/components/LanguageToggle";
+import { Icon } from "@/components/ui/icons";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import { NavPendingMarker } from "@/components/ui/TopProgress";
+import LanguageToggle from "@/components/ui/LanguageToggle";
 import { useT } from "@/i18n/client";
 
 /** isMember: owner or member of this house (false for guests and signed-in

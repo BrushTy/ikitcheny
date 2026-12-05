@@ -1,7 +1,7 @@
 "use client";
 
 import { adminDeleteFavourite, adminClearRoutineSlot } from "@/features/admin/actions";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 
 export type AdminFavourite = { id: string; name: string; addedBy: string; steps: string[] };

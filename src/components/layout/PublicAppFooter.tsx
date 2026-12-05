@@ -1,5 +1,5 @@
-import AppFooter from "@/components/AppFooter";
-import { FooterAccountColumn } from "@/components/FooterAccountColumn";
+import AppFooter from "@/components/layout/AppFooter";
+import { FooterAccountColumn } from "@/components/layout/FooterAccountColumn";
 
 /** AppFooter with the server-rendered account column. For server public
  * pages (/, 404). Client pages import AppFooter with account={false}. */

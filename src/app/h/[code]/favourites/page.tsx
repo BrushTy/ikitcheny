@@ -1,8 +1,9 @@
 import { Suspense, ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Icon } from "@/components/icons";
-import { getActiveItems, getHousehold } from "@/database/queries";
+import { Icon } from "@/components/ui/icons";
+import { getHousehold } from "@/database/household-lookup";
+import { getActiveItems } from "@/features/inventory/queries";
 import { getFavourites, type FavouriteMeal } from "@/features/favourites/actions";
 import FavouritesBoard from "@/features/favourites/components/FavouritesBoard";
 import { getT } from "@/i18n/server";

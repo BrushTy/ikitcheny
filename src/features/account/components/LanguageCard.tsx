@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useToast } from "@/components/Toast";
+import { useToast } from "@/components/ui/Toast";
 import { useLang, useT } from "@/i18n/client";
 import { setLanguage } from "@/i18n/actions";
 import { LANGS, LANG_NAMES, makeTFor } from "@/i18n/pick";

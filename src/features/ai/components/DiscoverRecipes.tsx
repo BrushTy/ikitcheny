@@ -4,11 +4,11 @@ import { useActionState, useEffect, useState, startTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Icon } from "@/components/icons";
-import { useToast } from "@/components/Toast";
+import { Icon } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/translate";
-import { useEscapeClose } from "@/components/useEscapeClose";
+import { useEscapeClose } from "@/hooks/useEscapeClose";
 import { cookRecipe, findRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/features/ai/actions";
 import { saveFavourite } from "@/features/favourites/actions";
 

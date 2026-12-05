@@ -1,5 +1,5 @@
 import { Suspense, ViewTransition } from "react";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import MembersCard from "@/features/members/components/MembersCard";
@@ -7,7 +7,7 @@ import ShareHouse from "@/features/household/components/ShareHouse";
 import ResetLinkCard from "@/features/household/components/ResetLinkCard";
 import DangerZoneCard from "@/features/household/components/DangerZoneCard";
 import { db } from "@/database/client";
-import { getHousehold } from "@/database/queries";
+import { getHousehold } from "@/database/household-lookup";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
 import { getMainOwnerId } from "@/features/household/actions";
 import { getT } from "@/i18n/server";

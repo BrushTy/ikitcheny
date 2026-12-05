@@ -4,9 +4,9 @@ import { Suspense, use, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon } from "@/components/icons";
-import { SkeletonLine } from "@/components/Skeleton";
-import ExpiryBell, { type ExpiryAlerts } from "@/features/inventory/components/ExpiryBell";
+import { Icon } from "@/components/ui/icons";
+import { SkeletonLine } from "@/components/ui/Skeleton";
+import ExpiryBell, { type ExpiryAlerts } from "@/features/notifications/components/ExpiryBell";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/translate";
 

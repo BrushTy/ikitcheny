@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import SlotPicker from "@/features/routine/components/SlotPicker";
 import { getFavourites } from "@/features/favourites/actions";
 import { getRoutine, clearRoutineSlot } from "@/features/routine/actions";
-import { getHousehold } from "@/database/queries";
+import { getHousehold } from "@/database/household-lookup";
 import { DAY_NAMES } from "@/features/routine/routine";
 import { getT } from "@/i18n/server";
 import type { T } from "@/i18n/translate";

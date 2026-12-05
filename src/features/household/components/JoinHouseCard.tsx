@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Icon } from "@/components/icons";
-import { useToast } from "@/components/Toast";
+import { Icon } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/Toast";
 import { useT } from "@/i18n/client";
 import { claimHousehold, joinHousehold } from "@/features/household/actions";
 

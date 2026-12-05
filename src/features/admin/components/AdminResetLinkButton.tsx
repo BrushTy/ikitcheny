@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { adminResetInviteLink } from "@/features/admin/actions";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { AdminActionForm } from "./AdminActionForm";
 
 /** "Reset invite link" control for the admin house detail page, with the

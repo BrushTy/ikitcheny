@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import AppHeader from "@/components/AppHeader";
+import AppHeader from "@/components/layout/AppHeader";
 import AdminNav from "@/features/admin/components/AdminNav";
-import { PublicAppFooter } from "@/components/PublicAppFooter";
+import { PublicAppFooter } from "@/components/layout/PublicAppFooter";
 import { isAdmin, requireAdmin } from "@/database/auth-server";
 
 // Keep every admin page out of search engines, and give the tab a generic

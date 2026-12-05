@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { getAdminHouse } from "@/features/admin/detail";
 import AdminTableSkeleton from "@/features/admin/components/AdminTableSkeleton";
 import { ErrorState } from "@/features/admin/components/ErrorState";

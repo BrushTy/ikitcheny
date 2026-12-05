@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { leaveHousehold, deleteHousehold } from "@/features/household/actions";
 import { useT } from "@/i18n/client";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 
 /** Danger zone on the House settings page: Leave house (any owner) and
  * Delete house (main owner alone in the house), with the same confirm steps

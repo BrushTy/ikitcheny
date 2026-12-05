@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Icon } from "@/components/icons";
-import AppHeader from "@/components/AppHeader";
+import { Icon } from "@/components/ui/icons";
+import AppHeader from "@/components/layout/AppHeader";
 import { useT } from "@/i18n/client";
-import AppFooter from "@/components/AppFooter";
+import AppFooter from "@/components/layout/AppFooter";
 
 /** Root error boundary: catches any unhandled server component or action
  * error and shows a friendly recovery screen instead of a crash page. */

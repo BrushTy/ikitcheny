@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { createAuthClient } from "@/database/auth-client";
-import { Icon } from "@/components/icons";
+import { Icon } from "@/components/ui/icons";
 import { useT } from "@/i18n/client";
 
 /** First-time welcome tours with Miso.
