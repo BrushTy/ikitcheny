@@ -23,6 +23,8 @@ export type BoardItem = {
   expires_on: string | null;
   low_stock_at?: number | null;
   price?: number | null;
+  /** Who put it in the kitchen (account name, or the name a guest typed). */
+  added_by?: string | null;
 };
 
 const STOCK_BADGE: Record<StockLevel, { label: MessageKey; tone: string }> = {
@@ -293,7 +295,10 @@ export default function KitchenBoard({
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate font-heading text-[0.8125rem] font-bold text-cocoa">{item.name}</h3>
-                    <small className="block text-xs text-zinc-500">{spotLabel(item.location, t)}</small>
+                    <small className="block truncate text-xs text-zinc-500">
+                      {spotLabel(item.location, t)}
+                      {item.added_by ? ` · ${t("kitchen.addedBy", { name: item.added_by })}` : ""}
+                    </small>
                   </div>
                   {canManage && (
                     <div className="flex shrink-0 gap-1">
@@ -327,8 +332,10 @@ export default function KitchenBoard({
                     {t(STOCK_BADGE[stock].label)}
                   </span>
                 </div>
-                <div className="mt-2.5 flex items-center justify-between">
-                  <span className={`flex items-center gap-1 text-xs font-bold ${expiryTone}`}>
+                {/* Wraps on narrow cards: the buttons drop below the date
+                    instead of squeezing it onto two lines. */}
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+                  <span className={`flex items-center gap-1 whitespace-nowrap text-xs font-bold ${expiryTone}`}>
                     <Icon name="CALENDAR" size={11} />
                     {item.expires_on ? (
                       <>
@@ -341,7 +348,7 @@ export default function KitchenBoard({
                     )}
                   </span>
                   {canManage && (
-                    <span className="flex items-center gap-1">
+                    <span className="ml-auto flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => changeQty(item, -Math.min(1, Number(item.quantity)))}

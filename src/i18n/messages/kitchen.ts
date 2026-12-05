@@ -43,6 +43,7 @@ export default {
   "kitchen.thrown": ["Thrown", "Dibuang"],
   "kitchen.found": ["{name} found its place in your kitchen!", "{name} sudah ada tempat di dapur anda!"],
   "kitchen.updated": ["{name} updated with love.", "{name} dikemas kini dengan kasih sayang."],
+  "kitchen.addedBy": ["added by {name}", "ditambah oleh {name}"],
   "kitchen.scanGroceries": ["Scan groceries", "Imbas barang dapur"],
   "field.name": ["Name", "Nama"],
   "field.quantity": ["Quantity", "Kuantiti"],
