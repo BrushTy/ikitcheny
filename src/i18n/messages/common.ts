@@ -1,0 +1,28 @@
+import type { Messages } from "./index";
+
+export default {
+  "common.saved": ["Saved!", "Disimpan!"],
+  "common.cancel": ["Cancel", "Batal"],
+  "common.close": ["Close", "Tutup"],
+  "common.save": ["Save", "Simpan"],
+  "common.saving": ["Saving…", "Menyimpan…"],
+  "common.delete": ["Delete", "Padam"],
+  "common.remove": ["Remove", "Buang"],
+  "common.edit": ["Edit", "Sunting"],
+  "common.back": ["Back", "Kembali"],
+  "common.next": ["Next", "Seterusnya"],
+  "common.loading": ["Loading…", "Memuatkan…"],
+  "common.tryAgain": ["Try again", "Cuba lagi"],
+  "common.somethingWrong": ["Something went wrong. Try again.", "Ada masalah. Cuba lagi."],
+  "common.seeAll": ["See all →", "Lihat semua →"],
+  "common.guest": ["Guest", "Tetamu"],
+  "common.signIn": ["Sign in", "Log masuk"],
+  "common.signOut": ["Sign out", "Log keluar"],
+  "common.fridge": ["Fridge", "Peti sejuk"],
+  "common.freezer": ["Freezer", "Peti beku"],
+  "common.pantry": ["Pantry", "Pantri"],
+  "common.language": ["Language", "Bahasa"],
+  "common.loadingPage": ["Loading page", "Memuatkan halaman"],
+  "common.settingsSections": ["Settings sections", "Bahagian tetapan"],
+  "common.addToList": ["Add something to your list", "Tambah sesuatu ke senarai anda"],
+} as const satisfies Messages;

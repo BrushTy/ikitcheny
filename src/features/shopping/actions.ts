@@ -11,6 +11,7 @@ import { requireHousehold, getHousehold, nameKey, LOCATIONS, type Location } fro
 import { parseAmount } from "@/lib/stock";
 import { getSignedInUser, getDisplayName } from "@/database/auth-server";
 import { addDays, todayISO } from "@/lib/dates";
+import { getT } from "@/i18n/server";
 import { text } from "@/lib/formText";
 
 /** Adds something to the basket. If the same thing is already waiting in
@@ -18,7 +19,7 @@ import { text } from "@/lib/formText";
 export async function addToList(formData: FormData) {
   const household = await requireHousehold(formData);
   const name = text(formData, "name", 80);
-  if (!name) throw new Error("Give the item a name.");
+  if (!name) throw new Error((await getT())("err.itemName"));
   const quantity = parseAmount(text(formData, "quantity", 10)) || 1;
 
   // Signed-in users' list entries are attributed to their account name; the
@@ -60,7 +61,7 @@ export async function addToList(formData: FormData) {
 export async function updateListEntry(formData: FormData) {
   const household = await requireHousehold(formData);
   const quantity = parseAmount(text(formData, "quantity", 10));
-  if (quantity == null || quantity <= 0) throw new Error("Quantity must be more than 0.");
+  if (quantity == null || quantity <= 0) throw new Error((await getT())("err.qtyPositive"));
   const { error } = await db()
     .from("shopping_list")
     .update({ quantity, price: parseAmount(text(formData, "price", 10)) })
@@ -212,7 +213,7 @@ export async function buyListEntry(formData: FormData): Promise<void> {
  * item so ticking it later tops that item back up. */
 export async function addRestockToBasket(code: string, itemId: string): Promise<void> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
+  if (!household) throw new Error((await getT())("err.household"));
   const { data: item, error: itemError } = await db()
     .from("items")
     .select("id, name, unit, price")
@@ -243,8 +244,8 @@ export async function addRestockToBasket(code: string, itemId: string): Promise<
  * again" (hidden until the item is bought again from the basket). */
 export async function setRestockChoice(code: string, name: string, choice: "snoozed" | "never"): Promise<void> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
-  if (choice !== "snoozed" && choice !== "never") throw new Error("Unknown choice.");
+  if (!household) throw new Error((await getT())("err.household"));
+  if (choice !== "snoozed" && choice !== "never") throw new Error((await getT())("err.unknownChoice"));
   const key = nameKey(name);
   if (!key) return;
   const { error } = await db().from("restock_prefs").upsert({
@@ -284,11 +285,11 @@ export async function findInventoryMatches(
  * An empty value clears it. Only purchases of this household are touched. */
 export async function setPurchaseTotal(code: string, purchaseId: string, value: string): Promise<{ error?: string }> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) return { error: "Household not found. Check your link." };
-  if (!/^[0-9a-f-]{36}$/i.test(purchaseId)) return { error: "Purchase not found." };
+  if (!household) return { error: (await getT())("err.household") };
+  if (!/^[0-9a-f-]{36}$/i.test(purchaseId)) return { error: (await getT())("err.purchase") };
   const trimmed = value.trim().replace(/^rm\s*/i, "");
   const total = trimmed ? parseAmount(trimmed, 100000) : null;
-  if (trimmed && total === null) return { error: "Enter an amount like 12.50." };
+  if (trimmed && total === null) return { error: (await getT())("err.amount") };
   const { data, error } = await db()
     .from("purchases")
     .update({ total })
@@ -296,7 +297,7 @@ export async function setPurchaseTotal(code: string, purchaseId: string, value: 
     .eq("household_id", household.id) // never touch another household's purchases
     .select("id");
   if (error) return { error: `Could not save the price: ${error.message}` };
-  if (!data || data.length === 0) return { error: "Purchase not found." };
+  if (!data || data.length === 0) return { error: (await getT())("err.purchase") };
   refresh();
   return {};
 }

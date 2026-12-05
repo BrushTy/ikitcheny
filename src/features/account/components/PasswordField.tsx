@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/i18n/client";
+
 /** Shared small pieces for the account forms: the input style and the
  * show/hide password toggle button. */
 
@@ -26,12 +28,13 @@ function EyeOffIcon() {
 }
 
 export function PasswordToggle({ show, onToggle }: { show: boolean; onToggle: () => void }) {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={onToggle}
-      aria-label={show ? "Hide password" : "Show password"}
-      title={show ? "Hide password" : "Show password"}
+      aria-label={show ? t("form.hidePw") : t("form.showPw")}
+      title={show ? t("form.hidePw") : t("form.showPw")}
       className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300"
     >
       {show ? <EyeOffIcon /> : <EyeIcon />}

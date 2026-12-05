@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/i18n/client";
 import { getHouseMembers, type HouseMember } from "@/features/members/actions";
 
 /** Read-only members list with role badges (Main owner / Owner / Member) and
@@ -9,12 +10,13 @@ import { getHouseMembers, type HouseMember } from "@/features/members/actions";
 export default function HouseMemberList({ code }: { code: string }) {
   const [members, setMembers] = useState<HouseMember[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   useEffect(() => {
     getHouseMembers(code)
       .then(setMembers)
-      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load members."));
-  }, [code]);
+      .catch((e) => setError(e instanceof Error ? e.message : t("members.loadFailed")));
+  }, [code, t]);
 
   if (error) {
     return (
@@ -35,7 +37,7 @@ export default function HouseMemberList({ code }: { code: string }) {
   if (members.length === 0) {
     return (
       <p className="rounded-2xl bg-white p-4 text-sm text-zinc-500 shadow-sm dark:bg-zinc-100">
-        No members yet.
+        {t("members.none")}
       </p>
     );
   }
@@ -48,20 +50,20 @@ export default function HouseMemberList({ code }: { code: string }) {
             {m.name}
             {m.role === "owner" && !m.isMainOwner && (
               <span className="ml-1.5 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-zinc-100">
-                Owner
+                {t("members.owner")}
               </span>
             )}
             {m.isMainOwner && (
               <span className="ml-1.5 rounded-full bg-green-700 px-2 py-0.5 text-xs font-semibold text-white">
-                Main owner
+                {t("members.mainOwner")}
               </span>
             )}
             {m.role === "member" && (
               <span className="ml-1.5 rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-600 dark:bg-zinc-100">
-                Member
+                {t("members.member")}
               </span>
             )}
-            {m.isMe && <span className="ml-1.5 text-xs text-zinc-400 dark:text-zinc-500">(you)</span>}
+            {m.isMe && <span className="ml-1.5 text-xs text-zinc-400 dark:text-zinc-500">{t("members.you")}</span>}
           </span>
           {m.maskedEmail && <span className="block truncate text-xs text-zinc-500">{m.maskedEmail}</span>}
         </li>

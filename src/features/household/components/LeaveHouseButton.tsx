@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/client";
 import { useRouter } from "next/navigation";
 import { leaveHousehold } from "@/features/household/actions";
 
@@ -9,6 +10,7 @@ import { leaveHousehold } from "@/features/household/actions";
 export default function LeaveHouseButton({ code, compact = false }: { code: string; compact?: boolean }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState(false);
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,10 +38,10 @@ export default function LeaveHouseButton({ code, compact = false }: { code: stri
               disabled={busy}
               className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white disabled:opacity-60"
             >
-              {busy ? "Leaving…" : "Yes, leave"}
+              {busy ? t("leave.leaving") : t("leave.yes")}
             </button>
             <button onClick={() => setConfirm(false)} className="text-xs text-zinc-500 underline">
-              Stay
+              {t("leave.stay")}
             </button>
           </>
         ) : (
@@ -50,7 +52,7 @@ export default function LeaveHouseButton({ code, compact = false }: { code: stri
             }}
             className="text-xs font-semibold text-red-700 underline hover:text-red-800"
           >
-            Leave house
+            {t("leave.button")}
           </button>
         )}
         {error && <span className="text-xs text-red-700">{error}</span>}
@@ -62,7 +64,7 @@ export default function LeaveHouseButton({ code, compact = false }: { code: stri
     <section className="rounded-2xl border border-red-300 bg-red-50 p-4 dark:border-zinc-300 dark:bg-zinc-100">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-zinc-700 dark:text-zinc-500">
-          Leaving means you&apos;ll need to be re-invited to see this kitchen again.
+          {t("leave.note")}
         </span>
         {confirm ? (
           <span className="flex items-center gap-1">
@@ -71,13 +73,13 @@ export default function LeaveHouseButton({ code, compact = false }: { code: stri
               disabled={busy}
               className="rounded-full bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
             >
-              {busy ? "Leaving…" : "Yes, leave"}
+              {busy ? t("leave.leaving") : t("leave.yes")}
             </button>
             <button
               onClick={() => setConfirm(false)}
               className="rounded-lg bg-zinc-200 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-100"
             >
-              Stay
+              {t("leave.stay")}
             </button>
           </span>
         ) : (
@@ -88,7 +90,7 @@ export default function LeaveHouseButton({ code, compact = false }: { code: stri
             }}
             className="text-xs font-semibold text-red-700 underline hover:text-red-800"
           >
-            Leave house
+            {t("leave.button")}
           </button>
         )}
       </div>

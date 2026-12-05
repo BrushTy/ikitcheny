@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { SkeletonLine } from "@/components/Skeleton";
 import ExpiryBell, { type ExpiryAlerts } from "@/features/inventory/components/ExpiryBell";
+import { useT } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/translate";
 
 export type HouseSwitcherHouse = { code: string; name: string; isCurrent: boolean };
 
@@ -31,6 +33,7 @@ export function HouseTopbar({
   const [phoneOpen, setPhoneOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const t = useT();
 
   useEffect(() => {
     if (!phoneOpen) return;
@@ -59,30 +62,31 @@ export function HouseTopbar({
 
   // Current page from the URL: the segment after the house code, mapped to
   // the showcase's friendly names.
-  const PAGE_NAMES: Record<string, string> = {
-    "": "Home",
-    kitchen: "My kitchen",
-    recipes: "Discover recipes",
-    shopping: "Shopping list",
-    spending: "Spending",
-    favourites: "Favourite recipes",
-    routine: "Kitchen routine",
-    members: "Members",
-    settings: "House settings",
+  const PAGE_NAMES: Record<string, MessageKey> = {
+    "": "nav.home",
+    kitchen: "nav.kitchen",
+    recipes: "nav.recipes",
+    shopping: "nav.shopping",
+    spending: "nav.spending",
+    favourites: "nav.favourites",
+    routine: "nav.routine",
+    members: "nav.members",
+    settings: "nav.houseSettings",
   };
   const segment = pathname.split("/").slice(3).join("/") || "";
-  const page = PAGE_NAMES[segment] ?? "My kitchen";
+  const pageKey = PAGE_NAMES[segment] ?? "nav.kitchen";
+  const page = t(pageKey);
 
   return (
     <header style={{ viewTransitionName: "house-topbar" }} className="sticky top-0 z-40 border-b border-zinc-200 bg-cream/95 backdrop-blur dark:border-zinc-200">
       <div className="mx-auto flex h-[60px] max-w-[1600px] items-center justify-between gap-3 px-5 lg:h-[76px] lg:px-10">
         {/* Breadcrumb */}
         <p className="flex items-center gap-2.5 text-xs text-zinc-500 max-[780px]:hidden">
-          {page === "My kitchen" ? (
-            <strong className="font-extrabold text-cocoa">My kitchen</strong>
+          {pageKey === "nav.kitchen" ? (
+            <strong className="font-extrabold text-cocoa">{t("nav.kitchen")}</strong>
           ) : (
             <>
-              <span className="font-medium">My kitchen</span>
+              <span className="font-medium">{t("nav.kitchen")}</span>
               <span aria-hidden="true" className="font-medium text-zinc-300">
                 /
               </span>
@@ -98,7 +102,7 @@ export function HouseTopbar({
           onClick={() => setPhoneOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={phoneOpen}
-          aria-label={`${current.name}. Switch house`}
+          aria-label={t("nav.switchHouseAria", { name: current.name })}
           className="flex min-w-0 items-center gap-2 text-left text-cocoa max-[780px]:flex lg:hidden"
         >
           <Icon name="CHEF" size={20} className="shrink-0" />
@@ -110,7 +114,7 @@ export function HouseTopbar({
               </span>
             </span>
             <span className="block text-[0.5625rem] font-extrabold uppercase tracking-[0.14em] text-zinc-400">
-              iKitcheny · tap to switch
+              {t("nav.tapToSwitch")}
             </span>
           </span>
         </button>
@@ -123,8 +127,8 @@ export function HouseTopbar({
           {/* Search icon → My kitchen with the search box focused */}
           <Link
             href={`/h/${current.code}/kitchen?focus=search`}
-            title="Search"
-            aria-label="Search my kitchen"
+            title={t("nav.search")}
+            aria-label={t("nav.searchKitchen")}
             className="grid h-[34px] w-[34px] place-items-center rounded-full text-cocoa-soft transition hover:bg-zinc-50"
           >
             <Icon name="SEARCH" size={18} />
@@ -143,7 +147,7 @@ export function HouseTopbar({
               </span>
               <span>
                 <strong className="block text-[0.6875rem] leading-tight">{current.name}</strong>
-                <small className="block text-[0.5625rem] leading-tight text-zinc-500">Shared kitchen</small>
+                <small className="block text-[0.5625rem] leading-tight text-zinc-500">{t("nav.sharedKitchen")}</small>
               </span>
               <span className="text-zinc-400">
                 <Icon name="CHEVRON" size={14} />
@@ -152,7 +156,7 @@ export function HouseTopbar({
             {open && (
               <div
                 role="menu"
-                aria-label="Switch house"
+                aria-label={t("nav.switchHouse")}
                 className="absolute right-0 top-full z-10 mt-2 w-60 rounded-2xl border border-line-warm bg-paper p-2 shadow-[0_25px_100px_rgba(69,45,30,0.24)]"
               >
                 {/* The house list streams in its own boundary; the switcher
@@ -166,7 +170,7 @@ export function HouseTopbar({
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-cream"
                 >
-                  <Icon name="HOME" size={16} /> All my houses
+                  <Icon name="HOME" size={16} /> {t("nav.allHouses")}
                 </Link>
               </div>
             )}
@@ -181,11 +185,11 @@ export function HouseTopbar({
           <div className="fixed inset-0 z-[60] bg-black/40 lg:hidden" onClick={() => setPhoneOpen(false)} aria-hidden="true" />
           <div
             role="dialog"
-            aria-label="Switch house"
+            aria-label={t("nav.switchHouse")}
             className="fixed inset-x-0 bottom-0 z-[61] rounded-t-3xl border-t border-line-warm bg-paper px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-4 shadow-[0_-10px_40px_rgba(69,45,30,0.18)] lg:hidden"
           >
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200" aria-hidden="true" />
-            <p className="px-1 pb-2 font-heading text-lg font-bold text-cocoa">Switch house</p>
+            <p className="px-1 pb-2 font-heading text-lg font-bold text-cocoa">{t("nav.switchHouse")}</p>
             <div className="grid">
               <Suspense fallback={<SwitcherSkeleton />}>
                 <SwitcherList housesPromise={housesPromise} onPick={() => setPhoneOpen(false)} />
@@ -196,7 +200,7 @@ export function HouseTopbar({
               onClick={() => setPhoneOpen(false)}
               className="mt-2 flex h-11 items-center gap-3 rounded-xl border-t border-zinc-200 px-3 pt-1 text-sm font-bold text-cocoa-soft hover:bg-cream"
             >
-              <Icon name="PLUS" size={18} /> Create or join another house
+              <Icon name="PLUS" size={18} /> {t("nav.createOrJoin")}
             </Link>
           </div>
         </>,

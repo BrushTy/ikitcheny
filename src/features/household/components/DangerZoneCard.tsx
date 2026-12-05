@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { leaveHousehold, deleteHousehold } from "@/features/household/actions";
+import { useT } from "@/i18n/client";
 import { Icon } from "@/components/icons";
 
 /** Danger zone on the House settings page: Leave house (any owner) and
@@ -11,6 +12,7 @@ import { Icon } from "@/components/icons";
 export default function DangerZoneCard({ code, canDelete }: { code: string; canDelete: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const t = useT();
   const [error, setError] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -38,12 +40,12 @@ export default function DangerZoneCard({ code, canDelete }: { code: string; canD
     <section className="rounded-2xl border border-red-300 bg-red-50 p-4 dark:border-zinc-300 dark:bg-zinc-100">
       <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-red-700">
         <Icon name="TRASH" size={13} />
-        Danger zone
+        {t("danger.title")}
       </p>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="text-zinc-700 dark:text-zinc-500">
-          Leave this house. You keep your account; the house keeps its items.
+          {t("danger.leaveText")}
         </span>
         {confirmLeave ? (
           <span className="flex items-center gap-1">
@@ -52,13 +54,13 @@ export default function DangerZoneCard({ code, canDelete }: { code: string; canD
               disabled={busy}
               className="rounded-full bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
             >
-              {busy ? "Leaving…" : "Yes, leave"}
+              {busy ? t("leave.leaving") : t("leave.yes")}
             </button>
             <button
               onClick={() => setConfirmLeave(false)}
               className="rounded-lg bg-zinc-200 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-100"
             >
-              Stay
+              {t("leave.stay")}
             </button>
           </span>
         ) : (
@@ -69,7 +71,7 @@ export default function DangerZoneCard({ code, canDelete }: { code: string; canD
             }}
             className="text-xs font-semibold text-red-700 underline hover:text-red-800"
           >
-            Leave house
+            {t("leave.button")}
           </button>
         )}
       </div>
@@ -77,7 +79,7 @@ export default function DangerZoneCard({ code, canDelete }: { code: string; canD
       {canDelete && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-red-200 pt-3 text-sm dark:border-zinc-300">
           <span className="text-zinc-700 dark:text-zinc-500">
-            You&apos;re the only one here. Deleting removes the house and everything in it — this can&apos;t be undone.
+            {t("danger.onlyOne")}
           </span>
           {confirmDelete ? (
             <span className="flex items-center gap-1">
@@ -86,13 +88,13 @@ export default function DangerZoneCard({ code, canDelete }: { code: string; canD
                 disabled={busy}
                 className="rounded-full bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
               >
-                {busy ? "Deleting…" : "Yes, delete"}
+                {busy ? t("danger.deleting") : t("danger.yesDelete")}
               </button>
               <button
                 onClick={() => setConfirmDelete(false)}
                 className="rounded-lg bg-zinc-200 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-100"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
             </span>
           ) : (
@@ -103,7 +105,7 @@ export default function DangerZoneCard({ code, canDelete }: { code: string; canD
               }}
               className="text-xs font-semibold text-red-700 underline hover:text-red-800"
             >
-              Delete house
+              {t("danger.delete")}
             </button>
           )}
         </div>

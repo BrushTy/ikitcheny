@@ -10,6 +10,7 @@ import { db } from "@/database/client";
 import { getHousehold } from "@/database/queries";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
 import { getMainOwnerId } from "@/features/household/actions";
+import { getT } from "@/i18n/server";
 import { HouseSettingsSkeleton } from "@/features/household/components/PageSkeletons";
 
 export default function HouseSettingsPage({ params }: PageProps<"/h/[code]/settings">) {
@@ -29,6 +30,7 @@ async function HouseSettings({ code }: { code: string }) {
   if (!household) notFound();
 
   const user = await getSignedInUser();
+  const t = await getT();
   const role = user ? await getMembership(household.id, user.id) : null;
   const roleLevel: "guest" | "member" | "owner" | "outsider" =
     role === "owner" ? "owner" : role === "member" ? "member" : user ? "outsider" : "guest";
@@ -39,19 +41,19 @@ async function HouseSettings({ code }: { code: string }) {
         <span className="grid h-14 w-14 place-items-center rounded-[16px] bg-peach-soft text-terracotta">
           <Icon name="SETTINGS" size={28} />
         </span>
-        <h1 className="text-xl font-bold">Only owners can manage this house</h1>
+        <h1 className="text-xl font-bold">{t("hs.onlyOwners")}</h1>
         <p className="text-sm text-zinc-600">
           {roleLevel === "guest"
-            ? "Sign in with the account that owns this house to manage its members and link."
+            ? t("hs.guestNote")
             : roleLevel === "member"
-              ? "Ask a house owner to make changes to members or the invite link."
-              : "You're not part of this house, so you can't manage it."}
+              ? t("hs.memberNote")
+              : t("hs.outsiderNote")}
         </p>
         <Link
           href={`/h/${code}`}
           className="share-chip inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-sm font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95"
         >
-          ← Back to kitchen
+          {t("hs.back")}
         </Link>
       </div>
     );
@@ -73,11 +75,11 @@ async function HouseSettings({ code }: { code: string }) {
         <header>
           <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             <Icon name="SETTINGS" size={13} className="text-terracotta" />
-            Look after your kitchen
+            {t("hs.eyebrow")}
           </p>
-          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">House settings</h1>
+          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">{t("hs.title")}</h1>
           <p className="mt-1 text-sm text-zinc-500">
-            Manage members, the invite link and security for {household.name}.
+            {t("hs.subtitle", { name: household.name })}
           </p>
         </header>
 
@@ -86,10 +88,10 @@ async function HouseSettings({ code }: { code: string }) {
         <section className="rounded-[18px] border border-line-warm bg-white p-4 shadow-sm dark:bg-zinc-100">
           <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             <Icon name="PACKAGE" size={13} className="text-terracotta" />
-            Invite housemates
+            {t("members.invite")}
           </p>
           <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-            Share the link or QR code — anyone who opens it can see and edit this kitchen.
+            {t("members.inviteText")}
           </p>
           <div className="mt-3">
             <ShareHouse code={code} name={household.name} />

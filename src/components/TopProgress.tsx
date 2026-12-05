@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useT } from "@/i18n/client";
 import { useLinkStatus } from "next/link";
 
 /** Slim top progress bar shown while a house navigation is pending (only
  * after ~150ms so fast transitions never flash). Fixed-size, always rendered
  * (opacity only) so it never shifts layout. */
 export function TopProgress() {
+  const t = useT();
   const pathname = usePathname();
   const [key, setKey] = useState(0);
   // The navigation (by key) whose 150ms delay has passed.
@@ -54,7 +56,7 @@ export function TopProgress() {
   return (
     <div
       role="progressbar"
-      aria-label="Loading page"
+      aria-label={t("common.loadingPage")}
       className="fixed inset-x-0 top-0 z-[70] h-[3px] overflow-hidden"
       key={key}
     >

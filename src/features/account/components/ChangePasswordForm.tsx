@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { friendlyAuthError } from "@/lib/authErrors";
 import { useToast } from "@/components/Toast";
+import { useT } from "@/i18n/client";
 import { field, PasswordToggle } from "./PasswordField";
 
 /** Change-password form for email-and-password users (the Account card on
@@ -12,6 +13,7 @@ import { field, PasswordToggle } from "./PasswordField";
  * then updates. Passwords only ever travel to Supabase auth — they are
  * never logged or rendered. */
 export default function ChangePasswordForm({ email }: { email: string }) {
+  const t = useT();
   const router = useRouter();
   const toast = useToast();
   const [current, setCurrent] = useState("");
@@ -26,11 +28,11 @@ export default function ChangePasswordForm({ email }: { email: string }) {
     setError(null);
 
     if (next.length < 8) {
-      setError("New password must be at least 8 characters.");
+      setError(t("form.pw8"));
       return;
     }
     if (next !== confirm) {
-      setError("New passwords don't match.");
+      setError(t("form.pwMismatch"));
       return;
     }
 
@@ -42,30 +44,30 @@ export default function ChangePasswordForm({ email }: { email: string }) {
     const { error: verifyError } = await supabase.auth.signInWithPassword({ email, password: current });
     if (verifyError) {
       setBusy(false);
-      setError("That current password doesn't match. Try again.");
+      setError(t("form.pwWrong"));
       return;
     }
 
     const { error } = await supabase.auth.updateUser({ password: next });
     setBusy(false);
     if (error) {
-      setError(friendlyAuthError(error.message));
+      setError(friendlyAuthError(error.message, t));
       return;
     }
     setCurrent("");
     setNext("");
     setConfirm("");
     setShow({ current: false, next: false, confirm: false });
-    toast("Password updated!");
+    toast(t("form.pwUpdated"));
     router.refresh();
   }
 
   return (
     <form onSubmit={save} className="flex flex-col gap-3">
-      <p className="text-sm font-medium">Change password</p>
+      <p className="text-sm font-medium">{t("form.changePw")}</p>
 
       <label className="text-sm font-medium">
-        Current password
+        {t("form.currentPw")}
         <span className="relative mt-1 block">
           <input
             type={show.current ? "text" : "password"}
@@ -75,7 +77,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
               setError(null);
             }}
             required
-            placeholder="Your current password"
+            placeholder={t("form.currentPwPlaceholder")}
             autoComplete="current-password"
             className={field}
           />
@@ -84,7 +86,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
       </label>
 
       <label className="text-sm font-medium">
-        New password
+        {t("form.newPw")}
         <span className="relative mt-1 block">
           <input
             type={show.next ? "text" : "password"}
@@ -95,7 +97,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
             }}
             required
             minLength={8}
-            placeholder="At least 8 characters"
+            placeholder={t("form.newPwPlaceholder")}
             autoComplete="new-password"
             className={field}
           />
@@ -104,7 +106,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
       </label>
 
       <label className="text-sm font-medium">
-        Confirm new password
+        {t("form.confirmPw")}
         <span className="relative mt-1 block">
           <input
             type={show.confirm ? "text" : "password"}
@@ -115,7 +117,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
             }}
             required
             minLength={8}
-            placeholder="Type the new password again"
+            placeholder={t("form.confirmPwPlaceholder")}
             autoComplete="new-password"
             className={field}
           />
@@ -127,7 +129,7 @@ export default function ChangePasswordForm({ email }: { email: string }) {
         disabled={busy}
         className="rounded-full bg-caramel px-4 py-3 font-semibold text-paper transition hover:brightness-95 active:scale-95 disabled:opacity-60"
       >
-        {busy ? "Updating…" : "Update password"}
+        {busy ? t("form.updating") : t("form.updatePw")}
       </button>
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
     </form>

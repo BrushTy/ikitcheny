@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { getMyHouseholds } from "@/features/household/actions";
+import { useT } from "@/i18n/client";
 import { Icon } from "@/components/icons";
 
 export const STORAGE_KEY = "ikitcheny:houses";
@@ -58,6 +59,7 @@ export default function YourHouses() {
   const router = useRouter();
   // true only in the browser after hydration (false during SSR).
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const t = useT();
   // null = not changed on this page yet, so read straight from storage.
   const [changed, setHouses] = useState<SavedHouse[] | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -90,7 +92,7 @@ export default function YourHouses() {
   function askRemove(house: SavedHouse) {
     // Native confirm dialog: loud, familiar, impossible to miss.
     const ok = window.confirm(
-      `Remove ${house.name} from this device?\n\nThe house itself and its items stay safe — you can always add it back with its link or code.`,
+      t("yh.removeConfirm", { name: house.name }),
     );
     if (ok) {
       forgetHouse(house.code);
@@ -104,7 +106,7 @@ export default function YourHouses() {
     if (!ready || deviceHouses.length === 0) return null;
     return (
       <div className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm">
-        <p className="text-sm font-semibold uppercase tracking-wider text-green-700">Your houses</p>
+        <p className="text-sm font-semibold uppercase tracking-wider text-green-700">{t("yh.yourHouses")}</p>
         <ul className="flex flex-col gap-2">
           {deviceHouses.map((house) => (
             <li key={house.code} className="flex items-center gap-2">
@@ -118,12 +120,12 @@ export default function YourHouses() {
                   <span className="truncate">{house.name}</span>
                 </span>
                 </span>
-                <span className="ml-2 shrink-0 text-xs text-zinc-400">open →</span>
+                <span className="ml-2 shrink-0 text-xs text-zinc-400">{t("yh.open")}</span>
               </button>
               <button
                 onClick={() => askRemove(house)}
-                aria-label={`Remove ${house.name} from this device`}
-                title="Remove from this device (the house itself is not deleted)"
+                aria-label={t("yh.removeAria", { name: house.name })}
+                title={t("yh.removeTitle")}
                 className="grid shrink-0 place-items-center rounded-xl border border-zinc-200 px-3 py-2.5 text-red-600 hover:bg-red-50"
               >
                 <Icon name="X" size={16} />
@@ -132,7 +134,7 @@ export default function YourHouses() {
           ))}
         </ul>
         <p className="text-xs text-zinc-400">
-          Saved on this device from your last visits. The forget button only removes the shortcut — the house and its items stay.
+          {t("yh.deviceNote")}
         </p>
       </div>
     );
@@ -146,9 +148,9 @@ export default function YourHouses() {
   if (!accountHouses) return <HousesSkeleton />;
   return (
     <div className="flex flex-col gap-2 rounded-2xl bg-white p-5 shadow-sm fade-in-on-load">
-      <p className="text-sm font-semibold uppercase tracking-wider text-green-700">{userLabel}&apos;s houses</p>
+      <p className="text-sm font-semibold uppercase tracking-wider text-green-700">{t("yh.housesOf", { name: userLabel ?? "" })}</p>
       {accountHouses.length === 0 ? (
-        <p className="text-sm text-zinc-500">You&apos;re not in any houses yet.</p>
+        <p className="text-sm text-zinc-500">{t("yh.none")}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {accountHouses.map((house) => (
@@ -169,10 +171,10 @@ export default function YourHouses() {
                         : "bg-zinc-100 text-zinc-600 dark:bg-zinc-200"
                     }`}
                   >
-                    {house.role === "owner" ? "Owner" : "Member"}
+                    {house.role === "owner" ? t("members.owner") : t("members.member")}
                   </span>
                 </span>
-                <span className="ml-2 shrink-0 text-xs text-zinc-400">open →</span>
+                <span className="ml-2 shrink-0 text-xs text-zinc-400">{t("yh.open")}</span>
               </button>
             </li>
           ))}

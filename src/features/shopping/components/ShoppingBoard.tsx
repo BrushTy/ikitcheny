@@ -16,6 +16,7 @@ import {
   toggleBought,
   updateListEntry,
 } from "@/features/shopping/actions";
+import { useT } from "@/i18n/client";
 import { formatRM } from "@/lib/stock";
 
 export type ShoppingRow = {
@@ -61,6 +62,7 @@ export default function ShoppingBoard({
 }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT();
   const [entries, setEntries] = useState(initialEntries);
   const [draft, setDraft] = useState("");
   const [adding, setAdding] = useState(false);
@@ -91,10 +93,10 @@ export default function ShoppingBoard({
     try {
       if (choice === "add") {
         await addRestockToBasket(code, suggestion.itemId);
-        toast(`${suggestion.name} is in your basket.`);
+        toast(t("shop.inBasket", { name: suggestion.name }));
       } else {
         await setRestockChoice(code, suggestion.name, choice);
-        toast(choice === "snoozed" ? "Okay, Miso will ask again in a few days." : `Miso won't suggest ${suggestion.name} again.`);
+        toast(choice === "snoozed" ? t("shop.askLater") : t("shop.wontSuggest", { name: suggestion.name }));
       }
       router.refresh();
     } catch {
@@ -103,7 +105,7 @@ export default function ShoppingBoard({
         next.delete(suggestion.itemId);
         return next;
       });
-      toast("Couldn't save that. Try again.");
+      toast(t("shop.saveFailed"));
     }
   }
 
@@ -121,7 +123,7 @@ export default function ShoppingBoard({
       await updateListEntry(fd);
     } catch {
       setEntries((rows) => rows.map((r) => (r.id === row.id ? row : r)));
-      toast("Couldn't update. Try again.");
+      toast(t("shop.updateFailed"));
     }
   }
 
@@ -132,10 +134,10 @@ export default function ShoppingBoard({
     setEntries([]);
     try {
       await clearBasket(fd);
-      toast("Your basket is empty and ready for next time.");
+      toast(t("shop.basketEmptied"));
       router.refresh();
     } catch {
-      toast("Couldn't clear. Try again.");
+      toast(t("shop.clearFailed"));
       router.refresh();
     }
   }
@@ -165,7 +167,7 @@ export default function ShoppingBoard({
         ];
       });
       setDraft("");
-      toast("Added to your little shopping list!");
+      toast(t("shop.added"));
       router.refresh();
     } finally {
       setAdding(false);
@@ -185,7 +187,7 @@ export default function ShoppingBoard({
       router.refresh();
     } catch {
       setEntries((rows) => rows.map((r) => (r.id === row.id ? { ...r, bought: !boughtNow } : r)));
-      toast("Couldn't update. Try again.");
+      toast(t("shop.updateFailed"));
     }
   }
 
@@ -197,10 +199,10 @@ export default function ShoppingBoard({
     setEntries((rows) => rows.filter((r) => r.id !== row.id));
     try {
       await removeListEntry(fd);
-      toast("Removed from your shopping list.");
+      toast(t("shop.removed"));
       router.refresh();
     } catch {
-      toast("Couldn't remove. Try again.");
+      toast(t("shop.removeFailed"));
       router.refresh();
     }
   }
@@ -219,10 +221,10 @@ export default function ShoppingBoard({
     setPromptFor(null);
     try {
       await buyListEntry(fd);
-      toast(`${row.name} added to the ${location}.`);
+      toast(t("shop.addedTo", { name: row.name, spot: t(`common.${location as "fridge"}`).toLowerCase() }));
       router.refresh();
     } catch {
-      toast("Couldn't add to the kitchen. Try again.");
+      toast(t("shop.kitchenFailed"));
       router.refresh();
     }
   }
@@ -233,10 +235,10 @@ export default function ShoppingBoard({
     setEntries((rows) => rows.filter((r) => !r.bought));
     try {
       await clearBought(fd);
-      toast("The ticked-off things have been cleared.");
+      toast(t("shop.tickedCleared"));
       router.refresh();
     } catch {
-      toast("Couldn't clear. Try again.");
+      toast(t("shop.clearFailed"));
       router.refresh();
     }
   }
@@ -247,8 +249,8 @@ export default function ShoppingBoard({
       <section className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">Your market basket</p>
-            <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">What are we picking up?</h2>
+            <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">{t("shop.basketEyebrow")}</p>
+            <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">{t("shop.basketTitle")}</h2>
           </div>
           <span className="grid h-[43px] w-[43px] shrink-0 place-items-center rounded-[14px] bg-[#faeee0] text-[#ae805a]">
             <Icon name="BASKET" size={21} />
@@ -259,7 +261,7 @@ export default function ShoppingBoard({
         {visibleSuggestions.length > 0 && (
           <div className="mt-4 rounded-xl border border-[#f1dfb8] bg-[#fdf6e6] p-3 dark:border-[#4a3a22] dark:bg-[#2f2618]">
             <p className="flex items-center gap-1.5 text-xs font-extrabold text-[#a37c2e] dark:text-[#e2b968]">
-              <Icon name="SPARKLES" size={14} /> Miso noticed these are running low
+              <Icon name="SPARKLES" size={14} /> {t("shop.noticed")}
             </p>
             <ul className="mt-2 grid gap-2">
               {visibleSuggestions.slice(0, 6).map((suggestion) => (
@@ -267,15 +269,15 @@ export default function ShoppingBoard({
                   <p className="text-sm text-cocoa">
                     {suggestion.level === "out" ? (
                       <>
-                        You&apos;re out of <strong>{suggestion.name}</strong>.
+                        {t("shop.outOf")} <strong>{suggestion.name}</strong>.
                       </>
                     ) : (
                       <>
-                        Your <strong>{suggestion.name}</strong> is running low ({suggestion.quantity}
-                        {suggestion.unit ? ` ${suggestion.unit}` : ""} left).
+                        {t("shop.your")} <strong>{suggestion.name}</strong>{" "}
+                        {t("shop.runningLow", { qty: `${suggestion.quantity}${suggestion.unit ? ` ${suggestion.unit}` : ""}` })}
                       </>
                     )}{" "}
-                    Would you like to buy it again?
+                    {t("shop.buyAgain")}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <button
@@ -283,21 +285,21 @@ export default function ShoppingBoard({
                       onClick={() => suggestionAction(suggestion, "add")}
                       className="min-h-8 rounded-lg bg-green-600 px-3 text-xs font-extrabold text-white transition hover:bg-green-700"
                     >
-                      Add to basket
+                      {t("shop.addToBasket")}
                     </button>
                     <button
                       type="button"
                       onClick={() => suggestionAction(suggestion, "snoozed")}
                       className="min-h-8 rounded-lg border border-line-warm bg-paper px-3 text-xs font-bold text-cocoa-soft hover:bg-zinc-50 dark:hover:bg-[#3d2e24]"
                     >
-                      Not now
+                      {t("shop.notNow")}
                     </button>
                     <button
                       type="button"
                       onClick={() => suggestionAction(suggestion, "never")}
                       className="min-h-8 rounded-lg px-2 text-xs font-bold text-zinc-500 hover:text-[#b65f50]"
                     >
-                      Don&apos;t buy again
+                      {t("shop.dontBuy")}
                     </button>
                   </div>
                 </li>
@@ -314,12 +316,12 @@ export default function ShoppingBoard({
           <span className="pl-1.5 text-cocoa-soft">
             <Icon name="PLUS" size={17} />
           </span>
-          <span className="sr-only">Add something to your list</span>
+          <span className="sr-only">{t("common.addToList")}</span>
           <input
             ref={inputRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder="Add something to your list…"
+            placeholder={t("shop.addPlaceholder")}
             className="min-w-0 flex-1 bg-transparent text-sm text-cocoa outline-none placeholder:text-zinc-400"
           />
           <button
@@ -327,18 +329,18 @@ export default function ShoppingBoard({
             disabled={adding || !draft.trim()}
             className="min-h-8 rounded-lg bg-green-600 px-3 text-xs font-extrabold text-white transition hover:bg-green-700 disabled:opacity-60"
           >
-            {adding ? "Adding…" : "Add item"}
+            {adding ? t("shop.adding") : t("shop.addItem")}
           </button>
         </form>
 
         {/* Progress row */}
         <div className="flex items-center justify-between border-b border-zinc-100 px-0.5 dark:border-[#3d2e24] py-2.5 text-xs font-bold text-zinc-500">
           <span>
-            {toBuy.length} {toBuy.length === 1 ? "thing" : "things"} to pick up · {bought.length} ticked off
+            {toBuy.length === 1 ? t("shop.progressOne", { done: bought.length }) : t("shop.progress", { n: toBuy.length, done: bought.length })}
           </span>
           {bought.length > 0 && (
             <button type="button" onClick={clearTicked} className="text-[0.6875rem] font-extrabold text-terracotta hover:underline">
-              Clear ticked items
+              {t("shop.clearTicked")}
             </button>
           )}
         </div>
@@ -346,9 +348,9 @@ export default function ShoppingBoard({
         {/* Rows */}
         {entries.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-zinc-300 p-6 text-center">
-            <Image src="/showcase/miso-app-icon.jpg" alt="Miso the kitchen cat" width={72} height={72} className="h-[72px] w-[72px] rounded-[20px] object-cover" />
-            <h3 className="mt-1 font-heading text-base font-bold text-cocoa">Your basket is all clear.</h3>
-            <p className="text-sm text-zinc-500">Add something you need for your next little kitchen adventure.</p>
+            <Image src="/showcase/miso-app-icon.jpg" alt={t("kitchen.misoAlt")} width={72} height={72} className="h-[72px] w-[72px] rounded-[20px] object-cover" />
+            <h3 className="mt-1 font-heading text-base font-bold text-cocoa">{t("shop.allClear")}</h3>
+            <p className="text-sm text-zinc-500">{t("shop.allClearText")}</p>
           </div>
         ) : (
           <div className="grid">
@@ -368,7 +370,7 @@ export default function ShoppingBoard({
         {/* Buy spot picker */}
         {promptFor && (
           <div className="mt-3 rounded-xl border border-line-warm bg-paper-2 p-3">
-            <p className="text-xs font-bold text-cocoa">Where does “{promptFor.name}” go?</p>
+            <p className="text-xs font-bold text-cocoa">{t("shop.whereGoes", { name: promptFor.name })}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {(["fridge", "freezer", "pantry"] as const).map((spot) => (
                 <button
@@ -378,7 +380,7 @@ export default function ShoppingBoard({
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold capitalize transition hover:brightness-95 ${SPOT_TONES[spot]}`}
                 >
                   <Icon name={spot === "fridge" ? "FRIDGE" : spot === "freezer" ? "SNOW" : "PANTRY"} size={13} />
-                  {spot}
+                  {t(`common.${spot}`)}
                 </button>
               ))}
             </div>
@@ -388,30 +390,30 @@ export default function ShoppingBoard({
         {entries.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fbf5ec] px-3 py-2.5 dark:bg-[#2f231b]">
             <div>
-              <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">Estimated total</p>
+              <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">{t("shop.estimate")}</p>
               <p className="font-heading text-lg font-bold text-cocoa">{formatRM(estimate.total)}</p>
               {estimate.unpriced > 0 && (
                 <p className="text-[0.6875rem] text-zinc-500">
-                  {estimate.unpriced} {estimate.unpriced === 1 ? "item has" : "items have"} no price yet
+                  {estimate.unpriced === 1 ? t("shop.unpricedOne") : t("shop.unpriced", { n: estimate.unpriced })}
                 </p>
               )}
             </div>
             {confirmClear ? (
               <span className="flex items-center gap-2">
-                <span className="text-xs font-bold text-cocoa">Empty the whole basket?</span>
+                <span className="text-xs font-bold text-cocoa">{t("shop.emptyAll")}</span>
                 <button
                   type="button"
                   onClick={clearAll}
                   className="min-h-8 rounded-lg bg-[#b65f50] px-3 text-xs font-extrabold text-white hover:brightness-95"
                 >
-                  Clear
+                  {t("shop.clear")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
                   className="min-h-8 rounded-lg px-2 text-xs font-bold text-zinc-500 hover:text-cocoa"
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </button>
               </span>
             ) : (
@@ -420,7 +422,7 @@ export default function ShoppingBoard({
                 onClick={() => setConfirmClear(true)}
                 className="min-h-8 rounded-lg border border-line-warm bg-paper px-3 text-xs font-extrabold text-cocoa-soft hover:bg-zinc-50 dark:hover:bg-[#3d2e24]"
               >
-                Clear basket
+                {t("shop.clearBasket")}
               </button>
             )}
           </div>
@@ -433,17 +435,17 @@ export default function ShoppingBoard({
         <div className="relative overflow-hidden rounded-[18px] border border-[#efddca] bg-[#f5e6d7] p-5 text-center dark:border-zinc-200 dark:bg-zinc-100">
           <Image
             src="/showcase/miso-app-icon.jpg"
-            alt="Miso the kitchen cat"
+            alt={t("kitchen.misoAlt")}
             width={92}
             height={92}
             className="mx-auto h-[92px] w-[92px] rotate-[-4deg] rounded-[22px] border-4 border-[#fff7eb] object-cover dark:border-zinc-200"
           />
-          <p className="font-accent mt-1 text-[0.9375rem] text-[#bc835e] dark:text-caramel">Don&apos;t forget…</p>
+          <p className="font-accent mt-1 text-[0.9375rem] text-[#bc835e] dark:text-caramel">{t("shop.dontForget")}</p>
           <h3 className="mt-1.5 font-heading text-lg font-bold leading-tight text-cocoa">
-            A little list makes a lovely shop.
+            {t("shop.lovelyShop")}
           </h3>
           <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-            When a kitchen favourite runs low, pop it here. You can also add missing ingredients straight from a recipe.
+            {t("shop.lovelyShopText")}
           </p>
           <p aria-hidden="true" className="mt-3 text-[1.0625rem] text-[#b98661] dark:text-cocoa-soft">
             ✿　♡　✦
@@ -454,9 +456,9 @@ export default function ShoppingBoard({
             <Icon name="SPARKLES" size={19} />
           </span>
           <div>
-            <strong className="font-heading text-[0.8125rem] font-bold">A little tip</strong>
+            <strong className="font-heading text-[0.8125rem] font-bold">{t("shop.tip")}</strong>
             <p className="mt-1 text-xs leading-relaxed text-sky-700">
-              Have a peek at your pantry before heading out. You might already have what you need.
+              {t("shop.tipText")}
             </p>
           </div>
         </div>
@@ -481,6 +483,7 @@ function BasketRow({
   onSave: (changes: { quantity?: number; price?: number | null }) => void;
 }) {
   const [priceDraft, setPriceDraft] = useState(row.price == null ? "" : String(row.price));
+  const t = useT();
   const step = row.quantity < 1 ? 0.25 : 1;
 
   function commitPrice() {
@@ -502,7 +505,7 @@ function BasketRow({
         <button
           type="button"
           onClick={onToggle}
-          aria-label={`Mark ${row.name} ${row.bought ? "not purchased" : "purchased"}`}
+          aria-label={row.bought ? t("shop.unmarkAria", { name: row.name }) : t("shop.markAria", { name: row.name })}
           className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-[1.5px] ${
             row.bought ? "border-sage bg-sage text-white" : "border-[#d9c7b3] bg-paper"
           }`}
@@ -514,7 +517,7 @@ function BasketRow({
             {row.name}
           </span>
           <small className="block truncate text-[0.625rem] text-zinc-400">
-            {row.item_id ? "Restocks your kitchen when ticked" : row.added_by ? `Added by ${row.added_by}` : ""}
+            {row.item_id ? t("shop.restocks") : row.added_by ? t("shop.addedBy", { name: row.added_by }) : ""}
           </small>
         </span>
         {!row.bought && !row.item_id && (
@@ -523,13 +526,13 @@ function BasketRow({
             onClick={onBuy}
             className="rounded-lg bg-sage-pale px-2 py-1 text-xs font-bold text-sky-700 hover:brightness-95"
           >
-            Buy
+            {t("shop.buy")}
           </button>
         )}
         <button
           type="button"
           onClick={onRemove}
-          aria-label={`Remove ${row.name}`}
+          aria-label={t("shop.removeAria", { name: row.name })}
           className="grid h-7 w-7 place-items-center rounded-md text-zinc-400 hover:bg-[#f8e7e2] hover:text-[#b65f50] dark:hover:bg-[#3d2620]"
         >
           <Icon name="TRASH" size={13} />
@@ -542,7 +545,7 @@ function BasketRow({
               type="button"
               onClick={() => onSave({ quantity: Math.round((row.quantity - step) * 100) / 100 })}
               disabled={row.quantity - step <= 0}
-              aria-label={`Less ${row.name}`}
+              aria-label={t("shop.lessAria", { name: row.name })}
               className="grid h-7 w-7 place-items-center text-zinc-500 disabled:opacity-40"
             >
               <Icon name="MINUS" size={12} />
@@ -554,7 +557,7 @@ function BasketRow({
             <button
               type="button"
               onClick={() => onSave({ quantity: Math.round((row.quantity + step) * 100) / 100 })}
-              aria-label={`More ${row.name}`}
+              aria-label={t("shop.moreAria", { name: row.name })}
               className="grid h-7 w-7 place-items-center text-zinc-500"
             >
               <Icon name="PLUS" size={12} />
@@ -570,11 +573,11 @@ function BasketRow({
                 if (event.key === "Enter") (event.target as HTMLInputElement).blur();
               }}
               inputMode="decimal"
-              placeholder="price"
-              aria-label={`Price per unit for ${row.name} (RM)`}
+              placeholder={t("shop.pricePlaceholder")}
+              aria-label={t("shop.priceAria", { name: row.name })}
               className="w-14 bg-transparent font-bold text-cocoa outline-none placeholder:font-normal placeholder:text-zinc-400"
             />
-            <span className="text-[0.625rem]">each</span>
+            <span className="text-[0.625rem]">{t("shop.each")}</span>
           </label>
           {lineTotal != null && (
             <span className="ml-auto text-xs font-extrabold text-cocoa">{formatRM(lineTotal)}</span>

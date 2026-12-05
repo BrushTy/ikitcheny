@@ -8,6 +8,8 @@ import { Icon } from "@/components/icons";
 import { useEscapeClose } from "@/components/useEscapeClose";
 import { NavPendingMarker } from "@/components/TopProgress";
 import ThemeToggle from "@/components/ThemeToggle";
+import LanguageToggle from "@/components/LanguageToggle";
+import { useT } from "@/i18n/client";
 
 /** Showcase-style phone bottom nav (<760px): Home, Kitchen, Recipes,
  * Shopping, More. "More" opens a bottom sheet in two clear parts:
@@ -28,6 +30,7 @@ export function HouseBottomNav({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const t = useT();
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -45,18 +48,18 @@ export function HouseBottomNav({
     exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
   const tabs = [
-    { href: `/h/${code}`, label: "Home", icon: "HOME" as const, exact: true },
-    { href: `/h/${code}/kitchen`, label: "Kitchen", icon: "FRIDGE" as const },
-    { href: `/h/${code}/recipes`, label: "Recipes", icon: "COOK" as const },
-    { href: `/h/${code}/shopping`, label: "List", icon: "BASKET" as const },
+    { href: `/h/${code}`, label: t("nav.home"), icon: "HOME" as const, exact: true },
+    { href: `/h/${code}/kitchen`, label: t("nav.kitchenShort"), icon: "FRIDGE" as const },
+    { href: `/h/${code}/recipes`, label: t("nav.recipesShort"), icon: "COOK" as const },
+    { href: `/h/${code}/shopping`, label: t("nav.shoppingShort"), icon: "BASKET" as const },
   ];
 
   const moreItems = [
-    { href: `/h/${code}/spending`, label: "Spending", icon: "WALLET" as const },
-    { href: `/h/${code}/favourites`, label: "Favourite recipes", icon: "HEART" as const },
-    { href: `/h/${code}/routine`, label: "Kitchen routine", icon: "CHECKLIST" as const },
-    { href: `/h/${code}/members`, label: "Members", icon: "USERS" as const },
-    ...(isOwner ? [{ href: `/h/${code}/settings`, label: "House settings", icon: "SETTINGS" as const }] : []),
+    { href: `/h/${code}/spending`, label: t("nav.spending"), icon: "WALLET" as const },
+    { href: `/h/${code}/favourites`, label: t("nav.favourites"), icon: "HEART" as const },
+    { href: `/h/${code}/routine`, label: t("nav.routine"), icon: "CHECKLIST" as const },
+    { href: `/h/${code}/members`, label: t("nav.members"), icon: "USERS" as const },
+    ...(isOwner ? [{ href: `/h/${code}/settings`, label: t("nav.houseSettings"), icon: "SETTINGS" as const }] : []),
   ];
 
   return (
@@ -72,12 +75,12 @@ export function HouseBottomNav({
       {sheetOpen && (
         <div
           role="dialog"
-          aria-label="More options"
+          aria-label={t("nav.moreOptions")}
           ref={sheetRef}
           className="fixed inset-x-0 bottom-0 z-[56] rounded-t-3xl border-t border-line-warm bg-paper px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-4 shadow-[0_-10px_40px_rgba(69,45,30,0.18)] lg:hidden"
         >
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-zinc-200" aria-hidden="true" />
-          <p className="px-1 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">This house</p>
+          <p className="px-1 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">{t("nav.thisHouse")}</p>
           <p className="truncate px-1 pb-1.5 font-heading text-lg font-bold text-cocoa">{houseName}</p>
           <div className="grid">
             {moreItems.map((item) => (
@@ -95,7 +98,7 @@ export function HouseBottomNav({
             ))}
           </div>
           <p className="mt-2 border-t border-zinc-200 px-1 pb-1 pt-3 text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
-            Your account
+            {t("nav.yourAccount")}
           </p>
           <div className="grid">
             {signedIn ? (
@@ -105,14 +108,14 @@ export function HouseBottomNav({
                   onClick={() => setSheetOpen(false)}
                   className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-cocoa-soft hover:bg-cream"
                 >
-                  <Icon name="HOME" size={18} /> Your houses
+                  <Icon name="HOME" size={18} /> {t("nav.yourHouses")}
                 </Link>
                 <Link
                   href="/account"
                   onClick={() => setSheetOpen(false)}
                   className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-cocoa-soft hover:bg-cream"
                 >
-                  <Icon name="USER" size={18} /> Account settings
+                  <Icon name="USER" size={18} /> {t("nav.accountSettings")}
                 </Link>
               </>
             ) : (
@@ -121,17 +124,18 @@ export function HouseBottomNav({
                 onClick={() => setSheetOpen(false)}
                 className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-bold text-terracotta hover:bg-cream"
               >
-                <Icon name="USER" size={18} /> Sign in
+                <Icon name="USER" size={18} /> {t("common.signIn")}
               </Link>
             )}
             <ThemeToggle variant="row" />
+            <LanguageToggle />
             {signedIn && (
               <button
                 type="button"
                 onClick={signOut}
                 className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-cocoa-soft hover:bg-cream"
               >
-                <Icon name="LOGOUT" size={18} /> Sign out
+                <Icon name="LOGOUT" size={18} /> {t("common.signOut")}
               </button>
             )}
           </div>
@@ -139,7 +143,7 @@ export function HouseBottomNav({
       )}
       <nav
         style={{ viewTransitionName: "house-bottomnav" }}
-        aria-label="House navigation"
+        aria-label={t("nav.houseNavShort")}
         className="fixed inset-x-0 bottom-0 z-[45] flex justify-around border-t border-zinc-200 bg-paper px-1 pb-[calc(5px+env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
       >
         {tabs.map((tab) => {
@@ -191,7 +195,7 @@ export function HouseBottomNav({
               >
                 <Icon name="USER" size={18} />
               </span>
-              <small className="text-[0.5625rem] font-extrabold">More</small>
+              <small className="text-[0.5625rem] font-extrabold">{t("nav.more")}</small>
               <span
                 aria-hidden="true"
                 className={`h-1 w-1 rounded-full bg-terracotta transition-opacity ${moreActive ? "opacity-100" : "opacity-0"}`}

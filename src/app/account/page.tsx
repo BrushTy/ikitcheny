@@ -11,6 +11,8 @@ import { Icon } from "@/components/icons";
 import SettingsCard from "@/features/account/components/SettingsCard";
 import SettingsTabs from "@/features/account/components/SettingsTabs";
 import AppHeader from "@/components/AppHeader";
+import LanguageCard from "@/features/account/components/LanguageCard";
+import { useT } from "@/i18n/client";
 
 /** Settings (the /account route): Account (info + password), Appearance
  * (theme & text size) and Kitchen (recipes & default expiry) as tabs at the
@@ -20,6 +22,7 @@ export default function SettingsPage() {
   const [email, setEmail] = useState<string | null>(null);
   const [provider, setProvider] = useState<"google" | "password" | null>(null);
   const [name, setName] = useState("");
+  const t = useT();
 
   useEffect(() => {
     const supabase = createAuthClient();
@@ -37,12 +40,12 @@ export default function SettingsPage() {
   if (email === null) return null; // session still loading
 
   const accountCard = (
-    <SettingsCard icon="USER" title="Account">
+    <SettingsCard icon="USER" title={t("settings.tab.account")}>
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium">Email</p>
+        <p className="text-sm font-medium">{t("settings.email")}</p>
         <p className="text-sm text-zinc-600 dark:text-zinc-300">{email}</p>
         <p className="text-xs text-zinc-500">
-          Signs in with {provider === "google" ? "Google" : "Email and password"}.
+          {t("settings.signsInWith", { method: provider === "google" ? "Google" : t("settings.method.password") })}
         </p>
       </div>
 
@@ -57,7 +60,7 @@ export default function SettingsPage() {
       )}
 
       <Link href="/" className="text-center text-sm font-semibold text-zinc-500 underline">
-        Back to your kitchens
+        {t("settings.backToKitchens")}
       </Link>
     </SettingsCard>
   );
@@ -69,17 +72,28 @@ export default function SettingsPage() {
         <header>
           <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             <Icon name="SETTINGS" size={13} className="text-terracotta" />
-            Make it yours
+            {t("settings.eyebrow")}
           </p>
-          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Settings</h1>
-          <p className="mt-1 text-sm text-zinc-500">Your account, how the app looks, and how it cooks.</p>
+          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">{t("settings.title")}</h1>
+          <p className="mt-1 text-sm text-zinc-500">{t("settings.subtitle")}</p>
         </header>
 
         <SettingsTabs
           tabs={[
-            { id: "account", label: "Account", hint: "Name, email and password", icon: "USER", content: accountCard },
-            { id: "appearance", label: "Appearance", hint: "Theme and text size", icon: "SPARKLES", content: <AppearanceCard /> },
-            { id: "kitchen", label: "Kitchen", hint: "Recipes and default expiry", icon: "COOK", content: <KitchenPrefsCard /> },
+            { id: "account", label: t("settings.tab.account"), hint: t("settings.tab.account.hint"), icon: "USER", content: accountCard },
+            {
+              id: "appearance",
+              label: t("settings.tab.appearance"),
+              hint: t("settings.tab.appearance.hint"),
+              icon: "SPARKLES",
+              content: (
+                <div className="flex flex-col gap-5">
+                  <LanguageCard />
+                  <AppearanceCard />
+                </div>
+              ),
+            },
+            { id: "kitchen", label: t("settings.tab.kitchen"), hint: t("settings.tab.kitchen.hint"), icon: "COOK", content: <KitchenPrefsCard /> },
           ]}
         />
       </main>

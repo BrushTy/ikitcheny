@@ -9,6 +9,8 @@ import { checkIsAdmin } from "@/features/admin/actions";
 import { Icon } from "@/components/icons";
 import ThemeToggle from "@/components/ThemeToggle";
 import { NavPendingMarker } from "@/components/TopProgress";
+import LanguageToggle from "@/components/LanguageToggle";
+import { useT } from "@/i18n/client";
 
 /** isMember: owner or member of this house (false for guests and signed-in
  * people who haven't joined yet). */
@@ -21,6 +23,7 @@ export type SidebarHouse = { code: string; name: string; isOwner: boolean; isMem
 export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const pathname = usePathname();
   const router = useRouter();
+  const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuOpenRef = useRef(false);
   // Desktop rail: collapsed to icons until hover/focus-within expands it as
@@ -132,28 +135,28 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
 
   const links: { section: string; items: { href: string; label: string; icon: Parameters<typeof Icon>[0]["name"]; exact?: boolean }[] }[] = [
     {
-      section: "YOUR KITCHEN",
+      section: t("nav.section.kitchen"),
       items: [
-        { href: `/h/${house.code}`, label: "Home", icon: "HOME", exact: true },
-        { href: `/h/${house.code}/kitchen`, label: "My kitchen", icon: "FRIDGE" },
-        { href: `/h/${house.code}/recipes`, label: "Discover recipes", icon: "COOK" },
-        { href: `/h/${house.code}/shopping`, label: "Shopping list", icon: "BASKET" },
-        { href: `/h/${house.code}/spending`, label: "Spending", icon: "WALLET" },
+        { href: `/h/${house.code}`, label: t("nav.home"), icon: "HOME", exact: true },
+        { href: `/h/${house.code}/kitchen`, label: t("nav.kitchen"), icon: "FRIDGE" },
+        { href: `/h/${house.code}/recipes`, label: t("nav.recipes"), icon: "COOK" },
+        { href: `/h/${house.code}/shopping`, label: t("nav.shopping"), icon: "BASKET" },
+        { href: `/h/${house.code}/spending`, label: t("nav.spending"), icon: "WALLET" },
       ],
     },
     {
-      section: "YOUR COLLECTION",
+      section: t("nav.section.collection"),
       items: [
-        { href: `/h/${house.code}/favourites`, label: "Favourite recipes", icon: "HEART" },
-        { href: `/h/${house.code}/routine`, label: "Kitchen routine", icon: "CHECKLIST" },
+        { href: `/h/${house.code}/favourites`, label: t("nav.favourites"), icon: "HEART" },
+        { href: `/h/${house.code}/routine`, label: t("nav.routine"), icon: "CHECKLIST" },
       ],
     },
     {
-      section: "YOUR HOUSE",
+      section: t("nav.section.house"),
       items: [
-        { href: `/h/${house.code}/members`, label: "Members", icon: "USERS" },
+        { href: `/h/${house.code}/members`, label: t("nav.members"), icon: "USERS" },
         ...(house.isOwner
-          ? [{ href: `/h/${house.code}/settings`, label: "House settings", icon: "SETTINGS" }]
+          ? [{ href: `/h/${house.code}/settings`, label: t("nav.houseSettings"), icon: "SETTINGS" }]
           : []),
       ],
     },
@@ -167,7 +170,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
   const fade = `transition-opacity duration-100 ${expanded ? "opacity-100" : "opacity-0"}`;
 
   const nav = (
-    <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-label={`House navigation for ${house.name}`}>
+    <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto" aria-label={t("nav.houseNav", { name: house.name })}>
       {links.map((group) => (
         <div key={group.section}>
           {/* Section title and the rail's thin divider share one 30px box and
@@ -193,7 +196,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
                 href={link.href}
                 onClick={collapseAfterClick}
                 aria-current={isActive(link.href, link.exact) ? "page" : undefined}
-                data-tour={link.label === "Members" ? "invite" : undefined}
+                data-tour={link.href.endsWith("/members") ? "invite" : undefined}
                 title={link.label}
                 className={`group relative flex h-9 items-center gap-3 overflow-hidden rounded-xl px-3 text-sm font-bold transition ${
                   full ? "" : "justify-center px-0"
@@ -229,7 +232,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         onClick={() => setMenuOpen((value) => !value)}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
-        title={full ? undefined : (user ?? "Guest")}
+        title={full ? undefined : (user ?? t("common.guest"))}
         className={`flex w-full items-center gap-2.5 rounded-xl py-2 text-left transition hover:bg-zinc-50 ${
           full ? "px-[5px]" : "justify-center px-0"
         }`}
@@ -238,9 +241,9 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           <Icon name="USER" size={16} />
         </span>
         <span className={`${full ? "min-w-0 flex-1" : "sr-only"} ${fade}`}>
-          <strong className="block truncate text-xs">{user ?? "Guest"}</strong>
+          <strong className="block truncate text-xs">{user ?? t("common.guest")}</strong>
           <small className="mt-0.5 block truncate text-[0.625rem] text-zinc-500">
-            {user ? (house.isOwner ? "Owner" : house.isMember ? "Member" : "Not a member yet") : "Not signed in"}
+            {user ? (house.isOwner ? t("nav.owner") : house.isMember ? t("nav.member") : t("nav.notMemberYet")) : t("nav.notSignedIn")}
           </small>
         </span>
         {full && (
@@ -252,7 +255,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       {menuOpen && (
         <div
           role="menu"
-          aria-label="Account menu"
+          aria-label={t("nav.accountMenu")}
           className="absolute bottom-full left-0 right-0 z-10 mb-2 rounded-2xl border border-line-warm bg-paper p-2 shadow-[0_25px_100px_rgba(69,45,30,0.24)] dark:border-zinc-200 dark:bg-zinc-100"
         >
           <Link
@@ -261,7 +264,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
             onClick={() => setMenuOpen(false)}
             className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
           >
-            <Icon name="HOME" size={16} /> All my houses
+            <Icon name="HOME" size={16} /> {t("nav.allHouses")}
           </Link>
           <Link
             href="/account"
@@ -269,7 +272,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
             onClick={() => setMenuOpen(false)}
             className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
           >
-            <Icon name="SETTINGS" size={16} /> Settings
+            <Icon name="SETTINGS" size={16} /> {t("nav.settings")}
           </Link>
           {admin && (
             <Link
@@ -278,10 +281,11 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
             >
-              <Icon name="CHECKLIST" size={16} /> Admin
+              <Icon name="CHECKLIST" size={16} /> {t("nav.admin")}
             </Link>
           )}
           <ThemeToggle variant="row" />
+          <LanguageToggle />
           {user && (
             <button
               type="button"
@@ -289,7 +293,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
               onClick={signOut}
               className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
             >
-              <Icon name="LOGOUT" size={16} /> Sign out
+              <Icon name="LOGOUT" size={16} /> {t("common.signOut")}
             </button>
           )}
         </div>
@@ -316,7 +320,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
             iKitcheny
           </strong>
           <small className="mt-1 block whitespace-nowrap text-[0.5rem] font-extrabold uppercase tracking-[0.14em] text-zinc-400">
-            Your happy little kitchen
+            {t("nav.tagline")}
           </small>
         </span>
       </Link>
@@ -324,14 +328,14 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
           labelled pill (open) and a circle (rail); the arrow never moves. */}
       <Link
         href="/"
-        title="All my houses"
-        aria-label="All my houses"
+        title={t("nav.allHouses")}
+        aria-label={t("nav.allHouses")}
         className={`mb-3 ml-[3px] inline-flex h-9 shrink-0 items-center gap-1.5 self-start overflow-hidden rounded-full border border-zinc-300 bg-white pl-[11px] text-xs font-semibold text-zinc-800 transition-[width,background-color,color] duration-200 hover:bg-zinc-100 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel motion-reduce:transition-none dark:text-zinc-800 ${
           expanded ? "w-[124px]" : "w-9"
         }`}
       >
         <span aria-hidden="true">←</span>
-        <span aria-hidden="true" className={`whitespace-nowrap ${fade}`}>All my houses</span>
+        <span aria-hidden="true" className={`whitespace-nowrap ${fade}`}>{t("nav.allHouses")}</span>
       </Link>
       {nav}
       {/* Miso's little note: only in the open sidebar. It fades out as soon as
@@ -340,20 +344,20 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       {full ? (
         <div
           className={`mt-3 flex h-[62px] min-w-[220px] shrink-0 animate-[vt-content-in_150ms_ease-out] items-center gap-2.5 overflow-hidden rounded-[15px] border border-zinc-200 bg-zinc-50 p-2.5 motion-reduce:animate-none ${fade}`}
-          title="Miso's little note"
+          title={t("nav.misoNote")}
         >
           <Image
             src="/showcase/miso-app-icon.jpg"
-            alt="Miso the kitchen cat"
+            alt={t("kitchen.misoAlt")}
             width={40}
             height={40}
             sizes="40px"
             className="h-10 w-10 max-w-none shrink-0 rounded-full object-cover"
           />
           <div className="min-w-0">
-            <strong className="block whitespace-nowrap font-heading text-[0.8125rem] font-bold text-cocoa">Miso&apos;s little note</strong>
+            <strong className="block whitespace-nowrap font-heading text-[0.8125rem] font-bold text-cocoa">{t("nav.misoNote")}</strong>
             <p className="mt-0.5 line-clamp-2 text-[0.625rem] leading-snug text-zinc-500">
-              Check what expires soon — let&apos;s cook it in time!
+              {t("nav.misoNoteText")}
             </p>
           </div>
         </div>
@@ -367,7 +371,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         aria-hidden={!full}
         className={`h-[22px] shrink-0 overflow-hidden whitespace-nowrap pt-2.5 text-center text-[0.5rem] leading-3 tracking-[0.06em] text-zinc-400 ${fade}`}
       >
-        A LITTLE KITCHEN MAGIC, EVERY DAY · <span className="font-extrabold tracking-[0.08em]">EST. 2026</span>
+        {t("nav.footerLine")}<span className="font-extrabold tracking-[0.08em]">{t("nav.est")}</span>
       </p>
     </div>
   );
@@ -389,7 +393,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
         onBlur={(event) => {
           if (!hovering.current && !event.currentTarget.contains(event.relatedTarget as Node)) scheduleCollapse();
         }}
-        aria-label={`House navigation for ${house.name}`}
+        aria-label={t("nav.houseNav", { name: house.name })}
         className={`fixed inset-y-0 left-0 hidden flex-col overflow-hidden border-r border-zinc-200 bg-paper pb-4 pt-6 transition-[width] duration-200 lg:flex dark:border-zinc-200 dark:bg-zinc-100 motion-reduce:transition-none ${
           expanded
             ? "z-50 w-[250px] px-[15px] shadow-[12px_0_38px_rgba(69,45,30,0.14)]"

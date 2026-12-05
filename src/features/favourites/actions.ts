@@ -7,6 +7,7 @@
 import { refresh } from "next/cache";
 import { db } from "@/database/client";
 import { requireHousehold, getHousehold } from "@/database/queries";
+import { getT } from "@/i18n/server";
 import { text } from "@/lib/formText";
 
 export type FavouriteIngredient = {
@@ -54,10 +55,10 @@ export async function saveFavourite(input: {
   addedBy?: string;
 }): Promise<{ ok: boolean; duplicate?: boolean }> {
   const household = await getHousehold(input.code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
+  if (!household) throw new Error((await getT())("err.household"));
 
   const name = input.name.trim().slice(0, 120);
-  if (!name) throw new Error("Give the meal a name.");
+  if (!name) throw new Error((await getT())("err.mealName"));
 
   const steps = Array.isArray(input.steps)
     ? input.steps.filter((s) => typeof s === "string" && s.trim().length > 0).map((s) => s.trim().slice(0, 300)).slice(0, 12)

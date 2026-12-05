@@ -1,0 +1,30 @@
+import type { Messages } from "./index";
+
+/** Errors server actions send back to the screen. */
+export default {
+  "err.nameSpaces": ["Give the item a name — spaces only don't count.", "Beri nama barang — ruang kosong sahaja tidak dikira."],
+  "err.itemName": ["Give the item a name.", "Beri nama barang."],
+  "err.badQty": ["Bad quantity change.", "Perubahan kuantiti tidak sah."],
+  "err.household": ["Household not found. Check your link.", "Rumah tidak dijumpai. Semak pautan anda."],
+  "err.unknownStatus": ["Unknown status.", "Status tidak diketahui."],
+  "err.qtyPositive": ["Quantity must be more than 0.", "Kuantiti mesti lebih daripada 0."],
+  "err.unknownChoice": ["Unknown choice.", "Pilihan tidak diketahui."],
+  "err.purchase": ["Purchase not found.", "Belian tidak dijumpai."],
+  "err.amount": ["Enter an amount like 12.50.", "Masukkan jumlah seperti 12.50."],
+  "err.signIn": ["Sign in to manage this house.", "Log masuk untuk mengurus rumah ini."],
+  "err.hasOwner": ["This house already has an owner.", "Rumah ini sudah ada pemilik."],
+  "err.ownerBeforeLeave": ["Make someone else an owner before you leave.", "Jadikan orang lain pemilik sebelum anda keluar."],
+  "err.mainOwnerDelete": ["Only the main owner can delete the house.", "Hanya pemilik utama boleh memadam rumah."],
+  "err.removeOthers": ["Remove the other members first, or make one of them an owner and leave.", "Buang ahli lain dahulu, atau jadikan salah seorang daripada mereka pemilik dan keluar."],
+  "err.mealName": ["Give the meal a name.", "Beri nama hidangan."],
+  "err.unknownDay": ["Unknown day.", "Hari tidak diketahui."],
+  "err.unknownMeal": ["Unknown meal.", "Hidangan tidak diketahui."],
+  "err.favNotHere": ["That favourite meal is not in this household.", "Hidangan kegemaran itu tiada dalam rumah ini."],
+  "err.unknownRole": ["Unknown role.", "Peranan tidak diketahui."],
+  "err.notMember": ["That person is not a member of this house.", "Orang itu bukan ahli rumah ini."],
+  "err.mainOwnerStay": ["The main owner can't be removed or demoted.", "Pemilik utama tidak boleh dibuang atau diturunkan."],
+  "err.oneOwner": ["A house needs at least one owner.", "Rumah perlu sekurang-kurangnya seorang pemilik."],
+  "err.useLeave": ["Use Leave to remove yourself from the house.", "Guna Tinggalkan untuk keluar dari rumah."],
+  "err.joinToEdit": ["Join this house to edit or delete items.", "Sertai rumah ini untuk sunting atau padam barang."],
+  "err.ownerOnly": ["Only the house owner can do this.", "Hanya pemilik rumah boleh buat ini."],
+} as const satisfies Messages;

@@ -32,9 +32,9 @@ export function monthKeyOf(iso: string): string {
 }
 
 /** "December 2026" / short: "Dec". */
-export function monthLabel(key: string, short = false): string {
+export function monthLabel(key: string, short = false, locale = "en-GB"): string {
   const [y, m] = key.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-GB", short ? { month: "short", timeZone: "UTC" } : { month: "long", year: "numeric", timeZone: "UTC" }).format(
+  return new Intl.DateTimeFormat(locale, short ? { month: "short", timeZone: "UTC" } : { month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(y, m - 1, 1)),
   );
 }

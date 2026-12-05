@@ -1,3 +1,7 @@
+import { makeT, type T } from "@/i18n/translate";
+
+const EN = makeT("en");
+
 /** Recipe & kitchen preference types and defaults — safe to import from
  * both client and server code (no server-only imports here). */
 
@@ -69,14 +73,14 @@ export function prefsPromptLine(prefs: KitchenPrefs): string {
 }
 
 /** Short human label for the UI note, e.g. "Halal, No beef, Mild". */
-export function prefsLabel(prefs: KitchenPrefs): string {
+export function prefsLabel(prefs: KitchenPrefs, t: T = EN): string {
   const parts: string[] = [];
-  if (prefs.diet.halal) parts.push("Halal");
-  if (prefs.diet.vegetarian) parts.push("Vegetarian");
-  if (prefs.diet.noBeef) parts.push("No beef");
-  if (prefs.diet.noSeafood) parts.push("No seafood");
-  if (prefs.diet.noNuts) parts.push("No nuts");
-  if (prefs.allergies.trim()) parts.push(`avoid ${prefs.allergies.trim()}`);
-  parts.push(prefs.spice === "pedas" ? "Pedas" : prefs.spice === "medium" ? "Medium" : "Mild");
+  if (prefs.diet.halal) parts.push(t("prefs.halal"));
+  if (prefs.diet.vegetarian) parts.push(t("prefs.vegetarian"));
+  if (prefs.diet.noBeef) parts.push(t("prefs.noBeef"));
+  if (prefs.diet.noSeafood) parts.push(t("prefs.noSeafood"));
+  if (prefs.diet.noNuts) parts.push(t("prefs.noNuts"));
+  if (prefs.allergies.trim()) parts.push(t("prefs.avoid", { what: prefs.allergies.trim() }));
+  parts.push(t(`prefs.${prefs.spice}`));
   return parts.join(", ");
 }

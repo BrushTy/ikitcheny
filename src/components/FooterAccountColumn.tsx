@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
+import { getT } from "@/i18n/server";
+import { FooterSignInLink } from "@/components/FooterJoinLink";
 import { getSignedInUser } from "@/database/auth-server";
 
 const linkClasses =
@@ -19,7 +21,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
  * must not be imported from client components. */
 export function FooterAccountColumn() {
   return (
-    <Suspense fallback={<FooterLink href="/login">Sign in</FooterLink>}>
+    <Suspense fallback={<FooterSignInLink className={linkClasses} />}>
       <AccountLinks />
     </Suspense>
   );
@@ -28,11 +30,12 @@ export function FooterAccountColumn() {
 async function AccountLinks() {
   await connection();
   const user = await getSignedInUser();
-  if (!user) return <FooterLink href="/login">Sign in</FooterLink>;
+  const t = await getT();
+  if (!user) return <FooterLink href="/login">{t("common.signIn")}</FooterLink>;
   return (
     <>
-      <FooterLink href="/account">Settings</FooterLink>
-      <FooterLink href="/">Your houses</FooterLink>
+      <FooterLink href="/account">{t("nav.settings")}</FooterLink>
+      <FooterLink href="/">{t("nav.yourHouses")}</FooterLink>
     </>
   );
 }

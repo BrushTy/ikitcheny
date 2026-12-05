@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/i18n/client";
 import { Icon, type IconName } from "@/components/icons";
 
 export type SettingsTab = {
@@ -17,6 +18,7 @@ export type SettingsTab = {
  * changes. The tab is kept in the URL hash (/account#appearance) so a
  * refresh or a shared link opens the same section. */
 export default function SettingsTabs({ tabs }: { tabs: SettingsTab[] }) {
+  const t = useT();
   const [active, setActive] = useState(tabs[0].id);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -58,7 +60,7 @@ export default function SettingsTabs({ tabs }: { tabs: SettingsTab[] }) {
     <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[210px_minmax(0,1fr)] lg:items-start lg:gap-8">
       <div
         role="tablist"
-        aria-label="Settings sections"
+        aria-label={t("common.settingsSections")}
         aria-orientation="vertical"
         onKeyDown={onKeyDown}
         // Phone: three equal-width pills (none cut off); desktop: a column.

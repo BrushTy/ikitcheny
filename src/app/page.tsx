@@ -8,6 +8,7 @@ import AppHeader from "@/components/AppHeader";
 import { PublicAppFooter } from "@/components/PublicAppFooter";
 import HomeActions, { HeroActions } from "@/components/HomeActions";
 import { getSignedInUser } from "@/database/auth-server";
+import { getT } from "@/i18n/server";
 import MisoTour from "@/features/onboarding/components/MisoTour";
 
 /** Accounts created from this moment get Miso's homepage tour (older
@@ -19,7 +20,8 @@ const TOUR_SINCE = new Date("2026-12-04T15:00:00Z");
  * sign-in prompt in place of the create form — house links still work for
  * them. The hero buttons dispatch window events that HomeActions (client)
  * listens for to scroll/focus/expand. */
-export default function Home({ searchParams }: PageProps<"/">) {
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const t = await getT();
   return (
     <>
       <AppHeader />
@@ -29,7 +31,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6 lg:justify-center">
             <Image
               src="/brand/ikitcheny-logo-512.png"
-              alt="iKitcheny logo: a happy ginger cat chef holding a tablet with a shopping basket in a cosy kitchen"
+              alt={t("landing.logoAlt")}
               width={240}
               height={240}
               priority
@@ -38,14 +40,13 @@ export default function Home({ searchParams }: PageProps<"/">) {
             />
             <div className="flex flex-col gap-4 lg:items-center lg:text-center">
               <h1 className="font-heading text-3xl font-semibold leading-tight lg:text-5xl lg:leading-tight">
-                Know what&apos;s in your shared kitchen.
+                {t("landing.title")}
               </h1>
               <p className="font-heading text-base font-medium text-green-700 lg:text-lg">
-                Your Personal Kitchen Companion in Your Pocket.
+                {t("landing.tagline")}
               </p>
               <p className="max-w-xl text-zinc-600 lg:text-lg">
-                iKitcheny is a shared fridge, freezer and pantry list for housemates. It warns before food expires and
-                uses AI to suggest recipes.
+                {t("landing.intro")}
               </p>
               <Suspense fallback={<HeroActionsFallback />}>
                 <HeroSection />
@@ -78,26 +79,26 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* 4. How it works */}
         <section id="how-it-works" aria-labelledby="how-title" className="flex flex-col gap-4">
           <h2 id="how-title" data-tour="how" className="flex items-center gap-2 self-start pr-2 font-heading text-xl font-semibold lg:text-2xl">
-            <Icon name="COOK" size={22} className="text-terracotta" /> How it works
+            <Icon name="COOK" size={22} className="text-terracotta" /> {t("landing.how")}
           </h2>
           <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
             <HowStep
               icon="HOME"
               step={1}
-              title="Create & share"
-              text="Create a house and share the private link with your housemates."
+              title={t("landing.step1")}
+              text={t("landing.step1Text")}
             />
             <HowStep
               icon="CAMERA"
               step={2}
-              title="Add groceries"
-              text="Add groceries by typing or snap a photo, and AI lists them with expiry dates."
+              title={t("landing.step2")}
+              text={t("landing.step2Text")}
             />
             <HowStep
               icon="CLOCK"
               step={3}
-              title="Cook in time"
-              text="Get reminded before food expires, and ask AI what to cook with it."
+              title={t("landing.step3")}
+              text={t("landing.step3Text")}
             />
           </ol>
         </section>
@@ -105,15 +106,17 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* 5. Features */}
         <section id="features" aria-labelledby="features-title" className="flex flex-col gap-4">
           <h2 id="features-title" className="flex items-center gap-2 font-heading text-xl font-semibold lg:text-2xl">
-            <Icon name="BASKET" size={22} className="text-terracotta" /> Features
+            <Icon name="BASKET" size={22} className="text-terracotta" /> {t("landing.features")}
           </h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-            <FeatureCard icon="FRIDGE" title="Shared inventory" text="One live list of everything in the fridge, freezer and pantry." />
-            <FeatureCard icon="CLOCK" title="Expiry alerts" text="See what expires today or tomorrow before it goes to waste." />
-            <FeatureCard icon="CAMERA" title="AI grocery scan" text="Photograph your groceries and AI adds them with expiry dates." />
-            <FeatureCard icon="COOK" title="Recipe ideas" text="Ask AI what to cook with what you already have." />
-            <FeatureCard icon="BASKET" title="Shopping list" text="Missing something? Add it to the shared shopping list." />
-            <FeatureCard icon="CALENDAR" title="Weekly meal plan" text="Plan favourite meals for each day of the week." />
+            <FeatureCard icon="FRIDGE" title={t("landing.f1")} text={t("landing.f1Text")} />
+            <FeatureCard icon="CLOCK" title={t("landing.f2")} text={t("landing.f2Text")} />
+            <FeatureCard icon="CAMERA" title={t("landing.f3")} text={t("landing.f3Text")} />
+            <FeatureCard icon="COOK" title={t("landing.f4")} text={t("landing.f4Text")} />
+            <FeatureCard icon="BASKET" title={t("landing.f5")} text={t("landing.f5Text")} />
+            <FeatureCard icon="CALENDAR" title={t("landing.f6")} text={t("landing.f6Text")} />
+            <FeatureCard icon="WALLET" title={t("landing.f7")} text={t("landing.f7Text")} />
+            <FeatureCard icon="SPARKLES" title={t("landing.f8")} text={t("landing.f8Text")} />
           </ul>
         </section>
 

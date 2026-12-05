@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
+import { useT } from "@/i18n/client";
 import { claimHousehold, joinHousehold } from "@/features/household/actions";
 
 /** Shown on house pages to anyone who isn't a member yet (e.g. after scanning
@@ -33,6 +34,7 @@ export default function JoinHouseCard({
 }) {
   const router = useRouter();
   const toast = useToast();
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,24 +49,24 @@ export default function JoinHouseCard({
       setError(result.error);
       return;
     }
-    toast(claim ? `${houseName} is yours now!` : `Welcome to ${houseName}!`);
+    toast(claim ? t("join.yours", { name: houseName }) : t("join.welcome", { name: houseName }));
     router.refresh();
   }
 
   // The house name gets its own big line (on a phone the top bar is small),
   // with a short line above saying what this card is about.
-  const eyebrow = claim ? "No owner yet" : signedIn ? "You're not part of this house yet" : "You're invited to join";
+  const eyebrow = claim ? t("join.noOwner") : signedIn ? t("join.notPart") : t("join.invited");
   const members =
-    memberCount === 0 ? "No members yet" : `${memberCount} member${memberCount === 1 ? "" : "s"}`;
+    memberCount === 0 ? t("join.noMembers") : memberCount === 1 ? t("join.oneMember") : t("join.members", { n: memberCount });
   const text = !signedIn
-    ? "You can look around and add items as a guest. Sign in and join to edit, delete and see who's in the house."
+    ? t("join.guestText")
     : claim
-      ? "Claim it to become the owner: manage members and reset the invite link."
-      : "Join to edit and delete items, plan meals and see who's in the house.";
+      ? t("join.claimText")
+      : t("join.joinText");
 
   return (
     <section
-      aria-label="Join this house"
+      aria-label={t("join.aria")}
       className="flex flex-col gap-3 rounded-[18px] border border-[#f0d9be] bg-[#fff4e6] p-4 shadow-sm sm:flex-row sm:items-center dark:border-[#3d2e24] dark:bg-[#2f231b]"
     >
       <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-peach-soft text-terracotta">
@@ -87,14 +89,14 @@ export default function JoinHouseCard({
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-caramel px-5 py-2.5 text-sm font-extrabold text-paper transition hover:brightness-95 active:scale-95 disabled:opacity-60"
         >
           <Icon name={claim ? "HOME" : "PLUS"} size={15} />
-          {busy ? (claim ? "Claiming…" : "Joining…") : claim ? "Claim this house" : "Join this house"}
+          {busy ? (claim ? t("join.claiming") : t("join.joining")) : claim ? t("join.claim") : t("join.join")}
         </button>
       ) : (
         <Link
           href={`/login?next=${encodeURIComponent(returnTo)}`}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-caramel px-5 py-2.5 text-sm font-extrabold text-paper transition hover:brightness-95 active:scale-95"
         >
-          <Icon name="USER" size={15} /> Sign in to join
+          <Icon name="USER" size={15} /> {t("join.signIn")}
         </Link>
       )}
     </section>

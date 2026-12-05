@@ -7,6 +7,9 @@ import { freshness, todayISO } from "@/lib/dates";
 import DiscoverRecipes from "@/features/ai/components/DiscoverRecipes";
 import { prefsLabel } from "@/lib/kitchenPrefs";
 import { getKitchenPrefs } from "@/lib/getKitchenPrefs";
+import { getLang } from "@/i18n/server";
+import { makeT, type T } from "@/i18n/translate";
+import { localeOf, type Lang } from "@/i18n/config";
 import { RecipesSkeleton } from "@/features/household/components/PageSkeletons";
 
 /** Discover recipes (showcase #page-recipes): hero banner, meal filters,
@@ -25,6 +28,8 @@ export default function RecipesPage({ params }: PageProps<"/h/[code]/recipes">) 
 async function Recipes({ code }: { code: string }) {
   const household = await getHousehold(code);
   if (!household) notFound();
+  const lang = await getLang();
+  const t = makeT(lang);
 
   // Out-of-stock items (quantity 0) stay listed in the kitchen but are not
   // food you can cook with.
@@ -42,7 +47,7 @@ async function Recipes({ code }: { code: string }) {
     id: entry.id,
     name: entry.recipe_name,
     by: entry.cooked_by,
-    when: cookedLabel(entry.cooked_at),
+    when: cookedLabel(entry.cooked_at, lang, t),
     steps: entry.steps,
     ingredients: entry.ingredients.map(({ name, quantity, unit }) => ({ name, quantity: Number(quantity) || 1, unit: unit ?? "" })),
   }));
@@ -52,18 +57,18 @@ async function Recipes({ code }: { code: string }) {
     <div className="flex flex-col gap-6">
       <header>
         <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
-          A little inspiration for your table
+          {t("recipes.eyebrow")}
         </p>
-        <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">What shall we cook?</h1>
+        <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">{t("recipes.title")}</h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Good things are growing in your kitchen. Let&apos;s make something of them.
+          {t("recipes.subtitle")}
         </p>
         <p className="mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-line-warm bg-white px-3 py-1 text-[0.6875rem] font-semibold text-zinc-500 shadow-sm dark:border-zinc-200 dark:bg-zinc-100">
           <Icon name="SPARKLES" size={12} className="text-terracotta" />
-          Using your preferences:{" "}
-          <span className="font-bold text-cocoa">{prefsLabel(prefs)}</span>
+          {t("recipes.usingPrefs")}{" "}
+          <span className="font-bold text-cocoa">{prefsLabel(prefs, t)}</span>
           <Link href="/account" className="font-bold text-terracotta underline underline-offset-2">
-            Settings
+            {t("recipes.settings")}
           </Link>
         </p>
       </header>
@@ -80,16 +85,16 @@ async function Recipes({ code }: { code: string }) {
 }
 
 /** "Today, 7:42 pm" / "Yesterday, 1:05 pm" / "Wed 2 Dec, 8:10 pm" in Malaysia time. */
-function cookedLabel(iso: string): string {
+function cookedLabel(iso: string, lang: Lang, t: T): string {
   const tz = "Asia/Kuala_Lumpur";
   const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(d);
   const date = new Date(iso);
-  const time = new Intl.DateTimeFormat("en-MY", { timeZone: tz, hour: "numeric", minute: "2-digit", hour12: true })
+  const time = new Intl.DateTimeFormat(lang === "ms" ? "ms-MY" : "en-MY", { timeZone: tz, hour: "numeric", minute: "2-digit", hour12: true })
     .format(date)
     .toLowerCase();
   const now = new Date();
-  if (day(date) === day(now)) return `Today, ${time}`;
-  if (day(date) === day(new Date(now.getTime() - 86400000))) return `Yesterday, ${time}`;
-  const label = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(date);
+  if (day(date) === day(now)) return t("recipes.today", { time });
+  if (day(date) === day(new Date(now.getTime() - 86400000))) return t("recipes.yesterday", { time });
+  const label = new Intl.DateTimeFormat(localeOf(lang), { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(date);
   return `${label.replace(",", "")}, ${time}`;
 }

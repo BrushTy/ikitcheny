@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { useT } from "@/i18n/client";
 
 /** Header actions for My kitchen: "Add new stock" (primary, sets ?add=1 —
  * the board opens the modal on mount and whenever the param appears) and
@@ -12,6 +13,7 @@ import { Icon } from "@/components/icons";
 export function OpenAddButton({ label }: { label: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const t = useT();
 
   function hrefWith(key: string): string {
     const params = new URLSearchParams(searchParams.toString());
@@ -25,7 +27,7 @@ export function OpenAddButton({ label }: { label: string }) {
         href={hrefWith("scan")}
         className="hidden items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-extrabold text-zinc-800 transition hover:bg-zinc-100 hover:text-terracotta lg:inline-flex dark:text-zinc-800"
       >
-        <Icon name="SCAN" size={15} /> Scan groceries
+        <Icon name="SCAN" size={15} /> {t("kitchen.scanGroceries")}
       </Link>
       <Link
         id="kitchen-add-trigger"

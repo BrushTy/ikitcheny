@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
 import { maskEmail } from "@/lib/maskEmail";
 import { checkIsAdmin } from "@/features/admin/actions";
+import { useT } from "@/i18n/client";
 import { STORAGE_KEY } from "@/features/household/components/YourHouses";
 
 type SessionUser = Awaited<ReturnType<ReturnType<typeof createAuthClient>["auth"]["getUser"]>>["data"]["user"];
@@ -26,6 +27,7 @@ function userFrom(user: NonNullable<SessionUser>): { label: string; email: strin
  * signed-in users a name button that opens a dropdown (name + masked email,
  * Settings, Sign out). Closes on outside click and Escape. */
 export default function AccountMenu() {
+  const t = useT();
   const router = useRouter();
   const [user, setUser] = useState<{ label: string; email: string } | null>(null);
   const [ready, setReady] = useState(false);
@@ -106,7 +108,7 @@ export default function AccountMenu() {
         href="/login"
         className="rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-green-800 active:scale-95"
       >
-        Sign in
+        {t("common.signIn")}
       </Link>
     );
   }
@@ -139,7 +141,7 @@ export default function AccountMenu() {
               onClick={() => setOpen(false)}
               className="block px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-700 dark:hover:bg-zinc-200"
             >
-              Admin
+              {t("nav.admin")}
             </Link>
           )}
           <Link
@@ -148,14 +150,14 @@ export default function AccountMenu() {
             onClick={() => setOpen(false)}
             className="block px-4 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-700 dark:hover:bg-zinc-200"
           >
-            Settings
+            {t("nav.settings")}
           </Link>
           <button
             role="menuitem"
             onClick={signOut}
             className="block w-full px-4 py-2.5 text-left text-sm font-medium text-red-700 hover:bg-zinc-100 dark:text-red-700 dark:hover:bg-zinc-200"
           >
-            Sign out
+            {t("common.signOut")}
           </button>
         </div>
       )}

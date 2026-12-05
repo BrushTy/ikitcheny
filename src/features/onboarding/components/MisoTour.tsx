@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { createAuthClient } from "@/database/auth-client";
 import { Icon } from "@/components/icons";
+import { useT } from "@/i18n/client";
 
 /** First-time welcome tours with Miso.
  * - "house": inside a house, the 4 things that matter most (add/scan
@@ -45,55 +46,57 @@ export default function MisoTour({
   force: boolean;
 }) {
   const { doneKey, metaKey } = VARIANTS[variant];
+  const t = useT();
+  const hello = firstName ? t("tour.hiName", { name: firstName }) : t("tour.hi");
   const DONE_KEY = `${doneKey}:${userId || "guest"}`;
   const homeSteps: Step[] = [
     {
       target: null,
-      title: firstName ? `Hi ${firstName}, I'm Miso!` : "Hi, I'm Miso!",
-      text: "Welcome to iKitcheny, your shared kitchen with your housemates. Let me show you how to get started.",
+      title: hello,
+      text: t("tour.home.welcome"),
     },
     {
       target: "create",
-      title: "Start your own kitchen",
-      text: "Give your house a name and tap Create. You'll be the owner, and you get a private link to share.",
+      title: t("tour.home.createTitle"),
+      text: t("tour.home.createText"),
     },
     {
       target: "join",
-      title: "Got an invite?",
-      text: "If a housemate already made a house, tap here and paste their link or code, or scan their QR code.",
+      title: t("tour.home.joinTitle"),
+      text: t("tour.home.joinText"),
     },
     {
       target: "how",
-      title: "Then I'll help out",
-      text: "Add your groceries, and I'll warn you before food expires and suggest what to cook with it.",
+      title: t("tour.home.howTitle"),
+      text: t("tour.home.howText"),
     },
   ];
   const houseSteps: Step[] = [
     {
       target: null,
-      title: firstName ? `Hi ${firstName}, I'm Miso!` : "Hi, I'm Miso!",
-      text: `Welcome to ${houseName}. Let me show you the 4 things that matter most. It only takes a moment.`,
+      title: hello,
+      text: t("tour.house.welcome", { house: houseName }),
     },
     {
       target: "actions",
-      title: "Add your groceries",
-      text: "Type them in, or snap a photo of your shopping and I'll list everything for you, with expiry dates.",
+      title: t("tour.house.addTitle"),
+      text: t("tour.house.addText"),
     },
     {
       target: "soon",
-      title: "I'll watch the dates",
-      text: "Food that's about to expire shows up here, so you can use it before it goes to waste.",
+      title: t("tour.house.soonTitle"),
+      text: t("tour.house.soonText"),
     },
     {
       target: "recipes",
-      title: "Not sure what to cook?",
-      text: "Tap here and I'll suggest recipes using what's already in your kitchen.",
+      title: t("tour.house.recipesTitle"),
+      text: t("tour.house.recipesText"),
     },
     {
       target: "invite",
-      title: "Bring your housemates",
-      text: "Open Members to share your house link or QR code, so everyone sees the same kitchen.",
-      phoneText: "Tap More, then Members, to share your house link or QR code, so everyone sees the same kitchen.",
+      title: t("tour.house.inviteTitle"),
+      text: t("tour.house.inviteText"),
+      phoneText: t("tour.house.invitePhone"),
     },
   ];
   const steps = variant === "home" ? homeSteps : houseSteps;
@@ -309,8 +312,8 @@ export default function MisoTour({
         <button
           type="button"
           onClick={() => finish()}
-          aria-label="Skip tour"
-          title="Skip tour"
+          aria-label={t("tour.skip")}
+          title={t("tour.skip")}
           className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full text-zinc-400 transition hover:bg-zinc-100 hover:text-cocoa dark:hover:bg-[#3d2e24]"
         >
           <Icon name="X" size={16} />
@@ -318,7 +321,7 @@ export default function MisoTour({
         <div className="flex items-start gap-3">
           <Image
             src="/showcase/miso-app-icon.jpg"
-            alt="Miso the kitchen cat"
+            alt={t("tour.misoAlt")}
             width={48}
             height={48}
             className="h-12 w-12 max-w-none shrink-0 rounded-2xl border-2 border-[#fff4e4] object-cover shadow-sm dark:border-[#3d2e24]"
@@ -335,7 +338,7 @@ export default function MisoTour({
 
         <div className="mt-4 flex items-center justify-between gap-2">
           {/* Progress dots */}
-          <div className="flex items-center gap-1.5" aria-label={`Step ${index + 1} of ${steps.length}`}>
+          <div className="flex items-center gap-1.5" aria-label={t("tour.step", { n: index + 1, total: steps.length })}>
             {steps.map((_, i) => (
               <span
                 key={i}
@@ -350,7 +353,7 @@ export default function MisoTour({
                 onClick={() => finish()}
                 className="rounded-full px-3 py-2 text-xs font-bold text-zinc-500 hover:bg-zinc-100 dark:hover:bg-[#3d2e24]"
               >
-                Skip tour
+                {t("tour.skip")}
               </button>
             )}
             {index > 0 && (
@@ -359,7 +362,7 @@ export default function MisoTour({
                 onClick={() => setIndex((i) => i - 1)}
                 className="rounded-full border border-line-warm px-3 py-2 text-xs font-bold text-cocoa-soft hover:bg-zinc-50 dark:border-[#3d2e24] dark:hover:bg-[#3d2e24]"
               >
-                Back
+                {t("common.back")}
               </button>
             )}
             <button
@@ -368,7 +371,7 @@ export default function MisoTour({
               onClick={() => (last ? finish(true) : setIndex((i) => i + 1))}
               className="rounded-full bg-caramel px-4 py-2 text-xs font-extrabold text-paper transition hover:brightness-95 active:scale-95"
             >
-              {index === 0 ? "Show me" : last ? (variant === "home" ? "Create my house" : "Let's go!") : "Next"}
+              {index === 0 ? t("tour.showMe") : last ? (variant === "home" ? t("tour.createHouse") : t("tour.letsGo")) : t("common.next")}
             </button>
           </div>
         </div>

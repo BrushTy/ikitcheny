@@ -10,6 +10,7 @@ import { db } from "@/database/client";
 import { requireHousehold, getHousehold, LOCATIONS, type Location } from "@/database/queries";
 import { requireMember, getSignedInUser, getDisplayName } from "@/database/auth-server";
 import { text } from "@/lib/formText";
+import { getT } from "@/i18n/server";
 import { parseAmount } from "@/lib/stock";
 
 /** Called via useActionState, so it receives the previous form state and
@@ -18,7 +19,7 @@ export async function addItem(_prev: { addedBy: string; error?: string } | null,
   const household = await requireHousehold(formData);
 
   const name = text(formData, "name", 80);
-  if (!name) return { addedBy: text(formData, "added_by", 40), error: "Give the item a name — spaces only don't count." };
+  if (!name) return { addedBy: text(formData, "added_by", 40), error: (await getT())("err.nameSpaces") };
 
   // Signed-in users' items are attributed to their account name; the typed
   // "Your name" is only used by guests.
@@ -56,7 +57,7 @@ export async function editItem(formData: FormData) {
   await requireMember(household);
 
   const name = text(formData, "name", 80);
-  if (!name) throw new Error("Give the item a name.");
+  if (!name) throw new Error((await getT())("err.itemName"));
   const quantity = Number(text(formData, "quantity", 10) || "1");
   const location = text(formData, "location", 10) as Location;
   const expiresOn = text(formData, "expires_on", 10);
@@ -87,9 +88,9 @@ export async function editItem(formData: FormData) {
  * as "Out of stock" so it can be suggested for the basket. Returns the new
  * quantity (null if the item is gone). */
 export async function changeQuantityById(code: string, id: string, delta: number): Promise<number | null> {
-  if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 10000) throw new Error("Bad quantity change.");
+  if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 10000) throw new Error((await getT())("err.badQty"));
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
+  if (!household) throw new Error((await getT())("err.household"));
 
   const { data, error } = await db().rpc("adjust_item_quantity", {
     p_item: id.slice(0, 40),
@@ -103,8 +104,8 @@ export async function changeQuantityById(code: string, id: string, delta: number
 /** Marks an item as eaten/wasted by id directly (optimistic UI path). */
 export async function finishItemById(code: string, id: string, status: "used" | "wasted"): Promise<void> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
-  if (status !== "used" && status !== "wasted") throw new Error("Unknown status.");
+  if (!household) throw new Error((await getT())("err.household"));
+  if (status !== "used" && status !== "wasted") throw new Error((await getT())("err.unknownStatus"));
 
   const { error } = await db()
     .from("items")
@@ -118,7 +119,7 @@ export async function finishItemById(code: string, id: string, status: "used" | 
 /** Deletes an item by id directly (optimistic UI path). */
 export async function deleteItemById(code: string, id: string): Promise<void> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
+  if (!household) throw new Error((await getT())("err.household"));
   await requireMember(household);
 
   const { error } = await db()

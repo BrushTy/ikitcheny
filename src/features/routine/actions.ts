@@ -7,6 +7,7 @@ import { refresh } from "next/cache";
 import { db } from "@/database/client";
 import { requireHousehold, getHousehold } from "@/database/queries";
 import { ROUTINE_MEALS, type RoutineMeal } from "@/features/routine/routine";
+import { getT } from "@/i18n/server";
 import { text } from "@/lib/formText";
 
 const ROUTINE_DAYS = [0, 1, 2, 3, 4, 5, 6];
@@ -49,8 +50,8 @@ export async function setRoutineSlot(formData: FormData) {
   const day = Number(text(formData, "day", 2));
   const meal = text(formData, "meal", 10) as RoutineMeal;
   const favouriteId = text(formData, "favourite_id", 40);
-  if (!ROUTINE_DAYS.includes(day)) throw new Error("Unknown day.");
-  if (!ROUTINE_MEALS.includes(meal)) throw new Error("Unknown meal.");
+  if (!ROUTINE_DAYS.includes(day)) throw new Error((await getT())("err.unknownDay"));
+  if (!ROUTINE_MEALS.includes(meal)) throw new Error((await getT())("err.unknownMeal"));
 
   // The favourite must be one of this household's own meals.
   const { data: fav, error: favError } = await db()
@@ -60,7 +61,7 @@ export async function setRoutineSlot(formData: FormData) {
     .eq("household_id", household.id)
     .maybeSingle();
   if (favError) throw new Error(`Could not check the favourite: ${favError.message}`);
-  if (!fav) throw new Error("That favourite meal is not in this household.");
+  if (!fav) throw new Error((await getT())("err.favNotHere"));
 
   const { error } = await db().from("meal_routine").upsert(
     {
@@ -81,7 +82,7 @@ export async function clearRoutineSlot(formData: FormData) {
   const household = await requireHousehold(formData);
 
   const day = Number(text(formData, "day", 2));
-  if (!ROUTINE_DAYS.includes(day)) throw new Error("Unknown day.");
+  if (!ROUTINE_DAYS.includes(day)) throw new Error((await getT())("err.unknownDay"));
   const meal = text(formData, "meal", 10) as RoutineMeal;
 
   let query = db().from("meal_routine").delete().eq("household_id", household.id).eq("day_of_week", day);

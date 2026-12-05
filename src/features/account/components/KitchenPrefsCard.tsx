@@ -5,20 +5,23 @@ import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
 import { DEFAULT_PREFS, type Diet, type Spice } from "@/lib/kitchenPrefs";
 import { loadKitchenPrefsClient, saveKitchenPrefs, type KitchenPrefsValues } from "../kitchenPrefsClient";
+import { useT } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/translate";
+import { prefsLabel } from "@/lib/kitchenPrefs";
 import SettingsCard from "@/features/account/components/SettingsCard";
 
-const DIET_OPTIONS: { key: keyof Diet; label: string }[] = [
-  { key: "halal", label: "Halal" },
-  { key: "vegetarian", label: "Vegetarian" },
-  { key: "noBeef", label: "No beef" },
-  { key: "noSeafood", label: "No seafood" },
-  { key: "noNuts", label: "No nuts" },
+const DIET_OPTIONS: { key: keyof Diet; label: MessageKey }[] = [
+  { key: "halal", label: "prefs.halal" },
+  { key: "vegetarian", label: "prefs.vegetarian" },
+  { key: "noBeef", label: "prefs.noBeef" },
+  { key: "noSeafood", label: "prefs.noSeafood" },
+  { key: "noNuts", label: "prefs.noNuts" },
 ];
 
-const SPICE_OPTIONS: { value: Spice; label: string }[] = [
-  { value: "mild", label: "Mild" },
-  { value: "medium", label: "Medium" },
-  { value: "pedas", label: "Pedas" },
+const SPICE_OPTIONS: { value: Spice; label: MessageKey }[] = [
+  { value: "mild", label: "prefs.mild" },
+  { value: "medium", label: "prefs.medium" },
+  { value: "pedas", label: "prefs.pedas" },
 ];
 
 const EXPIRY_OPTIONS = [3, 5, 7, 14];
@@ -32,6 +35,7 @@ const checkbox =
  * and the default expiry for newly added items — saved into the user's
  * auth user_metadata. */
 export default function KitchenPrefsCard() {
+  const t = useT();
   const toast = useToast();
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [busy, setBusy] = useState(false);
@@ -71,26 +75,18 @@ export default function KitchenPrefsCard() {
       return;
     }
     setDirty(false);
-    toast("Saved!");
+    toast(t("common.saved"));
   }
 
-  const summary: string[] = [];
-  if (prefs.diet.halal) summary.push("Halal");
-  if (prefs.diet.vegetarian) summary.push("Vegetarian");
-  if (prefs.diet.noBeef) summary.push("No beef");
-  if (prefs.diet.noSeafood) summary.push("No seafood");
-  if (prefs.diet.noNuts) summary.push("No nuts");
-  if (prefs.allergies.trim()) summary.push(`avoid ${prefs.allergies.trim()}`);
-  summary.push(prefs.spice === "pedas" ? "Pedas" : prefs.spice === "medium" ? "Medium" : "Mild");
 
   return (
     <SettingsCard
       icon="COOK"
-      title="Kitchen"
-      subtitle="What the AI cooks for you, and how long new items keep by default."
+      title={t("prefs.title")}
+      subtitle={t("prefs.subtitle")}
     >
       <div>
-        <p className="text-sm font-medium">Recipe preferences</p>
+        <p className="text-sm font-medium">{t("prefs.recipePrefs")}</p>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
           {DIET_OPTIONS.map((option) => (
             <label key={option.key} className="flex cursor-pointer items-center gap-2 text-sm text-cocoa-soft">
@@ -103,28 +99,28 @@ export default function KitchenPrefsCard() {
               <span aria-hidden="true" className={checkbox}>
                 {prefs.diet[option.key] && <Icon name="CHECK" size={12} className="stroke-[2.5]" />}
               </span>
-              {option.label}
+              {t(option.label)}
             </label>
           ))}
         </div>
 
         <label className="mt-3 block text-sm font-medium">
-          Allergies / avoid
+          {t("prefs.allergies")}
           <input
             value={prefs.allergies}
             onChange={(e) => update({ allergies: e.target.value.slice(0, 100) })}
             maxLength={100}
-            placeholder="e.g. peanuts, eggplant"
+            placeholder={t("prefs.allergiesPlaceholder")}
             className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 dark:bg-transparent"
           />
           <span className="mt-1 block text-[0.6875rem] text-zinc-400">{prefs.allergies.length}/100</span>
         </label>
 
         <div className="mt-3">
-          <p className="text-sm font-medium">Spice level</p>
+          <p className="text-sm font-medium">{t("prefs.spice")}</p>
           <div
             role="radiogroup"
-            aria-label="Spice level"
+            aria-label={t("prefs.spice")}
             className="mt-2 grid grid-cols-3 gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-300 dark:bg-transparent"
           >
             {SPICE_OPTIONS.map((option) => (
@@ -140,7 +136,7 @@ export default function KitchenPrefsCard() {
                     : "text-cocoa-soft hover:bg-white dark:hover:bg-[#3d2e24] dark:hover:text-[#f3e9da]"
                 }`}
               >
-                {option.label}
+                {t(option.label)}
               </button>
             ))}
           </div>
@@ -148,11 +144,11 @@ export default function KitchenPrefsCard() {
       </div>
 
       <div className="border-t border-zinc-200 pt-4 dark:border-zinc-300">
-        <p className="text-sm font-medium">Default expiry</p>
-        <p className="mt-0.5 text-xs text-zinc-500">The Add stock form fills in this expiry for you. Clear the date for things that don&apos;t expire, like rice or salt.</p>
+        <p className="text-sm font-medium">{t("prefs.defaultExpiry")}</p>
+        <p className="mt-0.5 text-xs text-zinc-500">{t("prefs.defaultExpiryNote")}</p>
         <div
           role="radiogroup"
-          aria-label="Default expiry days"
+          aria-label={t("prefs.defaultExpiryAria")}
           className="mt-2 grid grid-cols-4 gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-300 dark:bg-transparent"
         >
           {EXPIRY_OPTIONS.map((days) => (
@@ -168,14 +164,14 @@ export default function KitchenPrefsCard() {
                   : "text-cocoa-soft hover:bg-white dark:hover:bg-[#3d2e24] dark:hover:text-[#f3e9da]"
               }`}
             >
-              {days} days
+              {t("prefs.days", { n: days })}
             </button>
           ))}
         </div>
       </div>
 
       <p className="text-xs text-zinc-500">
-        Recipes will respect: <span className="font-semibold text-cocoa-soft">{summary.join(", ")}</span>
+        {t("prefs.respect")} <span className="font-semibold text-cocoa-soft">{prefsLabel(prefs, t)}</span>
       </p>
 
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
@@ -184,7 +180,7 @@ export default function KitchenPrefsCard() {
         disabled={busy || !dirty}
         className="rounded-full bg-caramel px-4 py-2.5 text-xs font-extrabold text-paper transition hover:brightness-95 active:scale-95 disabled:opacity-50"
       >
-        {busy ? "Saving…" : dirty ? "Save preferences" : "Saved"}
+        {busy ? t("common.saving") : dirty ? t("prefs.savePrefs") : t("prefs.saved")}
       </button>
     </SettingsCard>
   );

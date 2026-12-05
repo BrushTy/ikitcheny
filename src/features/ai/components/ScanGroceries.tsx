@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useT } from "@/i18n/client";
 import { useFormStatus } from "react-dom";
 import { Icon } from "@/components/icons";
 import { addScannedItems, scanGroceriesPhoto } from "@/features/ai/actions";
@@ -29,6 +30,7 @@ type Draft = Omit<ScannedItem, "shelfLifeDays"> & { expiresOn: string };
 
 export default function ScanGroceries({ code, myName }: { code: string; myName: string | null }) {
   const [photo, setPhoto] = useState<string | null>(null);
+  const t = useT();
   const [drafts, setDrafts] = useState<Draft[] | null>(null);
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export default function ScanGroceries({ code, myName }: { code: string; myName: 
       try {
         dataUrl = await shrinkToDataUrl(file);
       } catch {
-        setScanError("This browser can't process photos. Please add items manually instead.");
+        setScanError(t("scan.noProcess"));
         return;
       }
       setPhoto(dataUrl);
@@ -100,12 +102,12 @@ export default function ScanGroceries({ code, myName }: { code: string; myName: 
         // / Clear) instead of the big photo, so the found items start high up.
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo} alt="Photo you scanned" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+          <img src={photo} alt={t("scan.photoScanned")} className="h-14 w-14 shrink-0 rounded-xl object-cover" />
           <div className="min-w-0 flex-1">
             <p className="whitespace-nowrap font-semibold">
-              Found {drafts.length} item{drafts.length === 1 ? "" : "s"}
+              {drafts.length === 1 ? t("scan.foundOne") : t("scan.foundMany", { n: drafts.length })}
             </p>
-            <p className="hidden text-xs text-zinc-500 sm:block">Check them below, then add them to your kitchen.</p>
+            <p className="hidden text-xs text-zinc-500 sm:block">{t("scan.checkThem")}</p>
           </div>
           <div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
             <button
@@ -113,7 +115,7 @@ export default function ScanGroceries({ code, myName }: { code: string; myName: 
               onClick={() => fileInputRef.current?.click()}
               className="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
             >
-              <Icon name="CAMERA" size={13} /> Scan again
+              <Icon name="CAMERA" size={13} /> {t("scan.again")}
             </button>
             <button
               type="button"
@@ -124,15 +126,15 @@ export default function ScanGroceries({ code, myName }: { code: string; myName: 
               }}
               className="rounded-full px-3 py-1.5 text-xs font-semibold text-zinc-500 hover:bg-zinc-100"
             >
-              Clear
+              {t("scan.clear")}
             </button>
           </div>
         </div>
       ) : (
         <>
-          <h2 className="font-semibold">New stock</h2>
+          <h2 className="font-semibold">{t("scan.newStock")}</h2>
           <p className="mt-0.5 text-sm text-zinc-600">
-            Just bought groceries? Photograph them and we&apos;ll add them for you.
+            {t("scan.intro")}
           </p>
           <div className="mt-3 flex gap-2">
             <button
@@ -141,16 +143,16 @@ export default function ScanGroceries({ code, myName }: { code: string; myName: 
               onClick={() => fileInputRef.current?.click()}
               className="flex-1 rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
             >
-              {scanning ? "Scanning…" : (
+              {scanning ? t("scan.scanning") : (
                 <span className="inline-flex items-center gap-2">
-                  <Icon name="CAMERA" size={15} /> Take / choose photo
+                  <Icon name="CAMERA" size={15} /> {t("scan.takePhoto")}
                 </span>
               )}
             </button>
           </div>
           {photo && (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img src={photo} alt="Photo you took" className="mt-3 max-h-40 w-full rounded-xl object-cover" />
+            <img src={photo} alt={t("scan.photoTaken")} className="mt-3 max-h-40 w-full rounded-xl object-cover" />
           )}
         </>
       )}
@@ -180,6 +182,7 @@ function ConfirmForm({
   onRemove: (key: string) => void;
   onUpdate: (key: string, patch: Partial<Draft>) => void;
 }) {
+  const t = useT();
   return (
     <form action={addScannedItems} className="mt-4 border-t border-zinc-200 pt-3">
       <input type="hidden" name="code" value={code} />
@@ -188,11 +191,11 @@ function ConfirmForm({
         <>
           <input type="hidden" name="added_by" value={myName} />
           <p className="text-xs text-zinc-500">
-            Adding as <span className="font-semibold text-zinc-700">{myName}</span> · edit anything that looks wrong
+            {t("scan.addingAs")} <span className="font-semibold text-zinc-700">{myName}</span> {t("scan.editWrong")}
           </p>
         </>
       ) : (
-        <input name="added_by" maxLength={40} placeholder="Your name (optional)" aria-label="Your name" className={fieldClass} />
+        <input name="added_by" maxLength={40} placeholder={t("scan.yourNameOptional")} aria-label={t("field.yourName")} className={fieldClass} />
       )}
       <ul className="mt-2 flex flex-col gap-2">
         {drafts.map((draft, index) => (
@@ -201,8 +204,8 @@ function ConfirmForm({
             <button
               type="button"
               onClick={() => onRemove(draft.key)}
-              aria-label={`Remove ${draft.name || "this item"}`}
-              title="Remove"
+              aria-label={t("scan.removeItem", { name: draft.name || t("scan.thisItem") })}
+              title={t("common.remove")}
               className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full text-zinc-400 hover:bg-red-50 hover:text-red-700"
             >
               <Icon name="X" size={14} />
@@ -212,8 +215,8 @@ function ConfirmForm({
               value={draft.name}
               maxLength={80}
               required
-              placeholder="Name"
-              aria-label="Item name"
+              placeholder={t("field.name")}
+              aria-label={t("scan.itemName")}
               className={`${fieldClass} pr-9 font-semibold`}
               onChange={(e) => onUpdate(draft.key, { name: e.target.value })}
             />
@@ -225,7 +228,7 @@ function ConfirmForm({
                 min="0.1"
                 step="any"
                 value={draft.quantity}
-                aria-label="Quantity"
+                aria-label={t("field.quantity")}
                 className={fieldClass}
                 onChange={(e) => onUpdate(draft.key, { quantity: Number(e.target.value) })}
               />
@@ -233,21 +236,21 @@ function ConfirmForm({
                 name={`unit${index}`}
                 value={draft.unit}
                 maxLength={20}
-                placeholder="Unit"
-                aria-label="Unit"
+                placeholder={t("field.unit")}
+                aria-label={t("field.unit")}
                 className={fieldClass}
                 onChange={(e) => onUpdate(draft.key, { unit: e.target.value })}
               />
               <select
                 name={`location${index}`}
                 value={draft.location}
-                aria-label="Where it's kept"
+                aria-label={t("scan.whereKept")}
                 className={fieldClass}
                 onChange={(e) => onUpdate(draft.key, { location: e.target.value })}
               >
                 {LOCATIONS.map((location) => (
                   <option key={location} value={location}>
-                    {location[0].toUpperCase() + location.slice(1)}
+                    {t(`common.${location}`)}
                   </option>
                 ))}
               </select>
@@ -255,7 +258,7 @@ function ConfirmForm({
                 name={`expires_on${index}`}
                 type="date"
                 value={draft.expiresOn}
-                aria-label="Expiry date"
+                aria-label={t("scan.expiryDate")}
                 className={fieldClass}
                 onChange={(e) => onUpdate(draft.key, { expiresOn: e.target.value })}
               />
@@ -274,12 +277,13 @@ function ConfirmForm({
 
 function SaveButton({ count }: { count: number }) {
   const { pending } = useFormStatus();
+  const t = useT();
   return (
     <button
       disabled={pending}
       className="w-full rounded-full bg-green-700 px-4 py-2.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
     >
-      {pending ? "Saving…" : `Add ${count} item${count === 1 ? "" : "s"} to kitchen`}
+      {pending ? t("common.saving") : count === 1 ? t("scan.addOne") : t("scan.addMany", { n: count })}
     </button>
   );
 }

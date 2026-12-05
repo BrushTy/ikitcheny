@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "./client";
 import { LOCATIONS, type Location } from "@/lib/locations";
+import { getT } from "@/i18n/server";
 import { stockLevel, type StockLevel } from "@/lib/stock";
 
 export { LOCATIONS, stockLevel };
@@ -95,7 +96,7 @@ export async function requireHousehold(formData: FormData): Promise<Household> {
   const value = formData.get("code");
   const code = typeof value === "string" ? value.trim().slice(0, 20) : "";
   const household = await getHousehold(code);
-  if (!household) throw new Error("Household not found. Check your link.");
+  if (!household) throw new Error((await getT())("err.household"));
   return household;
 }
 

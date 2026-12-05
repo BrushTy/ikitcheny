@@ -10,6 +10,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { db } from "@/database/client";
 import { getHousehold } from "@/database/queries";
+import { getT } from "@/i18n/server";
 import { getSignedInUser, getMembership, requireOwner, type MemberRole } from "@/database/auth-server";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
@@ -45,9 +46,9 @@ export async function createHousehold(formData: FormData) {
 /** Joins a house as a regular member. Already being a member is fine. */
 export async function joinHousehold(code: string): Promise<ActionResult> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) return { ok: false, error: "Household not found. Check your link." };
+  if (!household) return { ok: false, error: (await getT())("err.household") };
   const user = await getSignedInUser();
-  if (!user) return { ok: false, error: "Sign in to manage this house." };
+  if (!user) return { ok: false, error: (await getT())("err.signIn") };
 
   const role = await getMembership(household.id, user.id);
   if (role) return { ok: true }; // already a member/owner — nothing to do
@@ -80,9 +81,9 @@ export async function getMainOwnerId(householdId: string): Promise<string | null
  * guest). Throws if the house already has one. */
 export async function claimHousehold(code: string): Promise<ActionResult> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) return { ok: false, error: "Household not found. Check your link." };
+  if (!household) return { ok: false, error: (await getT())("err.household") };
   const user = await getSignedInUser();
-  if (!user) return { ok: false, error: "Sign in to manage this house." };
+  if (!user) return { ok: false, error: (await getT())("err.signIn") };
 
   const role = await getMembership(household.id, user.id);
   if (role === "owner") return { ok: true }; // already the owner
@@ -95,7 +96,7 @@ export async function claimHousehold(code: string): Promise<ActionResult> {
     .eq("role", "owner")
     .limit(1);
   if (ownerError) return { ok: false, error: `Could not check ownership: ${ownerError.message}` };
-  if (existingOwners.length > 0) return { ok: false, error: "This house already has an owner." };
+  if (existingOwners.length > 0) return { ok: false, error: (await getT())("err.hasOwner") };
 
   if (role === "member") {
     // Upgrade the existing membership to owner.
@@ -133,13 +134,13 @@ async function countOwners(householdId: string): Promise<number> {
  * last owner must promote someone else first. */
 export async function leaveHousehold(code: string): Promise<ActionResult> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) return { ok: false, error: "Household not found. Check your link." };
+  if (!household) return { ok: false, error: (await getT())("err.household") };
   const user = await getSignedInUser();
-  if (!user) return { ok: false, error: "Sign in to manage this house." };
+  if (!user) return { ok: false, error: (await getT())("err.signIn") };
 
   const role = await getMembership(household.id, user.id);
   if (role === "owner" && (await countOwners(household.id)) <= 1) {
-    return { ok: false, error: "Make someone else an owner before you leave." };
+    return { ok: false, error: (await getT())("err.ownerBeforeLeave") };
   }
   if (!role) return { ok: true }; // not a member — nothing to do
 
@@ -158,13 +159,13 @@ export async function leaveHousehold(code: string): Promise<ActionResult> {
  * routine and shopping list rows all cascade on the households foreign key. */
 export async function deleteHousehold(code: string): Promise<ActionResult> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) return { ok: false, error: "Household not found. Check your link." };
+  if (!household) return { ok: false, error: (await getT())("err.household") };
   const user = await getSignedInUser();
-  if (!user) return { ok: false, error: "Sign in to manage this house." };
+  if (!user) return { ok: false, error: (await getT())("err.signIn") };
 
   const mainOwnerId = await getMainOwnerId(household.id);
   if (mainOwnerId === null || mainOwnerId !== user.id) {
-    return { ok: false, error: "Only the main owner can delete the house." };
+    return { ok: false, error: (await getT())("err.mainOwnerDelete") };
   }
 
   const { count, error: countError } = await db()
@@ -173,7 +174,7 @@ export async function deleteHousehold(code: string): Promise<ActionResult> {
     .eq("household_id", household.id);
   if (countError) return { ok: false, error: `Could not count members: ${countError.message}` };
   if ((count ?? 0) > 1) {
-    return { ok: false, error: "Remove the other members first, or make one of them an owner and leave." };
+    return { ok: false, error: (await getT())("err.removeOthers") };
   }
 
   const { error } = await db().from("households").delete().eq("id", household.id);
@@ -211,7 +212,7 @@ export async function resetInviteCode(
   code: string,
 ): Promise<{ inviteCode: string; recoveryCode: string }> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
+  if (!household) throw new Error((await getT())("err.household"));
   await requireOwner(household);
 
   const inviteCode = randomBytes(9).toString("base64url"); // 12 chars, same as createHousehold

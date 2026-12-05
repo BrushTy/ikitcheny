@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Icon } from "@/components/icons";
 import { readTheme, setTheme, type ThemeChoice } from "@/lib/appearance";
+import { useT } from "@/i18n/client";
 
 const noopSubscribe = () => () => {};
 
@@ -37,6 +38,7 @@ export default function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "
   // setState-in-effect round trip.
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const choice = useThemeChoice();
+  const t = useT();
 
   const resolvedDark =
     choice === "dark" ||
@@ -49,8 +51,8 @@ export default function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "
   // Not rendered until mounted so the icon matches the persisted choice.
   if (!ready) return null;
 
-  const label = resolvedDark ? "Switch to light mode" : "Switch to dark mode";
-  const badge = choice === "system" ? "System" : choice === "dark" ? "Dark" : "Light";
+  const label = resolvedDark ? t("theme.toLight") : t("theme.toDark");
+  const badge = choice === "system" ? t("theme.system") : choice === "dark" ? t("theme.dark") : t("theme.light");
 
   if (variant === "row") {
     return (
@@ -60,7 +62,7 @@ export default function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "
         className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
       >
         <span className="flex items-center gap-2.5">
-          <Icon name={resolvedDark ? "SUN" : "MOON"} size={16} /> Theme
+          <Icon name={resolvedDark ? "SUN" : "MOON"} size={16} /> {t("theme.toggle")}
         </span>
         <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 text-[0.625rem] font-extrabold text-zinc-500">
           {badge}

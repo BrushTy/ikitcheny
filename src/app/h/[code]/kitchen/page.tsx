@@ -9,6 +9,7 @@ import JoinHouseCard from "@/features/household/components/JoinHouseCard";
 import { getMainOwnerId } from "@/features/household/actions";
 import { KitchenBoardWrapper } from "./KitchenBoardWrapper";
 import { KitchenSkeleton, KitchenBoardSkeleton } from "@/features/household/components/PageSkeletons";
+import { getT } from "@/i18n/server";
 
 /** My kitchen (showcase #page-kitchen): count chips, filter tabs, search and
  * the ingredient card grid with add/edit modals. The board is a client
@@ -38,6 +39,7 @@ async function Kitchen({ code }: { code: string }) {
   const today = todayISO();
   // The signed-in user's "New items expire after N days" (5 for guests).
   const prefs = await getKitchenPrefs();
+  const t = await getT();
   const defaultExpiry = addDays(today, prefs.defaultExpiryDays);
 
   return (
@@ -47,12 +49,12 @@ async function Kitchen({ code }: { code: string }) {
       <header className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
-            Everything in its happy place
+            {t("kitchenPage.eyebrow")}
           </p>
-          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">My kitchen</h1>
-          <p className="mt-1 text-sm text-zinc-500">A little home for every ingredient you bring in.</p>
+          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">{t("kitchenPage.title")}</h1>
+          <p className="mt-1 text-sm text-zinc-500">{t("kitchenPage.subtitle")}</p>
         </div>
-        <OpenAddButton label="Add new stock" />
+        <OpenAddButton label={t("kitchenPage.addStock")} />
       </header>
 
       {/* Not a member yet (guest or signed-in outsider): a Join / Sign in card

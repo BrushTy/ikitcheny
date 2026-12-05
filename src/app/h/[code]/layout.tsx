@@ -11,6 +11,7 @@ import { SkeletonLine } from "@/components/Skeleton";
 import { getHousehold, getActiveItems } from "@/database/queries";
 import { expiryCategory, expiryDetail, todayISO } from "@/lib/dates";
 import type { ExpiryAlerts } from "@/features/inventory/components/ExpiryBell";
+import { getT } from "@/i18n/server";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
 import { getMyHouseholds } from "@/features/household/actions";
 
@@ -58,15 +59,15 @@ async function HouseShell({
 
   // Expiry alerts for the top-bar bell: in-stock food that has expired or
   // expires within 2 days, soonest first. Streamed, never blocks the page.
-  const alertsPromise: Promise<ExpiryAlerts> = getActiveItems(household.id)
-    .then((items) => {
+  const alertsPromise: Promise<ExpiryAlerts> = Promise.all([getActiveItems(household.id), getT()])
+    .then(([items, t]) => {
       const today = todayISO();
       return {
         today,
         items: items.flatMap((item) => {
           const category = expiryCategory(item.expires_on, today);
           if (item.quantity <= 0 || !item.expires_on || (category !== "expired" && category !== "soon")) return [];
-          return [{ id: item.id, name: item.name, location: item.location, expiresOn: item.expires_on, category, detail: expiryDetail(item.expires_on, today) }];
+          return [{ id: item.id, name: item.name, location: item.location, expiresOn: item.expires_on, category, detail: expiryDetail(item.expires_on, today, t) }];
         }),
       };
     })

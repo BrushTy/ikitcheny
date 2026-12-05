@@ -8,6 +8,7 @@ import { db } from "@/database/client";
 import { getHousehold } from "@/database/queries";
 import { getSignedInUser, getMembership, requireOwner, type MemberRole } from "@/database/auth-server";
 import { maskEmail } from "@/lib/maskEmail";
+import { getT } from "@/i18n/server";
 import { getMainOwnerId } from "@/features/household/actions";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
@@ -41,12 +42,12 @@ async function countOwners(householdId: string): Promise<number> {
  * and demoting the last owner is refused so every house keeps one owner. */
 export async function setMemberRole(code: string, userId: string, role: "owner" | "member"): Promise<ActionResult> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) return { ok: false, error: "Household not found. Check your link." };
-  if (role !== "owner" && role !== "member") return { ok: false, error: "Unknown role." };
+  if (!household) return { ok: false, error: (await getT())("err.household") };
+  if (role !== "owner" && role !== "member") return { ok: false, error: (await getT())("err.unknownRole") };
   try {
     await requireOwner(household);
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Sign in to manage this house." };
+    return { ok: false, error: e instanceof Error ? e.message : (await getT())("err.signIn") };
   }
 
   const { data: target, error: targetError } = await db()
@@ -56,7 +57,7 @@ export async function setMemberRole(code: string, userId: string, role: "owner" 
     .eq("user_id", userId)
     .maybeSingle();
   if (targetError) return { ok: false, error: `Could not check membership: ${targetError.message}` };
-  if (!target) return { ok: false, error: "That person is not a member of this house." };
+  if (!target) return { ok: false, error: (await getT())("err.notMember") };
 
   // Already in the requested role — a no-op. Re-promoting an existing owner
   // would otherwise reset their owner_since and could steal "main owner".
@@ -65,10 +66,10 @@ export async function setMemberRole(code: string, userId: string, role: "owner" 
   // Never leave the house without an owner, and never demote the main owner.
   if (role === "member" && target.role === "owner") {
     if (userId === (await getMainOwnerId(household.id))) {
-      return { ok: false, error: "The main owner can't be removed or demoted." };
+      return { ok: false, error: (await getT())("err.mainOwnerStay") };
     }
     if ((await countOwners(household.id)) <= 1) {
-      return { ok: false, error: "A house needs at least one owner." };
+      return { ok: false, error: (await getT())("err.oneOwner") };
     }
   }
 
@@ -86,9 +87,9 @@ export async function setMemberRole(code: string, userId: string, role: "owner" 
  * role resolves display names from the auth admin API. */
 export async function getHouseMembers(code: string): Promise<HouseMember[]> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
+  if (!household) throw new Error((await getT())("err.household"));
   const user = await getSignedInUser();
-  if (!user) throw new Error("Sign in to manage this house.");
+  if (!user) throw new Error((await getT())("err.signIn"));
   const role = await getMembership(household.id, user.id);
   // Non-members (outsiders) get an empty list instead of an error — this
   // action is called from a server component, so throwing would crash the page.
@@ -137,16 +138,16 @@ export async function getHouseMembers(code: string): Promise<HouseMember[]> {
  * remove themselves (they use Leave), and the last owner can't be removed. */
 export async function removeMember(code: string, userId: string): Promise<ActionResult> {
   const household = await getHousehold(code.slice(0, 20));
-  if (!household) return { ok: false, error: "Household not found. Check your link." };
+  if (!household) return { ok: false, error: (await getT())("err.household") };
   try {
     await requireOwner(household);
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : "Sign in to manage this house." };
+    return { ok: false, error: e instanceof Error ? e.message : (await getT())("err.signIn") };
   }
 
   const user = await getSignedInUser();
-  if (!user) return { ok: false, error: "Sign in to manage this house." };
-  if (user.id === userId) return { ok: false, error: "Use Leave to remove yourself from the house." };
+  if (!user) return { ok: false, error: (await getT())("err.signIn") };
+  if (user.id === userId) return { ok: false, error: (await getT())("err.useLeave") };
 
   const { data: target, error: targetError } = await db()
     .from("household_members")
@@ -160,10 +161,10 @@ export async function removeMember(code: string, userId: string): Promise<Action
   // Never leave the house without an owner, and never remove the main owner.
   if (target.role === "owner") {
     if (userId === (await getMainOwnerId(household.id))) {
-      return { ok: false, error: "The main owner can't be removed or demoted." };
+      return { ok: false, error: (await getT())("err.mainOwnerStay") };
     }
     if ((await countOwners(household.id)) <= 1) {
-      return { ok: false, error: "A house needs at least one owner." };
+      return { ok: false, error: (await getT())("err.oneOwner") };
     }
   }
 

@@ -15,6 +15,9 @@ import MisoTour from "@/features/onboarding/components/MisoTour";
 import { getMainOwnerId } from "@/features/household/actions";
 import { ingredientIcon } from "@/lib/ingredientIcon";
 import { HomeSkeleton } from "@/features/household/components/PageSkeletons";
+import { getLang } from "@/i18n/server";
+import { makeT } from "@/i18n/translate";
+import { localeOf } from "@/i18n/config";
 
 /** Home dashboard (showcase #page-home): greeting, inspiration hero, storage
  * counts, gentle expiry reminder, quick actions, favourite-meal cards and a
@@ -55,6 +58,8 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
   await connection(); // time-of-day greeting is per-request, computed once here
   const household = await getHousehold(code);
   if (!household) notFound();
+  const lang = await getLang();
+  const t = makeT(lang);
 
   const user = await getSignedInUser();
   const membership = user ? await getMembership(household.id, user.id) : null;
@@ -73,10 +78,10 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
       new Date(),
     ),
   );
-  const timeOfDay = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+  const greeting = hour < 12 ? t("home.morning") : hour < 18 ? t("home.afternoon") : t("home.evening");
   const firstName =
     user?.user_metadata?.display_name?.split(" ")[0] ?? user?.user_metadata?.full_name?.split(" ")[0] ?? "";
-  const dateEyebrow = new Intl.DateTimeFormat("en-GB", {
+  const dateEyebrow = new Intl.DateTimeFormat(localeOf(lang), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -104,17 +109,17 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
   const favourites = await getFavourites(code).catch(() => []);
 
   const counts = [
-    { key: "fridge", icon: "FRIDGE" as const, label: "In the fridge", short: "Fridge", value: fridge, href: `/h/${code}/kitchen?spot=fridge` },
-    { key: "freezer", icon: "SNOW" as const, label: "In the freezer", short: "Freezer", value: freezer, href: `/h/${code}/kitchen?spot=freezer` },
-    { key: "pantry", icon: "PANTRY" as const, label: "In the pantry", short: "Pantry", value: pantry, href: `/h/${code}/kitchen?spot=pantry` },
-    { key: "soon", icon: "CLOCK" as const, label: "Use these soon", short: "Use soon", value: useSoon.length, href: `/h/${code}/kitchen?spot=soon` },
+    { key: "fridge", icon: "FRIDGE" as const, label: t("home.inFridge"), short: t("common.fridge"), value: fridge, href: `/h/${code}/kitchen?spot=fridge` },
+    { key: "freezer", icon: "SNOW" as const, label: t("home.inFreezer"), short: t("common.freezer"), value: freezer, href: `/h/${code}/kitchen?spot=freezer` },
+    { key: "pantry", icon: "PANTRY" as const, label: t("home.inPantry"), short: t("common.pantry"), value: pantry, href: `/h/${code}/kitchen?spot=pantry` },
+    { key: "soon", icon: "CLOCK" as const, label: t("home.useSoon"), short: t("home.useSoonShort"), value: useSoon.length, href: `/h/${code}/kitchen?spot=soon` },
   ];
 
   // The three main things people come here to do, shown first as big tiles.
   const quickActions = [
-    { href: `/h/${code}/kitchen?add=1`, icon: "PLUS" as const, title: "Add groceries", tone: "bg-peach-soft text-terracotta" },
-    { href: `/h/${code}/kitchen?scan=1`, icon: "SCAN" as const, title: "Scan a photo", tone: "bg-sage-pale text-sky-700" },
-    { href: `/h/${code}/recipes`, icon: "COOK" as const, title: "Get recipe ideas", tone: "bg-[#fbf0d6] text-[#b79041]" },
+    { href: `/h/${code}/kitchen?add=1`, icon: "PLUS" as const, title: t("home.addGroceries"), tone: "bg-peach-soft text-terracotta" },
+    { href: `/h/${code}/kitchen?scan=1`, icon: "SCAN" as const, title: t("home.scanPhoto"), tone: "bg-sage-pale text-sky-700" },
+    { href: `/h/${code}/recipes`, icon: "COOK" as const, title: t("home.recipeIdeas"), tone: "bg-[#fbf0d6] text-[#b79041]" },
   ];
 
   return (
@@ -127,10 +132,10 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
               {dateEyebrow} <span className="text-caramel">✦</span>
             </p>
             <h1 className="mt-1.5 font-heading text-3xl font-bold leading-tight text-cocoa lg:text-4xl">
-              Good {timeOfDay}
+              {greeting}
               {firstName ? `, ${firstName}` : ""}!
             </h1>
-            <p className="mt-1.5 text-sm text-zinc-500">What would you like to do?</p>
+            <p className="mt-1.5 text-sm text-zinc-500">{t("home.whatToDo")}</p>
           </div>
           <div className="hidden shrink-0 items-center gap-2 rounded-full border border-line-warm bg-paper px-3 py-2 text-[0.625rem] font-extrabold text-zinc-500 sm:flex">
             <Image
@@ -158,7 +163,7 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
         )}
 
         {/* 1. What do you want to do? Three big, clear actions first. */}
-        <section aria-label="Quick actions" data-tour="actions" className="grid grid-cols-3 gap-2.5">
+        <section aria-label={t("home.quickActions")} data-tour="actions" className="grid grid-cols-3 gap-2.5">
           {quickActions.map((action) => (
             <Link
               key={action.title}
@@ -178,20 +183,20 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
         <section data-tour="soon" className="rounded-[18px] border border-line-warm bg-paper p-4 shadow-[0_5px_18px_rgba(107,74,59,0.025)] sm:p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
-              <Icon name="CLOCK" size={18} className="text-terracotta" /> Use these soon
+              <Icon name="CLOCK" size={18} className="text-terracotta" /> {t("home.useSoon")}
               {useSoon.length > 0 && (
                 <span className="rounded-full bg-[#fbf0d4] px-2 py-0.5 text-xs font-extrabold text-[#a37c2e]">{useSoon.length}</span>
               )}
             </h2>
             <Link href={`/h/${code}/kitchen?spot=soon`} className="text-xs font-extrabold text-terracotta hover:underline">
-              See all →
+              {t("common.seeAll")}
             </Link>
           </div>
           <div className="mt-3">
             <div className="grid gap-1.5">
               {soonest.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-zinc-300 p-3 text-sm text-zinc-500">
-                  Nothing is about to expire. Nice!
+                  {t("home.nothingExpiring")}
                 </p>
               ) : (
                 soonest.map((item) => {
@@ -210,13 +215,13 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
                       <div className="min-w-0 flex-1">
                         <strong className="block truncate text-sm text-cocoa">{item.name}</strong>
                         <small className="mt-0.5 block text-xs text-zinc-500">
-                          {item.location === "fridge" ? "Fridge" : item.location === "freezer" ? "Freezer" : "Pantry"} ·{" "}
+                          {item.location === "fridge" ? t("common.fridge") : item.location === "freezer" ? t("common.freezer") : t("common.pantry")} ·{" "}
                           {Number(item.quantity)}
                           {item.unit ? ` ${item.unit}` : ""}
                         </small>
                       </div>
                       <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[0.6875rem] font-extrabold ${pill}`}>
-                        {freshnessLabel(item.expires_on, today)}
+                        {freshnessLabel(item.expires_on, today, t)}
                       </span>
                     </div>
                   );
@@ -227,7 +232,7 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
         </section>
 
         {/* 3. Kitchen at a glance: one compact row, each opens My kitchen filtered. */}
-        <section aria-label="Your kitchen at a glance" className="grid grid-cols-4 gap-2">
+        <section aria-label={t("home.atAGlance")} className="grid grid-cols-4 gap-2">
           {counts.map((count) => (
             <Link
               key={count.key}
@@ -247,48 +252,48 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
         <section className={`${todaysMeal ? "grid" : "hidden sm:grid"} overflow-hidden rounded-[22px] border border-[#f0dcc3] bg-[#f6e4ce] shadow-[0_8px_24px_rgba(120,78,44,0.045)] sm:grid-cols-[1.05fr_.95fr] dark:border-zinc-200 dark:bg-zinc-100`}>
           <div className="p-7 lg:p-8">
             <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-[#a8754e] dark:text-caramel">
-              ✦ A little inspiration for today
+              {t("home.inspiration")}
             </p>
             <h2 className="mt-3 font-heading text-3xl leading-[0.98] text-[#674936] dark:text-zinc-800">
               {todaysMeal ? (
                 <>
-                  Today&apos;s meal:
+                  {t("home.todaysMeal")}
                   <br />
                   <span className="font-accent text-terracotta">{todaysMeal}</span>
                 </>
               ) : (
                 <>
-                  Something delicious
+                  {t("home.somethingDelicious")}
                   <br />
-                  <span className="font-accent text-terracotta">starts right here.</span>
+                  <span className="font-accent text-terracotta">{t("home.startsHere")}</span>
                 </>
               )}
             </h2>
             <p className="mt-2.5 max-w-[330px] text-xs leading-relaxed text-zinc-500">
               {todaysMeal
-                ? "It's on the weekly routine — everything you need is waiting in the kitchen."
-                : "We've found lovely ideas using ingredients already waiting in your kitchen."}
+                ? t("home.routineNote")
+                : t("home.ideasNote")}
             </p>
             <div className="mt-5">
               <Link
                 href={todaysMeal ? `/h/${code}/routine` : `/h/${code}/recipes`}
                 className="inline-flex min-h-[38px] items-center gap-2 rounded-xl bg-cocoa px-4 text-xs font-extrabold text-paper transition hover:-translate-y-px hover:bg-[#56382d]"
               >
-                {todaysMeal ? "Today's meal" : "See today's recipe"} <span aria-hidden="true">↗</span>
+                {todaysMeal ? t("home.todaysMealButton") : t("home.seeRecipe")} <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>
           <div className="relative hidden min-h-[210px] sm:block">
             <Image
               src="/showcase/tomato-spinach-pasta.jpg"
-              alt="Creamy tomato and spinach pasta in a ceramic bowl"
+              alt={t("home.heroAlt")}
               fill
               sizes="480px"
               className="object-cover [mask-image:linear-gradient(90deg,transparent_0%,#000_24%)]"
             />
             <div className="absolute bottom-4 right-6 rotate-[-4deg] rounded-xl border border-dashed border-[#dcb991] bg-[#fff8ed] px-3 py-2 text-center shadow-[0_5px_14px_rgba(101,67,50,0.07)] dark:border-zinc-200 dark:bg-zinc-100">
-              <span className="font-accent block text-[0.625rem] text-[#9b7457]">made with</span>
-              <strong className="block font-heading text-xs font-bold text-[#b36f43]">♡ what you have</strong>
+              <span className="font-accent block text-[0.625rem] text-[#9b7457]">{t("home.madeWith")}</span>
+              <strong className="block font-heading text-xs font-bold text-[#b36f43]">{t("home.whatYouHave")}</strong>
             </div>
           </div>
         </section>
@@ -297,17 +302,17 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
         <section>
           <div className="flex items-end justify-between gap-3">
             <div>
-              <h2 className="font-heading text-xl font-bold text-cocoa">Your favourite recipes</h2>
+              <h2 className="font-heading text-xl font-bold text-cocoa">{t("home.favourites")}</h2>
             </div>
             <Link href={`/h/${code}/recipes`} className="px-1 pb-0.5 text-xs font-extrabold text-terracotta hover:underline">
-              Explore all recipes →
+              {t("home.exploreAll")}
             </Link>
           </div>
           {favourites.length === 0 ? (
             <p className="mt-3 rounded-2xl border border-dashed border-zinc-300 bg-paper p-6 text-center text-sm text-zinc-500">
-              Your little cookbook is waiting — save a favourite and it will show up here.{" "}
+              {t("home.cookbookEmpty")}{" "}
               <Link href={`/h/${code}/recipes`} className="font-bold text-terracotta hover:underline">
-                Explore recipes →
+                {t("home.exploreRecipes")}
               </Link>
             </p>
           ) : (
@@ -317,20 +322,20 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
                   key={favourite.id}
                   href={`/h/${code}/routine`}
                   className="group grid grid-cols-[52px_1fr] gap-3 rounded-[14px] border border-line-warm bg-paper p-2 transition hover:-translate-y-0.5 hover:shadow-[0_12px_38px_rgba(107,74,59,0.075)]"
-                  title={`Take a peek at ${favourite.name}`}
+                  title={t("home.peekAt", { name: favourite.name })}
                 >
                   <span className="grid h-[52px] w-[52px] place-items-center rounded-[10px] bg-peach-soft text-terracotta">
                     <Icon name="CHEF" size={24} />
                   </span>
                   <span className="min-w-0 py-0.5">
                     <span className="block text-[0.5625rem] font-extrabold uppercase tracking-[0.08em] text-[#b38d6d]">
-                      Favourite
+                      {t("home.favourite")}
                     </span>
                     <strong className="mt-0.5 block truncate font-heading text-sm font-bold text-cocoa">
                       {favourite.name}
                     </strong>
                     <small className="mt-0.5 block text-xs text-zinc-500 group-hover:text-terracotta">
-                      Take a peek →
+                      {t("home.peek")}
                     </small>
                   </span>
                 </Link>
@@ -343,7 +348,7 @@ async function HomeDashboard({ code, forceTour }: { code: string; forceTour: boo
         {membership && (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-zinc-200 pt-4 text-xs text-zinc-500">
             <Icon name="USERS" size={14} className="text-zinc-400" />
-            You&apos;re {membership === "owner" ? "an owner" : "a member"} of this house.
+            {membership === "owner" ? t("home.youreOwner") : t("home.youreMember")}
             {membership === "member" && <LeaveHouseButton code={code} compact />}
           </p>
         )}

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { setRoutineSlot, clearRoutineSlot } from "@/features/routine/actions";
 import { useToast } from "@/components/Toast";
 import { Icon } from "@/components/icons";
+import { useT } from "@/i18n/client";
 import { useRouter } from "next/navigation";
 
 type Fav = { id: string; name: string };
@@ -25,6 +26,8 @@ export default function SlotPicker({
   favourites: Fav[];
 }) {
   const toast = useToast();
+  const t = useT();
+  const mealName = t(`slot.${meal as "snack"}`).toLowerCase();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -38,10 +41,10 @@ export default function SlotPicker({
     try {
       await setRoutineSlot(formData);
       setOpen(false);
-      toast(`${favourite.name} planned for ${meal}.`);
+      toast(t("routine.planned", { name: favourite.name, meal: mealName }));
       router.refresh();
     } catch {
-      toast("Couldn't plan the meal. Try again.");
+      toast(t("routine.planFailed"));
     } finally {
       setBusy(false);
     }
@@ -57,14 +60,14 @@ export default function SlotPicker({
           <select
             ref={selectRef}
             name="favourite_id"
-            aria-label="Choose a favourite meal"
+            aria-label={t("routine.choose")}
             autoFocus
             className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-xs"
             defaultValue=""
             disabled={busy}
           >
             <option value="" disabled>
-              Pick a meal…
+              {t("routine.pick")}
             </option>
             {favourites.map((f) => (
               <option key={f.id} value={f.id}>
@@ -76,13 +79,13 @@ export default function SlotPicker({
             disabled={busy}
             className="shrink-0 rounded-full bg-green-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60"
           >
-            {busy ? "…" : "Plan"}
+            {busy ? "…" : t("routine.plan")}
           </button>
         </form>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          aria-label="Cancel"
+          aria-label={t("common.cancel")}
           className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-zinc-100 text-zinc-600"
         >
           <Icon name="X" size={14} />
@@ -97,14 +100,14 @@ export default function SlotPicker({
         type="button"
         onClick={() => favourites.length > 0 && setOpen(true)}
         disabled={favourites.length === 0}
-        aria-label={`Plan ${meal}`}
+        aria-label={t("routine.planAria", { meal: mealName })}
         className={`min-w-0 flex-1 rounded-lg border border-dashed px-2 py-1.5 text-left text-xs ${
           favourites.length === 0
             ? "border-zinc-200 text-zinc-300"
             : "border-zinc-300 text-zinc-500 hover:border-caramel hover:text-terracotta"
         }`}
       >
-        + Plan a meal
+        {t("routine.planMeal")}
       </button>
     );
   }
@@ -117,20 +120,20 @@ export default function SlotPicker({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Change ${meal} plan`}
+        aria-label={t("routine.changeAria", { meal: mealName })}
         className="shrink-0 rounded-lg bg-zinc-100 px-2 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-200"
       >
-        Change
+        {t("routine.change")}
       </button>
       <form action={clearRoutineSlot}>
         <input type="hidden" name="code" value={code} />
         <input type="hidden" name="day" value={day} />
         <input type="hidden" name="meal" value={meal} />
         <button
-          aria-label={`Clear ${meal} plan`}
+          aria-label={t("routine.clearAria", { meal: mealName })}
           className="shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
         >
-          Clear
+          {t("routine.clear")}
         </button>
       </form>
     </div>

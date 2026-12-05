@@ -9,6 +9,7 @@ import JoinHouseCard from "@/features/household/components/JoinHouseCard";
 import { getMainOwnerId } from "@/features/household/actions";
 import { MembersSkeleton } from "@/features/household/components/PageSkeletons";
 import { getHousehold, getMemberCount } from "@/database/queries";
+import { getT } from "@/i18n/server";
 import { getSignedInUser, getMembership } from "@/database/auth-server";
 
 export default function HouseMembersPage({ params }: PageProps<"/h/[code]/members">) {
@@ -28,6 +29,7 @@ async function HouseMembers({ code }: { code: string }) {
   if (!household) notFound();
 
   const user = await getSignedInUser();
+  const t = await getT();
   const role = user ? await getMembership(household.id, user.id) : null;
   const roleLevel: "guest" | "member" | "owner" | "outsider" =
     role === "owner" ? "owner" : role === "member" ? "member" : user ? "outsider" : "guest";
@@ -40,10 +42,10 @@ async function HouseMembers({ code }: { code: string }) {
         <header>
           <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             <Icon name="USERS" size={13} className="text-terracotta" />
-            Your housemates
+            {t("members.eyebrow")}
           </p>
-          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Members</h1>
-          <p className="mt-1 text-sm text-zinc-500">Join {household.name} to see who&apos;s in the house.</p>
+          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">{t("members.title")}</h1>
+          <p className="mt-1 text-sm text-zinc-500">{t("members.joinToSee", { name: household.name })}</p>
         </header>
         <JoinHouseCard
           memberCount={await getMemberCount(household.id)}
@@ -63,11 +65,11 @@ async function HouseMembers({ code }: { code: string }) {
         <header>
           <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             <Icon name="USERS" size={13} className="text-terracotta" />
-            Your housemates
+            {t("members.eyebrow")}
           </p>
-          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Members</h1>
+          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">{t("members.title")}</h1>
           <p className="mt-1 text-sm text-zinc-500">
-            Everyone in {household.name}. Only owners can change roles or remove people.
+            {t("members.everyone", { name: household.name })}
           </p>
         </header>
 
@@ -79,17 +81,17 @@ async function HouseMembers({ code }: { code: string }) {
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-zinc-800 shadow-sm ring-1 ring-zinc-200 transition hover:bg-zinc-50 active:scale-95 dark:bg-zinc-100"
           >
             <Icon name="SETTINGS" size={16} />
-            Manage in House settings
+            {t("members.manage")}
           </Link>
         )}
 
         <section className="rounded-[18px] border border-line-warm bg-white p-4 shadow-sm dark:bg-zinc-100">
           <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
             <Icon name="PACKAGE" size={13} className="text-terracotta" />
-            Invite housemates
+            {t("members.invite")}
           </p>
           <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-            Share the link or QR code — anyone who opens it can see and edit this kitchen.
+            {t("members.inviteText")}
           </p>
           <div className="mt-3">
             <ShareHouse code={code} name={household.name} />

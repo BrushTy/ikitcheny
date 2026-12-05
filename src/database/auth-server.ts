@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 import type { User } from "@supabase/supabase-js";
+import { getT } from "@/i18n/server";
 import { db } from "./client";
 
 export type MemberRole = "owner" | "member";
@@ -58,17 +59,17 @@ export const getMembership = cache(async function getMembership(
 /** Guard for member-only actions (edit, delete). */
 export async function requireMember(household: { id: string }): Promise<void> {
   const user = await getSignedInUser();
-  if (!user) throw new Error("Sign in to manage this house.");
+  if (!user) throw new Error((await getT())("err.signIn"));
   const role = await getMembership(household.id, user.id);
-  if (!role) throw new Error("Join this house to edit or delete items.");
+  if (!role) throw new Error((await getT())("err.joinToEdit"));
 }
 
 /** Guard for owner-only actions (reset link, remove members). */
 export async function requireOwner(household: { id: string }): Promise<void> {
   const user = await getSignedInUser();
-  if (!user) throw new Error("Sign in to manage this house.");
+  if (!user) throw new Error((await getT())("err.signIn"));
   const role = await getMembership(household.id, user.id);
-  if (role !== "owner") throw new Error("Only the house owner can do this.");
+  if (role !== "owner") throw new Error((await getT())("err.ownerOnly"));
 }
 
 /** The name to attribute items to: the saved display name, falling back to

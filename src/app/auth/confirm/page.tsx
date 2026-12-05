@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { getT } from "@/i18n/server";
 import { Icon } from "@/components/icons";
 
-const errorText =
-  "This confirmation link has expired or was already used. If you already confirmed, sign in with your password. Otherwise, sign up again to get a new link.";
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -21,13 +20,14 @@ export default function ConfirmEmailPage({ searchParams }: Props) {
   );
 }
 
-function ConfirmFallback() {
+async function ConfirmFallback() {
+  const t = await getT();
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4 px-5 py-12">
       <div className="text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="mt-2 text-3xl font-bold">Confirm your email</h1>
-        <p className="mt-2 text-sm text-zinc-600">Click the button to finish signing up.</p>
+        <h1 className="mt-2 text-3xl font-bold">{t("confirm.title")}</h1>
+        <p className="mt-2 text-sm text-zinc-600">{t("confirm.click")}</p>
       </div>
     </main>
   );
@@ -35,6 +35,7 @@ function ConfirmFallback() {
 
 async function ConfirmContent({ searchParams }: Props) {
   const params = await searchParams;
+  const t = await getT();
   const tokenHash = typeof params.token_hash === "string" ? params.token_hash : null;
   const type = typeof params.type === "string" ? params.type : null;
   // Only allow same-site paths: "/foo" is fine, but "//evil.com" or "/\..."
@@ -52,10 +53,10 @@ async function ConfirmContent({ searchParams }: Props) {
         <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-peach-soft text-terracotta">
           <Icon name="MAIL" size={32} />
         </span>
-        <h1 className="text-2xl font-bold">Can&apos;t confirm your email</h1>
-        <p className="text-sm text-red-800">{errorText}</p>
+        <h1 className="text-2xl font-bold">{t("confirm.cant")}</h1>
+        <p className="text-sm text-red-800">{t("auth.confirmExpired")}</p>
         <Link href="/login" className="mt-2 text-sm font-semibold text-green-700 underline">
-          Back to sign in
+          {t("auth.backToSignIn")}
         </Link>
       </main>
     );
@@ -66,10 +67,10 @@ async function ConfirmContent({ searchParams }: Props) {
       <div className="text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
         <h1 className="mt-2 text-3xl font-bold">
-          {isRecovery ? "Reset your password" : "Confirm your email"}
+          {isRecovery ? t("auth.resetTitle") : t("confirm.title")}
         </h1>
         <p className="mt-2 text-sm text-zinc-600">
-          {isRecovery ? "Click the button to choose a new password." : "Click the button to finish signing up."}
+          {isRecovery ? t("confirm.clickReset") : t("confirm.click")}
         </p>
       </div>
       <form action="/auth/confirm/verify" method="POST" className="rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
@@ -77,7 +78,7 @@ async function ConfirmContent({ searchParams }: Props) {
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="next" value={next} />
         <button className="w-full rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60">
-          {isRecovery ? "Continue" : "Confirm my email"}
+          {isRecovery ? t("confirm.continue") : t("confirm.confirm")}
         </button>
       </form>
     </main>

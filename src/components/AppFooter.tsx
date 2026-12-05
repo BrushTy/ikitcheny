@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import FooterJoinLink from "@/components/FooterJoinLink";
+import { useT } from "@/i18n/client";
 import { ClientFooterAccountColumn } from "@/components/ClientFooterAccountColumn";
 
 const linkClasses =
@@ -33,6 +36,7 @@ export default function AppFooter({
   account?: boolean;
   accountSlot?: React.ReactNode;
 } = {}) {
+  const t = useT();
   return (
     <footer className="mt-auto w-full border-t border-zinc-200 bg-[#f6ead9] dark:border-zinc-200 dark:bg-[#160f0c]">
       <div className="mx-auto grid w-full max-w-3xl grid-cols-3 gap-4 px-5 py-4 lg:grid-cols-4 lg:px-8">
@@ -40,35 +44,35 @@ export default function AppFooter({
         <div className="col-span-3 flex flex-col gap-1.5 lg:col-span-1">
           <Logo />
           <p className="font-heading text-[0.6875rem] font-medium leading-snug text-terracotta">
-            Your Personal Kitchen Companion in Your Pocket.
+            {t("footer.tagline")}
           </p>
         </div>
 
         {/* Product */}
-        <nav aria-label="Product" className="flex flex-col gap-1.5">
-          <ColumnHeading>Product</ColumnHeading>
-          <FooterLink href="/#how-it-works">How it works</FooterLink>
-          <FooterLink href="/#features">Features</FooterLink>
-          <FooterLink href="/#create">Create a house</FooterLink>
+        <nav aria-label={t("footer.product")} className="flex flex-col gap-1.5">
+          <ColumnHeading>{t("footer.product")}</ColumnHeading>
+          <FooterLink href="/#how-it-works">{t("footer.how")}</FooterLink>
+          <FooterLink href="/#features">{t("footer.features")}</FooterLink>
+          <FooterLink href="/#create">{t("footer.create")}</FooterLink>
           <FooterJoinLink className={linkClasses} />
         </nav>
 
         {/* Account: the signed-in links stream in their own server component. */}
-        <nav aria-label="Account" className="flex flex-col gap-1.5">
-          <ColumnHeading>Account</ColumnHeading>
+        <nav aria-label={t("footer.account")} className="flex flex-col gap-1.5">
+          <ColumnHeading>{t("footer.account")}</ColumnHeading>
           {account ? accountSlot : <ClientFooterAccountColumn />}
         </nav>
 
         {/* About */}
         <div className="flex flex-col gap-1.5">
-          <ColumnHeading>About</ColumnHeading>
+          <ColumnHeading>{t("footer.about")}</ColumnHeading>
           <a
             href="https://github.com/BrushTy/ikitcheny"
             target="_blank"
             rel="noopener noreferrer"
             className={linkClasses}
           >
-            Source code
+            {t("footer.source")}
           </a>
           <p className="text-[0.8125rem] text-zinc-600">Chefs Team · 2026</p>
         </div>
@@ -78,8 +82,8 @@ export default function AppFooter({
       <div className="mx-auto w-full max-w-3xl border-t border-zinc-200 px-5 py-3 text-center text-xs text-zinc-500 sm:flex sm:items-center sm:justify-between lg:px-8">
         <p>© 2026 Chefs Team</p>
         <p className="inline-flex items-center gap-1">
-          Made with <span className="text-terracotta" aria-hidden="true">♥</span> in Malaysia
-          <span className="sr-only">love</span>
+          {t("footer.madeWith")} <span className="text-terracotta" aria-hidden="true">♥</span> {t("footer.inMalaysia")}
+          <span className="sr-only">{t("footer.love")}</span>
         </p>
       </div>
     </footer>

@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
+import { useT } from "@/i18n/client";
 import { Icon } from "@/components/icons";
 
 /** Compact share control beside the house name: one popup containing the
  * tap-to-copy invite link AND the join QR code, plus a WhatsApp button. */
 export default function ShareHouse({ code, name }: { code: string; name: string }) {
   const [copied, setCopied] = useState(false);
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [shareState, setShareState] = useState<"idle" | "shared" | "unsupported" | "error">("idle");
@@ -31,7 +33,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Copy this link:", link);
+      window.prompt(t("share.copyPrompt"), link);
     }
   }
 
@@ -51,10 +53,10 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
       const file = new File([blob], `${name.replace(/\s+/g, "-").toLowerCase()}-join-qr.png`, { type: "image/png" });
       const shareData = {
         files: [file],
-        title: `Join our kitchen: ${name}`,
+        title: t("share.title", { name }),
         // WhatsApp keeps this caption under the shared image; it includes the
         // link so people who can't scan can still tap through.
-        text: `Scan this QR to open our kitchen "${name}" on iKitcheny!\n${link}`,
+        text: `${t("share.text", { name })}\n${link}`,
       };
       if (navigator.canShare?.({ files: shareData.files })) {
         await navigator.share(shareData);
@@ -82,7 +84,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
     return (
       <>
         <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-          Link copied!
+          {t("share.copied")}
         </span>
       </>
     );
@@ -93,11 +95,11 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
       <span className="flex items-center gap-1.5">
         <button
           onClick={() => setOpen(true)}
-          title="Show invite link and QR code"
-          aria-label="Show invite link and QR code"
+          title={t("share.show")}
+          aria-label={t("share.show")}
           className="share-chip rounded-full border border-zinc-300 bg-white px-3 py-1 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-100 active:scale-95"
         >
-          <Icon name="SEARCH" size={12} className="inline" /> Copy link
+          <Icon name="SEARCH" size={12} className="inline" /> {t("share.copyLink")}
         </button>
       </span>
 
@@ -106,37 +108,37 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
           onClick={close}
           role="dialog"
-          aria-label="Invite link and QR code"
+          aria-label={t("share.dialog")}
         >
           <div
             className="w-full max-w-xs rounded-2xl bg-white p-5 text-center shadow-xl dark:bg-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-base font-bold text-black dark:text-white">Share “{name}”</p>
+            <p className="text-base font-bold text-black dark:text-white">{t("share.share", { name })}</p>
 
             {/* Tap-to-copy invite link */}
             <button
               onClick={copy}
               className="share-link-box mt-3 w-full break-all rounded-lg border border-zinc-300 bg-zinc-50 px-2 py-2.5 text-xs text-zinc-800 transition hover:bg-zinc-200"
-              title="Tap to copy"
+              title={t("share.tapCopy")}
             >
               {copied ? (
-                <span className="font-semibold text-green-700">Copied to clipboard!</span>
+                <span className="font-semibold text-green-700">{t("share.copiedClip")}</span>
               ) : (
                 link
               )}
             </button>
             <p className="mt-1 text-xs text-zinc-500">
-              {copied ? "Send it to your housemates" : "Tap the link to copy it"}
+              {copied ? t("share.sendIt") : t("share.tapLink")}
             </p>
 
             {/* Scannable join QR with the link printed under it */}
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-zinc-500">Or scan to join</p>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-zinc-500">{t("share.orScan")}</p>
             {qrDataUrl ? (
               /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={qrDataUrl} alt={`QR code joining ${name}`} className="mx-auto mt-2 w-44" />
+              <img src={qrDataUrl} alt={t("share.qrAlt", { name })} className="mx-auto mt-2 w-44" />
             ) : (
-              <p className="mt-2 text-sm text-zinc-500">Generating QR…</p>
+              <p className="mt-2 text-sm text-zinc-500">{t("share.generating")}</p>
             )}
 
             {/* Share the QR image itself (native share sheet on phones) */}
@@ -146,12 +148,12 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
                 className="mt-4 w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
               >
                 {shareState === "unsupported"
-                  ? "Save QR image"
+                  ? t("share.save")
                   : shareState === "shared"
-                    ? "QR image shared!"
+                    ? t("share.shared")
                     : shareState === "error"
-                      ? "Couldn't share — try Save instead"
-                      : "Share QR image"}
+                      ? t("share.failed")
+                      : t("share.shareQr")}
               </button>
             )}
 
@@ -159,7 +161,7 @@ export default function ShareHouse({ code, name }: { code: string; name: string 
               onClick={close}
               className="mt-2 w-full rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
             >
-              Close
+              {t("common.close")}
             </button>
           </div>
         </div>

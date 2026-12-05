@@ -11,6 +11,8 @@ import ScanGroceries from "@/features/ai/components/ScanGroceries";
 import { useEscapeClose } from "@/components/useEscapeClose";
 import { ingredientIcon } from "@/lib/ingredientIcon";
 import { stockLevel, UNIT_SUGGESTIONS, type StockLevel } from "@/lib/stock";
+import { useT } from "@/i18n/client";
+import type { MessageKey, T } from "@/i18n/translate";
 
 export type BoardItem = {
   id: string;
@@ -23,22 +25,16 @@ export type BoardItem = {
   price?: number | null;
 };
 
-const STOCK_BADGE: Record<StockLevel, { label: string; tone: string }> = {
-  in: { label: "In stock", tone: "bg-sage-pale text-sky-700" },
-  low: { label: "Low stock", tone: "bg-[#fbf0d4] text-[#a37c2e] dark:bg-[#3d3220] dark:text-[#e2b968]" },
-  out: { label: "Out of stock", tone: "bg-[#f8e3df] text-[#a84e43] dark:bg-[#3d2620] dark:text-[#e59a8c]" },
+const STOCK_BADGE: Record<StockLevel, { label: MessageKey; tone: string }> = {
+  in: { label: "stock.in", tone: "bg-sage-pale text-sky-700" },
+  low: { label: "stock.low", tone: "bg-[#fbf0d4] text-[#a37c2e] dark:bg-[#3d3220] dark:text-[#e2b968]" },
+  out: { label: "stock.out", tone: "bg-[#f8e3df] text-[#a84e43] dark:bg-[#3d2620] dark:text-[#e59a8c]" },
 };
 
 type Role = "guest" | "member" | "owner" | "outsider";
 
-const SPOTS = [
-  { key: "fridge", label: "Fridge", icon: "FRIDGE" as const },
-  { key: "freezer", label: "Freezer", icon: "SNOW" as const },
-  { key: "pantry", label: "Pantry", icon: "PANTRY" as const },
-];
-
-function spotLabel(location: string): string {
-  return SPOTS.find((spot) => spot.key === location)?.label ?? location;
+function spotLabel(location: string, t: T): string {
+  return location === "fridge" || location === "freezer" || location === "pantry" ? t(`common.${location}`) : location;
 }
 
 const SPOT_TONES: Record<string, string> = {
@@ -70,6 +66,7 @@ export default function KitchenBoard({
   const router = useRouter();
   const searchParams = useSearchParams();
   const toast = useToast();
+  const t = useT();
 
   const canManage = role === "owner" || role === "member";
   // The spot filter lives in the URL (?spot=) so home stat cards and links
@@ -144,24 +141,24 @@ export default function KitchenBoard({
       const left = await changeQuantityById(code, item.id, delta);
       toast(
         left === 0
-          ? `${item.name} is out of stock. Miso will suggest it for your basket.`
+          ? t("kitchen.outOfStock", { name: item.name })
           : delta > 0
-            ? "Kitchen quantity updated."
-            : "One little portion used.",
+            ? t("kitchen.qtyUpdated")
+            : t("kitchen.portionUsed"),
       );
       router.refresh();
     } catch {
-      toast("Couldn't update the quantity. Try again.");
+      toast(t("kitchen.qtyFailed"));
     }
   }
 
   async function finish(item: BoardItem, status: "used" | "wasted") {
     try {
       await finishItemById(code, item.id, status);
-      toast(status === "used" ? `${item.name} marked as eaten.` : `${item.name} thrown away.`);
+      toast(status === "used" ? t("kitchen.markedEaten", { name: item.name }) : t("kitchen.thrownAway", { name: item.name }));
       router.refresh();
     } catch {
-      toast("Couldn't update the item. Try again.");
+      toast(t("kitchen.updateFailed"));
     }
   }
 
@@ -169,11 +166,11 @@ export default function KitchenBoard({
     setBusy(true);
     try {
       await deleteItemById(code, item.id);
-      toast(`${item.name} removed from your kitchen.`);
+      toast(t("kitchen.removed", { name: item.name }));
       setDeleting(null);
       router.refresh();
     } catch {
-      toast("Couldn't remove the item. Try again.");
+      toast(t("kitchen.removeFailed"));
     } finally {
       setBusy(false);
     }
@@ -181,12 +178,12 @@ export default function KitchenBoard({
 
   const groupTitle =
     spot === "all"
-      ? "Everything in your kitchen"
+      ? t("kitchen.groupAll")
       : spot === "soon"
-        ? "Use these soon"
+        ? t("kitchen.groupSoon")
         : spot === "low"
-          ? "Running low or out of stock"
-          : `In your ${spotLabel(spot).toLowerCase()}`;
+          ? t("kitchen.groupLow")
+          : t("kitchen.groupIn", { spot: spotLabel(spot, t).toLowerCase() });
 
   return (
     <div className="flex flex-col gap-5">
@@ -196,16 +193,16 @@ export default function KitchenBoard({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div
           role="group"
-          aria-label="Show"
+          aria-label={t("kitchen.show")}
           className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
         >
           {[
-            { key: "all", label: "All", icon: "CHECKLIST" as const, value: counts.all },
-            { key: "fridge", label: "Fridge", icon: "FRIDGE" as const, value: counts.fridge },
-            { key: "freezer", label: "Freezer", icon: "SNOW" as const, value: counts.freezer },
-            { key: "pantry", label: "Pantry", icon: "PANTRY" as const, value: counts.pantry },
-            { key: "soon", label: "Use soon", icon: "CLOCK" as const, value: counts.soon },
-            { key: "low", label: "Low stock", icon: "BASKET" as const, value: counts.low },
+            { key: "all", label: t("kitchen.all"), icon: "CHECKLIST" as const, value: counts.all },
+            { key: "fridge", label: t("common.fridge"), icon: "FRIDGE" as const, value: counts.fridge },
+            { key: "freezer", label: t("common.freezer"), icon: "SNOW" as const, value: counts.freezer },
+            { key: "pantry", label: t("common.pantry"), icon: "PANTRY" as const, value: counts.pantry },
+            { key: "soon", label: t("kitchen.useSoon"), icon: "CLOCK" as const, value: counts.soon },
+            { key: "low", label: t("kitchen.lowStock"), icon: "BASKET" as const, value: counts.low },
           ].map((chip) => (
             <button
               key={chip.key}
@@ -231,14 +228,14 @@ export default function KitchenBoard({
         </div>
         <label className="flex h-[38px] items-center gap-2 rounded-xl border border-line-warm bg-paper px-3 text-cocoa-soft sm:h-[34px]">
           <Icon name="SEARCH" size={14} />
-          <span className="sr-only">Find an ingredient</span>
+          <span className="sr-only">{t("kitchen.findIngredient")}</span>
           <input
             ref={searchRef}
             id="kitchen-search"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Find an ingredient…"
+            placeholder={t("kitchen.findPlaceholder")}
             className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-zinc-400 sm:w-44 sm:text-xs"
           />
         </label>
@@ -248,7 +245,7 @@ export default function KitchenBoard({
       <div className="flex items-baseline justify-between">
         <h2 className="font-heading text-[1.0625rem] font-bold text-zinc-700">{groupTitle}</h2>
         <span className="text-xs text-zinc-500">
-          {filtered.length} {filtered.length === 1 ? "item" : "items"}
+          {filtered.length} {filtered.length === 1 ? t("kitchen.item") : t("kitchen.items")}
         </span>
       </div>
 
@@ -257,19 +254,19 @@ export default function KitchenBoard({
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-paper p-8 text-center">
           <Image
             src="/showcase/miso-app-icon.jpg"
-            alt="Miso the kitchen cat"
+            alt={t("kitchen.misoAlt")}
             width={82}
             height={82}
             className="h-[82px] w-[82px] rounded-[22px] object-cover"
           />
-          <h3 className="mt-1 font-heading text-lg font-bold text-cocoa">Your kitchen is ready for something!</h3>
-          <p className="text-sm text-zinc-500">Add an ingredient and Miso will keep it in its happy place.</p>
+          <h3 className="mt-1 font-heading text-lg font-bold text-cocoa">{t("kitchen.emptyTitle")}</h3>
+          <p className="text-sm text-zinc-500">{t("kitchen.emptyText")}</p>
           <button
             type="button"
             onClick={() => setManuallyOpened("add")}
             className="mt-1 inline-flex items-center gap-2 rounded-xl bg-green-600 px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-green-700"
           >
-            <Icon name="PLUS" size={14} /> Add an ingredient
+            <Icon name="PLUS" size={14} /> {t("kitchen.addIngredient")}
           </button>
         </div>
       ) : (
@@ -296,15 +293,15 @@ export default function KitchenBoard({
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate font-heading text-[0.8125rem] font-bold text-cocoa">{item.name}</h3>
-                    <small className="block text-xs text-zinc-500">{spotLabel(item.location)}</small>
+                    <small className="block text-xs text-zinc-500">{spotLabel(item.location, t)}</small>
                   </div>
                   {canManage && (
                     <div className="flex shrink-0 gap-1">
                       <button
                         type="button"
                         onClick={() => setEditing(item)}
-                        aria-label={`Edit ${item.name}`}
-                        title="Edit ingredient"
+                        aria-label={t("kitchen.editAria", { name: item.name })}
+                        title={t("kitchen.editTitle")}
                         className="grid h-6 w-6 place-items-center rounded-md text-zinc-400 hover:bg-zinc-50 hover:text-cocoa-soft"
                       >
                         <Icon name="EDIT" size={14} />
@@ -312,8 +309,8 @@ export default function KitchenBoard({
                       <button
                         type="button"
                         onClick={() => setDeleting(item)}
-                        aria-label={`Delete ${item.name}`}
-                        title="Remove ingredient"
+                        aria-label={t("kitchen.deleteAria", { name: item.name })}
+                        title={t("kitchen.deleteTitle")}
                         className="grid h-6 w-6 place-items-center rounded-md text-zinc-400 hover:bg-[#f8e7e2] hover:text-[#b65f50]"
                       >
                         <Icon name="TRASH" size={14} />
@@ -327,7 +324,7 @@ export default function KitchenBoard({
                     {item.unit ? ` ${item.unit}` : ""}
                   </strong>
                   <span className={`rounded-full px-2 py-1 text-[0.625rem] font-bold ${STOCK_BADGE[stock].tone}`}>
-                    {STOCK_BADGE[stock].label}
+                    {t(STOCK_BADGE[stock].label)}
                   </span>
                 </div>
                 <div className="mt-2.5 flex items-center justify-between">
@@ -335,12 +332,12 @@ export default function KitchenBoard({
                     <Icon name="CALENDAR" size={11} />
                     {item.expires_on ? (
                       <>
-                        <span className="font-extrabold">{EXPIRY_LABELS[expiryCategory(item.expires_on, today)]}</span>
+                        <span className="font-extrabold">{t(EXPIRY_LABELS[expiryCategory(item.expires_on, today)])}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-semibold">{expiryDetail(item.expires_on, today)}</span>
+                        <span className="font-semibold">{expiryDetail(item.expires_on, today, t)}</span>
                       </>
                     ) : (
-                      "No expiry date"
+                      t("expiry.noDate")
                     )}
                   </span>
                   {canManage && (
@@ -349,8 +346,8 @@ export default function KitchenBoard({
                         type="button"
                         onClick={() => changeQty(item, -Math.min(1, Number(item.quantity)))}
                         disabled={stock === "out"}
-                        aria-label={`Use one ${item.name}`}
-                        title="Use one"
+                        aria-label={t("kitchen.useOneAria", { name: item.name })}
+                        title={t("kitchen.useOne")}
                         className="grid h-[23px] min-w-[23px] place-items-center rounded-md border border-zinc-200 bg-paper-2 text-zinc-500 hover:bg-[#f9ead8] disabled:opacity-40 dark:hover:bg-[#3d2e24]"
                       >
                         −
@@ -358,8 +355,8 @@ export default function KitchenBoard({
                       <button
                         type="button"
                         onClick={() => changeQty(item, 1)}
-                        aria-label={`Add one ${item.name}`}
-                        title="Add one"
+                        aria-label={t("kitchen.addOneAria", { name: item.name })}
+                        title={t("kitchen.addOne")}
                         className="grid h-[23px] min-w-[23px] place-items-center rounded-md border border-zinc-200 bg-paper-2 text-zinc-500 hover:bg-[#f9ead8] dark:hover:bg-[#3d2e24]"
                       >
                         +
@@ -367,20 +364,20 @@ export default function KitchenBoard({
                       <button
                         type="button"
                         onClick={() => finish(item, "used")}
-                        aria-label={`Mark ${item.name} as eaten`}
-                        title="Eaten"
+                        aria-label={t("kitchen.eatenAria", { name: item.name })}
+                        title={t("kitchen.eaten")}
                         className="rounded-lg bg-sage-pale px-2 py-1 text-xs font-bold text-sky-700 hover:brightness-95"
                       >
-                        Eaten
+                        {t("kitchen.eaten")}
                       </button>
                       <button
                         type="button"
                         onClick={() => finish(item, "wasted")}
-                        aria-label={`Mark ${item.name} as thrown away`}
-                        title="Thrown"
+                        aria-label={t("kitchen.thrownAria", { name: item.name })}
+                        title={t("kitchen.thrown")}
                         className="rounded-lg bg-[#f8e3df] px-2 py-1 text-xs font-bold text-[#a84e43] hover:brightness-95"
                       >
-                        Thrown
+                        {t("kitchen.thrown")}
                       </button>
                     </span>
                   )}
@@ -400,7 +397,7 @@ export default function KitchenBoard({
           onClose={closeAdd}
           focusReturnId="kitchen-add-trigger"
           onAdded={(name) => {
-            toast(`${name} found its place in your kitchen!`);
+            toast(t("kitchen.found", { name }));
             closeAdd();
             router.refresh();
           }}
@@ -414,7 +411,7 @@ export default function KitchenBoard({
           item={editing}
           onClose={() => setEditing(null)}
           onSaved={(name) => {
-            toast(`${name} updated with love.`);
+            toast(t("kitchen.updated", { name }));
             setEditing(null);
             router.refresh();
           }}
@@ -440,7 +437,7 @@ export default function KitchenBoard({
         onClick={() => setManuallyOpened("scan")}
         className="fixed bottom-[86px] right-4 z-40 inline-flex items-center gap-2 rounded-full bg-cocoa px-4 py-3 text-xs font-extrabold text-paper shadow-[0_10px_25px_rgba(71,48,36,0.3)] max-[780px]:inline-flex lg:hidden"
       >
-        <Icon name="SCAN" size={16} /> Scan groceries
+        <Icon name="SCAN" size={16} /> {t("kitchen.scanGroceries")}
       </button>
     </div>
   );
@@ -453,14 +450,15 @@ const fieldInput =
   "h-9 w-full rounded-lg border border-zinc-200 bg-paper-2 px-2.5 text-sm text-cocoa outline-none focus:border-caramel";
 
 function ItemFields({ item, defaultExpiry }: { item?: BoardItem | null; defaultExpiry?: string }) {
+  const t = useT();
   return (
     <div className="grid grid-cols-2 gap-3">
       <label className={`${fieldLabel} col-span-2`}>
-        Name
+        {t("field.name")}
         <input name="name" required maxLength={80} defaultValue={item?.name} className={fieldInput} />
       </label>
       <label className={fieldLabel}>
-        Quantity
+        {t("field.quantity")}
         <input
           name="quantity"
           type="number"
@@ -473,8 +471,8 @@ function ItemFields({ item, defaultExpiry }: { item?: BoardItem | null; defaultE
         />
       </label>
       <label className={fieldLabel}>
-        Unit
-        <input name="unit" list="unit-suggestions" maxLength={20} defaultValue={item?.unit ?? ""} placeholder="pcs, kg, g, l, ml…" className={fieldInput} />
+        {t("field.unit")}
+        <input name="unit" list="unit-suggestions" maxLength={20} defaultValue={item?.unit ?? ""} placeholder={t("field.unitPlaceholder")} className={fieldInput} />
         <datalist id="unit-suggestions">
           {UNIT_SUGGESTIONS.map((unit) => (
             <option key={unit} value={unit} />
@@ -482,7 +480,7 @@ function ItemFields({ item, defaultExpiry }: { item?: BoardItem | null; defaultE
         </datalist>
       </label>
       <label className={fieldLabel}>
-        Low stock at
+        {t("field.lowStockAt")}
         <input
           name="low_stock_at"
           type="number"
@@ -490,12 +488,12 @@ function ItemFields({ item, defaultExpiry }: { item?: BoardItem | null; defaultE
           min="0"
           step="any"
           defaultValue={item?.low_stock_at ?? ""}
-          placeholder="e.g. 1"
+          placeholder={t("field.lowStockPlaceholder")}
           className={fieldInput}
         />
       </label>
       <label className={fieldLabel}>
-        Price per unit (RM)
+        {t("field.price")}
         <input
           name="price"
           type="number"
@@ -503,20 +501,20 @@ function ItemFields({ item, defaultExpiry }: { item?: BoardItem | null; defaultE
           min="0"
           step="0.01"
           defaultValue={item?.price ?? ""}
-          placeholder="Optional"
+          placeholder={t("field.optional")}
           className={fieldInput}
         />
       </label>
       <label className={fieldLabel}>
-        Spot
+        {t("field.spot")}
         <select name="location" defaultValue={item?.location ?? "fridge"} className={fieldInput}>
-          <option value="fridge">Fridge</option>
-          <option value="freezer">Freezer</option>
-          <option value="pantry">Pantry</option>
+          <option value="fridge">{t("common.fridge")}</option>
+          <option value="freezer">{t("common.freezer")}</option>
+          <option value="pantry">{t("common.pantry")}</option>
         </select>
       </label>
       <label className={fieldLabel}>
-        Expiry
+        {t("field.expiry")}
         <input name="expires_on" type="date" defaultValue={item?.expires_on ?? defaultExpiry ?? ""} className={fieldInput} />
       </label>
     </div>
@@ -540,6 +538,7 @@ function AddDialog({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
   // Escape focus return handled by <Modal>; the header button gets focus via
   // the Modal's focusReturnId below.
 
@@ -565,8 +564,8 @@ function AddDialog({
 
   return (
     <Modal
-      title="Add to your kitchen"
-      intro="A new little ingredient has found its place!"
+      title={t("kitchen.addTitle")}
+      intro={t("kitchen.addIntro")}
       onClose={onClose}
       focusReturnId={focusReturnId}
     >
@@ -575,21 +574,21 @@ function AddDialog({
         <ItemFields defaultExpiry={defaultExpiry} />
         {!myName && (
           <label className={fieldLabel}>
-            Your name
-            <input name="added_by" maxLength={40} placeholder="Who's adding this?" className={fieldInput} />
+            {t("field.yourName")}
+            <input name="added_by" maxLength={40} placeholder={t("field.whoAdding")} className={fieldInput} />
           </label>
         )}
         {error && <p className="rounded-lg bg-[#f8e3df] px-3 py-2 text-xs text-[#a84e43]">{error}</p>}
         <div className="mt-1 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="min-h-9 rounded-xl bg-zinc-50 px-4 text-xs font-extrabold text-cocoa-soft">
-            Close
+            {t("common.close")}
           </button>
           <button
             type="submit"
             disabled={busy}
             className="min-h-9 rounded-xl bg-green-600 px-4 text-xs font-extrabold text-white transition hover:bg-green-700 disabled:opacity-60"
           >
-            {busy ? "Adding…" : "Add to kitchen"}
+            {busy ? t("kitchen.adding") : t("kitchen.addToKitchen")}
           </button>
         </div>
       </form>
@@ -610,6 +609,7 @@ function EditDialog({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -622,13 +622,13 @@ function EditDialog({
       await editItem(data);
       onSaved(String(data.get("name") ?? item.name));
     } catch {
-      setError("Couldn't save the change. Try again.");
+      setError(t("kitchen.saveFailed"));
       setBusy(false);
     }
   }
 
   return (
-    <Modal title="A little ingredient update" intro={`Fine-tuning ${item.name}.`} onClose={onClose}>
+    <Modal title={t("kitchen.editDialogTitle")} intro={t("kitchen.fineTuning", { name: item.name })} onClose={onClose}>
       <form onSubmit={onSubmit} className="grid gap-3">
         <input type="hidden" name="code" value={code} />
         <input type="hidden" name="id" value={item.id} />
@@ -636,14 +636,14 @@ function EditDialog({
         {error && <p className="rounded-lg bg-[#f8e3df] px-3 py-2 text-xs text-[#a84e43]">{error}</p>}
         <div className="mt-1 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="min-h-9 rounded-xl bg-zinc-50 px-4 text-xs font-extrabold text-cocoa-soft">
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
             disabled={busy}
             className="min-h-9 rounded-xl bg-green-600 px-4 text-xs font-extrabold text-white transition hover:bg-green-700 disabled:opacity-60"
           >
-            {busy ? "Saving…" : "Save"}
+            {busy ? t("common.saving") : t("common.save")}
           </button>
         </div>
       </form>
@@ -662,11 +662,12 @@ function ConfirmDialog({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const t = useT();
   return (
-    <Modal title={`Remove ${item.name}?`} intro="This takes it out of your kitchen list. This cannot be undone." onClose={onCancel}>
+    <Modal title={t("kitchen.removeTitle", { name: item.name })} intro={t("kitchen.removeIntro")} onClose={onCancel}>
       <div className="mt-1 flex justify-end gap-2">
         <button type="button" onClick={onCancel} className="min-h-9 rounded-xl bg-zinc-50 px-4 text-xs font-extrabold text-cocoa-soft">
-          Keep it
+          {t("kitchen.keepIt")}
         </button>
         <button
           type="button"
@@ -674,7 +675,7 @@ function ConfirmDialog({
           disabled={busy}
           className="min-h-9 rounded-xl bg-red-600 px-4 text-xs font-extrabold text-white disabled:opacity-60"
         >
-          {busy ? "Removing…" : "Remove"}
+          {busy ? t("kitchen.removing") : t("common.remove")}
         </button>
       </div>
     </Modal>
@@ -693,6 +694,7 @@ function ScanDialog({
   onClose: () => void;
 }) {
   const setOverlayRef = useEscapeClose(true, onClose);
+  const t = useT();
   return (
     <div
       ref={setOverlayRef}
@@ -703,7 +705,7 @@ function ScanDialog({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Scan groceries"
+      aria-label={t("kitchen.scanGroceries")}
     >
       <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
         <div
@@ -714,13 +716,13 @@ function ScanDialog({
               scrolls underneath, so closing never needs a scroll back up. */}
           <div className="sticky top-0 z-10 -mx-6 -mt-6 flex items-start justify-between gap-4 rounded-t-[20px] bg-paper px-6 pb-3 pt-6">
             <div>
-              <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">A little help from Miso</p>
-              <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Let&apos;s welcome your groceries.</h2>
+              <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">{t("kitchen.scanEyebrow")}</p>
+              <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">{t("kitchen.scanTitle")}</h2>
             </div>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t("common.close")}
               className="grid h-8 w-8 place-items-center rounded-full bg-zinc-50 text-cocoa-soft hover:bg-zinc-100"
             >
               <Icon name="X" size={15} />
@@ -749,6 +751,7 @@ function Modal({
   focusReturnId?: string;
 }) {
   const setOverlayRef = useEscapeClose(true, onClose, focusReturnId);
+  const t = useT();
   return (
     <div
       ref={setOverlayRef}
@@ -773,7 +776,7 @@ function Modal({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t("common.close")}
               className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-zinc-50 text-cocoa-soft hover:bg-zinc-100"
             >
               <Icon name="X" size={15} />

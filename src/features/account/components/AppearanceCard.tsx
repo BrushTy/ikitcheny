@@ -13,6 +13,8 @@ import {
   type TextSize,
 } from "@/lib/appearance";
 import SettingsCard from "@/features/account/components/SettingsCard";
+import { useT } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/translate";
 
 const noopSubscribe = () => () => {};
 
@@ -35,16 +37,16 @@ function useAppearanceValue<T>(read: () => T, serverSnapshot: T): T {
   );
 }
 
-const THEMES: { value: ThemeChoice; label: string; icon: "SUN" | "MOON" | "SPARKLES" }[] = [
-  { value: "light", label: "Light", icon: "SUN" },
-  { value: "dark", label: "Dark", icon: "MOON" },
-  { value: "system", label: "Match my device", icon: "SPARKLES" },
+const THEMES: { value: ThemeChoice; label: MessageKey; icon: "SUN" | "MOON" | "SPARKLES" }[] = [
+  { value: "light", label: "appearance.light", icon: "SUN" },
+  { value: "dark", label: "appearance.dark", icon: "MOON" },
+  { value: "system", label: "appearance.system", icon: "SPARKLES" },
 ];
 
-const SIZES: { value: TextSize; label: string }[] = [
-  { value: "small", label: "Small" },
-  { value: "normal", label: "Normal" },
-  { value: "large", label: "Large" },
+const SIZES: { value: TextSize; label: MessageKey }[] = [
+  { value: "small", label: "appearance.small" },
+  { value: "normal", label: "appearance.normal" },
+  { value: "large", label: "appearance.large" },
 ];
 
 /** Appearance card on Settings: theme (light/dark/system) and text size.
@@ -52,6 +54,7 @@ const SIZES: { value: TextSize; label: string }[] = [
  * the ThemeToggle via the shared appearance event. */
 export default function AppearanceCard() {
   const toast = useToast();
+  const t = useT();
   // true only after hydration so the initial read matches the init script.
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const theme = useAppearanceValue(readTheme, "system");
@@ -59,24 +62,24 @@ export default function AppearanceCard() {
 
   function pickTheme(value: ThemeChoice) {
     setTheme(value);
-    toast("Saved!");
+    toast(t("common.saved"));
   }
 
   function pickTextSize(value: TextSize) {
     // Applies and persists straight away, like the theme option above.
     setTextSize(value);
-    toast("Saved!");
+    toast(t("common.saved"));
   }
 
   if (!ready) return null;
 
   return (
-    <SettingsCard icon="SPARKLES" title="Appearance" subtitle="Light or dark, and how big the words are.">
+    <SettingsCard icon="SPARKLES" title={t("appearance.title")} subtitle={t("appearance.subtitle")}>
       <div>
-        <p className="text-sm font-medium">Theme</p>
+        <p className="text-sm font-medium">{t("appearance.theme")}</p>
         <div
           role="radiogroup"
-          aria-label="Theme"
+          aria-label={t("appearance.theme")}
           className="mt-2 grid grid-cols-3 gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-300 dark:bg-transparent"
         >
           {THEMES.map((option) => (
@@ -93,20 +96,20 @@ export default function AppearanceCard() {
               }`}
             >
               <Icon name={option.icon} size={15} />
-              <span className="leading-tight">{option.label}</span>
+              <span className="leading-tight">{t(option.label)}</span>
             </button>
           ))}
         </div>
         <p className="mt-1.5 text-xs text-zinc-500">
-          {theme === "system" ? "Following your device's light or dark mode." : "Applied everywhere in iKitcheny."}
+          {theme === "system" ? t("appearance.systemNote") : t("appearance.everywhere")}
         </p>
       </div>
 
       <div className="border-t border-zinc-200 pt-4 dark:border-zinc-300">
-        <p className="text-sm font-medium">Text size</p>
+        <p className="text-sm font-medium">{t("appearance.textSize")}</p>
         <div
           role="radiogroup"
-          aria-label="Text size"
+          aria-label={t("appearance.textSize")}
           className="mt-2 grid grid-cols-3 gap-1 rounded-xl border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-300 dark:bg-transparent"
         >
           {SIZES.map((option) => (
@@ -122,7 +125,7 @@ export default function AppearanceCard() {
                   : "text-cocoa-soft hover:bg-white dark:hover:bg-[#3d2e24] dark:hover:text-[#f3e9da]"
               }`}
             >
-              {option.label}
+              {t(option.label)}
             </button>
           ))}
         </div>
@@ -131,10 +134,10 @@ export default function AppearanceCard() {
           className="mt-3 rounded-lg border border-dashed border-zinc-300 px-3 py-2 text-cocoa-soft dark:border-zinc-300"
           style={{ fontSize: TEXT_SIZES[size] }}
         >
-          Milk expires in 3 days — let&apos;s cook it in time!
+          {t("appearance.preview")}
         </p>
         <p className="mt-2 text-xs text-zinc-500">
-          {size === "large" ? "Easier to read, less on screen." : size === "small" ? "More fits on screen." : "The default size."}
+          {size === "large" ? t("appearance.largeNote") : size === "small" ? t("appearance.smallNote") : t("appearance.normalNote")}
         </p>
       </div>
     </SettingsCard>

@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { lookupByRecoveryCode } from "@/features/household/actions";
+import { useT } from "@/i18n/client";
 import { Icon } from "@/components/icons";
 
 const CODE_PATTERN = /^[A-Za-z0-9_-]{12}$/;
@@ -75,6 +76,7 @@ async function decodeQrFromFile(file: File, regionId: string): Promise<string | 
 }
 
 export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLInputElement | null> }) {
+  const t = useT();
   const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -107,10 +109,10 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
         join(found.inviteCode);
         return;
       }
-      setError("No house found for that recovery code.");
+      setError(t("jh.noRecovery"));
       return;
     }
-    setError("That doesn't look like a house link, code, or recovery code.");
+    setError(t("jh.notLink"));
   }
 
   async function stopScan() {
@@ -172,11 +174,11 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
       await stopScan();
       const name = err instanceof Error ? err.name : String(err);
       if (/NotAllowed|Permission/i.test(name)) {
-        setError("Camera access was blocked. Allow the camera in your browser settings, or pick the QR from your photos.");
+        setError(t("jh.camBlocked"));
       } else if (/NotFound|Overconstrained/i.test(name)) {
-        setError("No camera found on this device. Pick the QR from your photos instead.");
+        setError(t("jh.noCam"));
       } else {
-        setError("Couldn't start the camera. Try again, or pick the QR from your photos.");
+        setError(t("jh.camFailed"));
       }
     }
   }
@@ -195,31 +197,31 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
     setError(null);
     const decoded = await decodeQrFromFile(file, regionId);
     if (!decoded) {
-      setError("Couldn't find a QR code in that image. Try a clearer screenshot of the QR.");
+      setError(t("jh.noQr"));
       return;
     }
     const code = extractCode(decoded);
     if (code) {
       join(code);
     } else {
-      setError("That QR isn't an iKitcheny house link.");
+      setError(t("jh.notOurs"));
     }
   }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
-      <p className="text-sm font-semibold uppercase tracking-wider text-green-700">Join your housemates</p>
+      <p className="text-sm font-semibold uppercase tracking-wider text-green-700">{t("jh.title")}</p>
       <div className="flex items-stretch gap-2">
         <div className="min-w-0 flex-1">
           <label htmlFor="join-code" className="text-sm font-medium">
-            Link or code
+            {t("jh.linkOrCode")}
           </label>
           <input
             id="join-code"
             ref={codeRef}
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="e.g. ceqodx0QUUME or recovery code"
+            placeholder={t("jh.placeholder")}
             className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2.5"
             autoComplete="off"
           />
@@ -230,7 +232,7 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
             onClick={stopScan}
             className="mt-6 shrink-0 rounded-full bg-red-600 px-4 text-sm font-semibold text-white"
           >
-            Stop
+            {t("jh.stop")}
           </button>
         ) : (
           <button
@@ -239,8 +241,8 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
               setError(null);
               setShowScanChoice(true);
             }}
-            aria-label="Scan a house QR code"
-            title="Scan QR"
+            aria-label={t("jh.scanAria")}
+            title={t("jh.scanTitle")}
             className="mt-6 shrink-0 rounded-lg border border-zinc-300 px-3 py-2 hover:bg-zinc-50"
           >
             <svg
@@ -291,13 +293,13 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
           onClick={() => setShowScanChoice(false)}
           role="dialog"
-          aria-label="Scan QR code"
+          aria-label={t("jh.scanDialog")}
         >
           <div
             className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-xl dark:bg-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="text-base font-bold text-black dark:text-white">Scan a house QR code</p>
+            <p className="text-base font-bold text-black dark:text-white">{t("jh.scanAria")}</p>
 
             <button
               type="button"
@@ -305,10 +307,10 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
               className="mt-3 w-full rounded-xl border border-zinc-300 bg-white p-3 text-left transition hover:bg-zinc-50 active:scale-[0.98]"
             >
               <span className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900">
-                <Icon name="CAMERA" size={16} className="text-cocoa-soft" /> Use camera
+                <Icon name="CAMERA" size={16} className="text-cocoa-soft" /> {t("jh.useCamera")}
               </span>
               <span className="mt-0.5 block text-xs text-zinc-500">
-                Scan a live QR code. We&apos;ll ask for camera access — only used for scanning.
+                {t("jh.useCameraText")}
               </span>
             </button>
 
@@ -318,10 +320,10 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
               className="mt-2 w-full rounded-xl border border-zinc-300 bg-white p-3 text-left transition hover:bg-zinc-50 active:scale-[0.98]"
             >
               <span className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900">
-                <Icon name="IMAGE" size={16} className="text-cocoa-soft" /> Choose from library
+                <Icon name="IMAGE" size={16} className="text-cocoa-soft" /> {t("jh.library")}
               </span>
               <span className="mt-0.5 block text-xs text-zinc-500">
-                Scan a QR screenshot someone sent you. We&apos;ll ask you to pick the image.
+                {t("jh.libraryText")}
               </span>
             </button>
 
@@ -330,7 +332,7 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
               onClick={() => setShowScanChoice(false)}
               className="mt-2 w-full rounded-xl bg-zinc-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-600 active:scale-95"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           </div>
         </div>
@@ -339,10 +341,10 @@ export default function JoinHouse({ codeRef }: { codeRef?: React.RefObject<HTMLI
       {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
       <button className="w-full rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
-        Join house
+        {t("jh.join")}
       </button>
       <p className="text-xs text-zinc-500">
-        Ask a housemate for their kitchen link or recovery code — anyone with it can see and edit the list.
+        {t("jh.ask")}
       </p>
     </form>
   );

@@ -11,6 +11,7 @@ import ForgotPasswordForm from "@/features/account/components/ForgotPasswordForm
 import AppHeader from "@/components/AppHeader";
 import AppFooter from "@/components/AppFooter";
 import Image from "next/image";
+import { useT } from "@/i18n/client";
 
 type Mode = "signin" | "signup";
 type Stage = "form" | "verify" | "forgot";
@@ -22,6 +23,7 @@ type Stage = "form" | "verify" | "forgot";
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("signin");
+  const t = useT();
   const [stage, setStage] = useState<Stage>("form");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,19 +60,13 @@ export default function LoginPage() {
         // confirmed the email even though the exchange failed.
         if (query.get("confirmed") === "1") {
           setMode("signin");
-          setInfo("Your email is confirmed! Sign in with your password to continue.");
+          setInfo(t("auth.confirmed"));
         } else if (window.location.hash.includes("error_code=otp_expired")) {
-          setError(
-            "This link was already used or has expired. If you already confirmed your email, just sign in with your password. Otherwise, sign up again to get a new link.",
-          );
+          setError(t("auth.linkUsed"));
         } else if (query.get("reason") === "confirm") {
-          setError(
-            "This confirmation link has expired or was already used. If you already confirmed, sign in with your password. Otherwise, sign up again to get a new link.",
-          );
+          setError(t("auth.confirmExpired"));
         } else if (query.get("error")) {
-          setError(
-            "That sign-in link didn't work. It may have expired or been opened in a different browser. If you confirmed your email, sign in with your password below.",
-          );
+          setError(t("auth.linkFailed"));
         }
       } else {
         setLoggedIn(true);
@@ -109,7 +105,7 @@ export default function LoginPage() {
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [t]);
 
   // Safe-next: "/foo" is fine, "//evil.com" or "/\..." or full URLs are not.
   function safeNext(): string {
@@ -126,7 +122,7 @@ export default function LoginPage() {
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext())}` },
     });
     if (error) {
-      setError(friendlyAuthError(error.message));
+      setError(friendlyAuthError(error.message, t));
       setBusy(false);
     }
   }
@@ -156,7 +152,7 @@ export default function LoginPage() {
     setBusy(false);
 
     if (error) {
-      setError(friendlyAuthError(error.message));
+      setError(friendlyAuthError(error.message, t));
       return;
     }
     // Supabase returns a user with no identities (and sends no email) when the
@@ -164,7 +160,7 @@ export default function LoginPage() {
     if (data.user && data.user.identities?.length === 0) {
       setPendingEmail(email); // pre-fills the sign-in email box
       setMode("signin");
-      setError("This email already has an account. Sign in with your password instead.");
+      setError(t("auth.hasAccount"));
       return;
     }
     if (data.session) {
@@ -195,10 +191,10 @@ export default function LoginPage() {
     });
     setBusy(false);
     if (error) {
-      setError(friendlyAuthError(error.message));
+      setError(friendlyAuthError(error.message, t));
       return;
     }
-    setInfo("Sent again. Check your inbox (and spam).");
+    setInfo(t("auth.sentAgain"));
   }
 
   async function signIn(event: React.FormEvent<HTMLFormElement>) {
@@ -215,7 +211,7 @@ export default function LoginPage() {
     setBusy(false);
 
     if (error) {
-      setError(friendlyAuthError(error.message));
+      setError(friendlyAuthError(error.message, t));
       return;
     }
     // Send them to their original destination (e.g. a house page that asked
@@ -239,9 +235,9 @@ export default function LoginPage() {
     const { error } = await supabase.auth.resetPasswordForEmail(email);
     setBusy(false);
     setInfo(
-      "If an account exists for that email, we've sent a link to reset your password. It expires in 5 minutes.",
+      t("auth.resetSent"),
     );
-    if (error) setError(friendlyAuthError(error.message));
+    if (error) setError(friendlyAuthError(error.message, t));
   }
 
   async function signOut() {
@@ -259,13 +255,13 @@ export default function LoginPage() {
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
         <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 text-center shadow-sm dark:bg-zinc-100">
           <p className="text-sm text-zinc-700">
-            Signed in as <span className="font-semibold">{name}</span>
+            {t("auth.signedInAs")} <span className="font-semibold">{name}</span>
           </p>
           <Link href="/" className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800">
-            Go to your kitchens
+            {t("auth.goKitchens")}
           </Link>
           <button onClick={signOut} className="text-sm font-semibold text-zinc-500 underline">
-            Sign out
+            {t("common.signOut")}
           </button>
         </div>
       </main>
@@ -282,7 +278,7 @@ export default function LoginPage() {
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
         <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-          <h1 className="mt-2 text-3xl font-bold">Reset your password</h1>
+          <h1 className="mt-2 text-3xl font-bold">{t("auth.resetTitle")}</h1>
         </div>
         <ForgotPasswordForm forgotEmail={forgotEmail} busy={busy} sendResetLink={sendResetLink}>
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
@@ -292,7 +288,7 @@ export default function LoginPage() {
             onClick={() => { setStage("form"); setMode("signin"); setError(null); setInfo(null); }}
             className="text-sm font-semibold text-zinc-500 underline"
           >
-            Back to sign in
+            {t("auth.backToSignIn")}
           </button>
         </ForgotPasswordForm>
       </main>
@@ -309,10 +305,9 @@ export default function LoginPage() {
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
         <div className="text-center">
           <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-          <h1 className="mt-2 text-3xl font-bold">Check your email</h1>
+          <h1 className="mt-2 text-3xl font-bold">{t("auth.checkEmail")}</h1>
           <p className="mt-2 text-sm text-zinc-600">
-            We sent a confirmation link to <span className="font-semibold">{pendingEmail}</span>. Open it on this
-            device to finish signing up — you&apos;ll be signed in automatically. The link expires in 5 minutes.
+            {t("auth.sentTo")} <span className="font-semibold">{pendingEmail}</span>. {t("auth.sentToEnd")}
           </p>
         </div>
         <div className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
@@ -321,7 +316,7 @@ export default function LoginPage() {
             disabled={busy}
             className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
           >
-            {busy ? "Sending…" : "Resend link"}
+            {busy ? t("auth.sending") : t("auth.resend")}
           </button>
           <button
             onClick={() => {
@@ -332,7 +327,7 @@ export default function LoginPage() {
             }}
             className="text-sm font-semibold text-zinc-500 underline"
           >
-            Back to sign in
+            {t("auth.backToSignIn")}
           </button>
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
           {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{info}</p>}
@@ -351,22 +346,22 @@ export default function LoginPage() {
       <div className="flex flex-col items-center text-center">
         <Image
           src="/brand/ikitcheny-logo-512.png"
-          alt="iKitcheny logo: a happy ginger cat chef holding a tablet with a shopping basket in a cosy kitchen"
+          alt={t("landing.logoAlt")}
           width={120}
           height={120}
           priority
           className="h-[120px] w-[120px] drop-shadow-[0_8px_18px_rgba(74,46,31,0.22)]"
         />
         <h1 className="mt-4 font-heading text-3xl font-semibold">
-          {mode === "signin" ? "Welcome back" : "Create your account"}
+          {mode === "signin" ? t("auth.welcomeBack") : t("auth.createAccount")}
         </h1>
         <p className="mt-1 text-sm text-zinc-500">
-          Your Personal Kitchen Companion in Your Pocket.
+          {t("landing.tagline")}
         </p>
         <p className="mt-2 text-sm text-zinc-600">
           {mode === "signin"
-            ? "Sign in to join a house and manage it with your housemates."
-            : "Create an account to unlock full management of your kitchens."}
+            ? t("auth.signInPitch")
+            : t("auth.signUpPitch")}
         </p>
       </div>
 
@@ -395,7 +390,7 @@ export default function LoginPage() {
 
         <div className="flex items-center gap-3 text-xs text-zinc-400">
           <span className="h-px flex-1 bg-zinc-200" />
-          or
+          {t("auth.or")}
           <span className="h-px flex-1 bg-zinc-200" />
         </div>
 
@@ -411,30 +406,29 @@ export default function LoginPage() {
             <path fill="#FBBC05" d="M5.84 14.1c-.23-.69-.35-1.42-.35-2.1s.13-1.42.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z" />
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
           </svg>
-          {mode === "signin" ? "Sign in with Google" : "Sign up with Google"}
+          {mode === "signin" ? t("auth.googleIn") : t("auth.googleUp")}
         </button>
 
         <p className="text-center text-xs text-zinc-500">
           {mode === "signin" ? (
             <>
-              New here?{" "}
+              {t("auth.newHere")}{" "}
               <button onClick={() => { switchMode("signup"); }} className="font-semibold text-green-700 underline">
-                Create an account
+                {t("auth.createAnAccount")}
               </button>
             </>
           ) : (
             <>
-              Already have an account?{" "}
+              {t("auth.haveAccount")}{" "}
               <button onClick={() => { switchMode("signin"); }} className="font-semibold text-green-700 underline">
-                Sign in instead
+                {t("auth.signInInstead")}
               </button>
             </>
           )}
         </p>
 
         <p className="text-center text-xs text-zinc-400">
-          Anyone with a house link can view and add items. Join the house (signed in) to edit or delete, and only
-          owners can reset the link.
+          {t("auth.linkNote")}
         </p>
       </div>
     </main>

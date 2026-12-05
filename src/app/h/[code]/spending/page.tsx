@@ -9,6 +9,9 @@ import { currentMonthKey, isMonthKey, monthKeyOf, monthLabel, monthStartISO, shi
 import { ingredientIcon } from "@/lib/ingredientIcon";
 import PurchasePrice from "@/features/spending/components/PurchasePrice";
 import { SpendingSkeleton } from "@/features/household/components/PageSkeletons";
+import { getLang } from "@/i18n/server";
+import { makeT } from "@/i18n/translate";
+import { localeOf } from "@/i18n/config";
 
 /** Grocery spending tracker: what the house spent each month, the last six
  * months at a glance, what the money went on, and the shopping history
@@ -32,6 +35,10 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
   await connection(); // "this month" depends on today's date
   const household = await getHousehold(code);
   if (!household) notFound();
+  const lang = await getLang();
+  const t = makeT(lang);
+  const locale = localeOf(lang);
+  const label = (key: string, short = false) => monthLabel(key, short, locale);
 
   const thisMonth = currentMonthKey();
   const month = isMonthKey(rawMonth) && rawMonth <= thisMonth ? rawMonth : thisMonth;
@@ -62,8 +69,8 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
   const top = [...spendByName.values()].sort((a, b) => b.total - a.total).slice(0, 5);
 
   // History grouped by day (Malaysia time).
-  const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" });
-  const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kuala_Lumpur" });
+  const dayFormat = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" });
+  const timeFormat = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kuala_Lumpur" });
   const days: { label: string; rows: Purchase[] }[] = [];
   for (const row of rows) {
     const label = dayFormat.format(new Date(row.bought_at));
@@ -79,37 +86,37 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">Where the grocery money went</p>
-          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">Spending</h1>
-          <p className="mt-1 text-sm text-zinc-500">Everything you tick as purchased in the shopping list lands here.</p>
+          <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">{t("spend.eyebrow")}</p>
+          <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">{t("spend.title")}</h1>
+          <p className="mt-1 text-sm text-zinc-500">{t("spend.subtitle")}</p>
         </div>
         <Link
           href={`/h/${code}/shopping`}
           className="inline-flex items-center gap-1.5 rounded-full border border-line-warm bg-paper px-3 py-2 text-xs font-extrabold text-cocoa-soft hover:bg-paper-2 dark:hover:bg-[#3d2e24]"
         >
-          <Icon name="BASKET" size={14} /> Shopping list
+          <Icon name="BASKET" size={14} /> {t("nav.shopping")}
         </Link>
       </header>
 
       {/* Month switcher */}
-      <nav aria-label="Month" className="flex items-center justify-between rounded-full border border-line-warm bg-paper p-1">
+      <nav aria-label={t("spend.month")} className="flex items-center justify-between rounded-full border border-line-warm bg-paper p-1">
         <Link
           href={monthHref(shiftMonth(month, -1))}
-          aria-label={`Previous month, ${monthLabel(shiftMonth(month, -1))}`}
+          aria-label={t("spend.prev", { month: label(shiftMonth(month, -1)) })}
           className="grid h-9 w-9 rotate-180 place-items-center rounded-full text-cocoa-soft hover:bg-paper-2 dark:hover:bg-[#3d2e24]"
         >
           <Icon name="CHEVRON" size={16} />
         </Link>
         <p className="font-heading text-base font-bold text-cocoa">
-          {monthLabel(month)}
-          {isCurrent && <span className="ml-2 rounded-full bg-peach-soft px-2 py-0.5 align-middle text-[0.625rem] font-extrabold text-terracotta">This month</span>}
+          {label(month)}
+          {isCurrent && <span className="ml-2 rounded-full bg-peach-soft px-2 py-0.5 align-middle text-[0.625rem] font-extrabold text-terracotta">{t("spend.thisMonth")}</span>}
         </p>
         {isCurrent ? (
           <span className="h-9 w-9" aria-hidden="true" />
         ) : (
           <Link
             href={monthHref(shiftMonth(month, 1))}
-            aria-label={`Next month, ${monthLabel(shiftMonth(month, 1))}`}
+            aria-label={t("spend.next", { month: label(shiftMonth(month, 1)) })}
             className="grid h-9 w-9 place-items-center rounded-full text-cocoa-soft hover:bg-paper-2 dark:hover:bg-[#3d2e24]"
           >
             <Icon name="CHEVRON" size={16} />
@@ -119,47 +126,46 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         {/* Monthly summary */}
-        <section aria-label={`${monthLabel(month)} summary`} className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
-          <p className="text-xs font-bold text-zinc-500">{isCurrent ? "Spent so far this month" : `Spent in ${monthLabel(month)}`}</p>
+        <section aria-label={t("spend.summary", { month: label(month) })} className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
+          <p className="text-xs font-bold text-zinc-500">{isCurrent ? t("spend.soFar") : t("spend.spentIn", { month: label(month) })}</p>
           <p className="mt-1 font-heading text-4xl font-bold text-cocoa">{formatRM(total)}</p>
           <p className="mt-1.5 text-xs text-zinc-500">
             {change === null ? (
-              previous === 0 && total > 0 ? "Nothing recorded the month before." : " "
+              previous === 0 && total > 0 ? t("spend.nothingBefore") : " "
             ) : (
               <span className={`font-extrabold ${change > 0 ? "text-[#b65f50] dark:text-[#e59a8c]" : "text-sage"}`}>
                 {change > 0 ? "▲" : change < 0 ? "▼" : "="} {Math.abs(change)}%
               </span>
             )}
-            {change !== null && ` vs ${monthLabel(shiftMonth(month, -1))} (${formatRM(previous)})`}
+            {change !== null && t("spend.vs", { month: label(shiftMonth(month, -1)), amount: formatRM(previous) })}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-paper-2 px-3 py-2.5">
               <p className="font-heading text-xl font-bold text-cocoa">{rows.length}</p>
-              <p className="text-[0.6875rem] font-bold text-zinc-500">{rows.length === 1 ? "thing bought" : "things bought"}</p>
+              <p className="text-[0.6875rem] font-bold text-zinc-500">{rows.length === 1 ? t("spend.thingBought") : t("spend.thingsBought")}</p>
             </div>
             <div className="rounded-xl bg-paper-2 px-3 py-2.5">
               <p className="font-heading text-xl font-bold text-cocoa">{rows.length - unpriced}</p>
-              <p className="text-[0.6875rem] font-bold text-zinc-500">with a price</p>
+              <p className="text-[0.6875rem] font-bold text-zinc-500">{t("spend.withPrice")}</p>
             </div>
           </div>
           {unpriced > 0 && (
             <p className="mt-3 rounded-xl bg-[#fbf0d4] px-3 py-2 text-xs font-bold text-[#a37c2e] dark:bg-[#3d3220] dark:text-[#e2b968]">
-              {unpriced} {unpriced === 1 ? "purchase has" : "purchases have"} no price, so {unpriced === 1 ? "it isn't" : "they aren't"} in the
-              total. Tap <span className="whitespace-nowrap">“+ Add price”</span> below to add what you paid.
+              {unpriced === 1 ? t("spend.unpricedOne") : t("spend.unpriced", { n: unpriced })}
             </p>
           )}
         </section>
 
         {/* Last six months */}
-        <section aria-label="Last six months" className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
-          <p className="text-xs font-bold text-zinc-500">Last 6 months</p>
+        <section aria-label={t("spend.sixMonths")} className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
+          <p className="text-xs font-bold text-zinc-500">{t("spend.sixMonths")}</p>
           <div className="mt-4 flex h-[150px] items-end gap-2">
             {totals.map(({ key, total: monthTotal }) => (
               <Link
                 key={key}
                 href={monthHref(key)}
-                title={`${monthLabel(key)}: ${formatRM(monthTotal)}`}
-                aria-label={`${monthLabel(key)}: ${formatRM(monthTotal)}`}
+                title={`${label(key)}: ${formatRM(monthTotal)}`}
+                aria-label={`${label(key)}: ${formatRM(monthTotal)}`}
                 aria-current={key === month ? "true" : undefined}
                 className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
               >
@@ -172,7 +178,7 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
                   }`}
                   style={{ height: `${Math.max(4, (monthTotal / peak) * 110)}px` }}
                 />
-                <span className={`text-[0.625rem] font-bold ${key === month ? "text-cocoa" : "text-zinc-400"}`}>{monthLabel(key, true)}</span>
+                <span className={`text-[0.625rem] font-bold ${key === month ? "text-cocoa" : "text-zinc-400"}`}>{label(key, true)}</span>
               </Link>
             ))}
           </div>
@@ -180,8 +186,8 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
       </div>
 
       {top.length > 0 && (
-        <section aria-label="Most spent on" className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
-          <h2 className="font-heading text-lg font-bold text-cocoa">Most spent on</h2>
+        <section aria-label={t("spend.mostSpent")} className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
+          <h2 className="font-heading text-lg font-bold text-cocoa">{t("spend.mostSpent")}</h2>
           <ul className="mt-3 grid gap-2">
             {top.map((entry) => (
               <li key={entry.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
@@ -200,20 +206,20 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
       )}
 
       {/* Shopping history */}
-      <section aria-label="Shopping history" className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
+      <section aria-label={t("spend.history")} className="rounded-[18px] border border-line-warm bg-paper p-5 shadow-[0_5px_18px_rgba(107,74,59,0.025)]">
         <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
-          <Icon name="CLOCK" size={18} className="text-terracotta" /> Shopping history
+          <Icon name="CLOCK" size={18} className="text-terracotta" /> {t("spend.history")}
         </h2>
         {days.length === 0 ? (
           <p className="mt-3 rounded-xl border border-dashed border-zinc-300 p-4 text-sm text-zinc-500">
-            Nothing bought in {monthLabel(month)}.{" "}
+            {t("spend.nothingIn", { month: label(month) })}{" "}
             {isCurrent && (
               <>
-                Tick things off in your{" "}
+                {t("spend.tickOff")}{" "}
                 <Link href={`/h/${code}/shopping`} className="font-bold text-terracotta hover:underline">
-                  shopping list
+                  {t("spend.shoppingList")}
                 </Link>{" "}
-                as you buy them, and add a price to see your spending.
+                {t("spend.tickOffEnd")}
               </>
             )}
           </p>

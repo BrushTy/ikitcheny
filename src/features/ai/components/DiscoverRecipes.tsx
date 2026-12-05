@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { useToast } from "@/components/Toast";
+import { useT } from "@/i18n/client";
+import type { MessageKey } from "@/i18n/translate";
 import { useEscapeClose } from "@/components/useEscapeClose";
 import { cookRecipe, findRecipe, suggestMeals, type Recipe, type RecipesResult } from "@/features/ai/actions";
 import { saveFavourite } from "@/features/favourites/actions";
@@ -13,12 +15,12 @@ import { saveFavourite } from "@/features/favourites/actions";
 const MEALS = ["any", "breakfast", "lunch", "dinner", "snack"] as const;
 type Meal = (typeof MEALS)[number];
 
-const MEAL_LABELS: Record<Meal, string> = {
-  any: "Any meal",
-  breakfast: "Breakfast",
-  lunch: "Lunch",
-  dinner: "Dinner",
-  snack: "Little bites",
+const MEAL_LABELS: Record<Meal, MessageKey> = {
+  any: "meal.any",
+  breakfast: "meal.breakfast",
+  lunch: "meal.lunch",
+  dinner: "meal.dinner",
+  snack: "meal.snack",
 };
 
 const MEAL_ICONS: Record<Meal, Parameters<typeof Icon>[0]["name"]> = {
@@ -73,6 +75,7 @@ function matchKitchen(name: string, kitchen: { id: string; name: string }[]): st
  * All AI calls and actions are the existing ones. */
 export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoRun, kitchen = [], history = [] }: Props) {
   const [query, setQuery] = useState("");
+  const t = useT();
   const [found, searchAction, searching] = useActionState<RecipesResult | null, string>(
     async (_prev, dish) => findRecipe({ query: dish, items: [...expiringFirst, ...otherItems] }),
     null,
@@ -111,9 +114,9 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
       {/* Recipe search: any dish you want to make, Miso shows you how. */}
       <section className="rounded-[20px] border border-line-warm bg-paper p-4 sm:p-5">
         <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
-          <Icon name="SEARCH" size={18} className="text-terracotta" /> Know what you want to cook?
+          <Icon name="SEARCH" size={18} className="text-terracotta" /> {t("recipes.searchTitle")}
         </h2>
-        <p className="mt-0.5 text-xs text-zinc-500">Type any dish and Miso will show you how to make it, with what you already have ticked off.</p>
+        <p className="mt-0.5 text-xs text-zinc-500">{t("recipes.searchText")}</p>
         <form
           className="mt-3 flex flex-col gap-2 sm:flex-row"
           action={() => {
@@ -124,13 +127,13 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
         >
           <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-zinc-200 bg-paper-2 px-3 text-cocoa-soft focus-within:border-caramel">
             <Icon name="COOK" size={16} />
-            <span className="sr-only">Dish name</span>
+            <span className="sr-only">{t("recipes.dishName")}</span>
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               maxLength={80}
-              placeholder="e.g. Nasi goreng kampung, pancakes…"
+              placeholder={t("recipes.searchPlaceholder")}
               enterKeyHint="search"
               className="min-w-0 flex-1 bg-transparent text-sm text-cocoa outline-none placeholder:text-zinc-400"
             />
@@ -139,10 +142,10 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
             disabled={searching || query.trim().length < 2}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-cocoa px-5 text-sm font-extrabold text-paper transition hover:brightness-110 disabled:opacity-50"
           >
-            {searching ? "Finding…" : "Find recipe"}
+            {searching ? t("recipes.finding") : t("recipes.find")}
           </button>
         </form>
-        {searching && <p className="font-accent mt-2 text-sm text-zinc-500">Miso is flipping through the cookbook…</p>}
+        {searching && <p className="font-accent mt-2 text-sm text-zinc-500">{t("recipes.flipping")}</p>}
         {foundError && !searching && (
           <p className="mt-2 rounded-xl bg-[#f8e3df] p-3 text-sm text-[#a84e43] dark:bg-[#3d2620] dark:text-[#e59a8c]">{foundError}</p>
         )}
@@ -158,10 +161,10 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
             <span className="min-w-0 flex-1">
               <span className="block truncate font-heading text-sm font-bold text-cocoa">{foundRecipe.name}</span>
               <span className="block text-xs text-zinc-500">
-                {foundRecipe.ingredients.filter((ing) => ing.itemId).length} of {foundRecipe.ingredients.length} ingredients in your kitchen
+                {t("recipes.inYourKitchen", { have: foundRecipe.ingredients.filter((ing) => ing.itemId).length, total: foundRecipe.ingredients.length })}
               </span>
             </span>
-            <span className="text-xs font-extrabold text-terracotta">View →</span>
+            <span className="text-xs font-extrabold text-terracotta">{t("recipes.view")}</span>
           </button>
         )}
       </section>
@@ -172,12 +175,12 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
       <section className="flex gap-6 overflow-hidden rounded-[20px] border border-[#efddc7] bg-[#f5e4cf] p-5 sm:p-7 dark:border-zinc-200 dark:bg-zinc-100">
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-xl font-bold leading-tight text-cocoa sm:text-2xl">
-            Recipe ideas from <span className="font-accent text-terracotta">your kitchen</span>
+            {t("recipes.ideasTitle")} <span className="font-accent text-terracotta">{t("recipes.ideasTitleAccent")}</span>
           </h2>
-          <p className="mt-1 text-xs text-zinc-500">Miso suggests dishes using what you already have, soonest-to-expire first.</p>
+          <p className="mt-1 text-xs text-zinc-500">{t("recipes.ideasText")}</p>
 
-          <p className="mt-4 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-500">Which meal?</p>
-          <div className="mt-1.5 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Meal">
+          <p className="mt-4 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-500">{t("recipes.whichMeal")}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("recipes.meal")}>
             {MEALS.map((option) => (
               <button
                 key={option}
@@ -191,7 +194,7 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
                     : "border-[#e6cfb3] bg-paper text-cocoa-soft hover:bg-zinc-50 dark:border-zinc-200"
                 }`}
               >
-                {MEAL_LABELS[option]}
+                {t(MEAL_LABELS[option])}
               </button>
             ))}
           </div>
@@ -205,9 +208,9 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
             className="mt-4 flex w-full items-center justify-between gap-3 rounded-xl bg-paper/70 px-3 py-2.5 text-left transition hover:bg-paper dark:bg-[#3d2e24] dark:hover:bg-[#46352a]"
           >
             <span>
-              <span className="block text-sm font-bold text-cocoa">Only use what I have</span>
+              <span className="block text-sm font-bold text-cocoa">{t("recipes.onlyHave")}</span>
               <span className="block text-xs text-zinc-500">
-                {onlyHave ? "No extra ingredients will be added." : "Off: recipes may need a few extra things."}
+                {onlyHave ? t("recipes.onlyHaveOn") : t("recipes.onlyHaveOff")}
               </span>
             </span>
             <span
@@ -232,14 +235,14 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-green-600 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-green-700 disabled:opacity-60 sm:w-auto"
             >
               <Icon name="SPARKLES" size={16} />
-              {pending ? "Thinking…" : recipes ? "Get new ideas" : "Get recipe ideas"}
+              {pending ? t("recipes.thinking") : recipes ? t("recipes.newIdeas") : t("recipes.getIdeas")}
             </button>
           </form>
         </div>
         <div className="relative hidden shrink-0 self-center sm:block">
           <Image
             src="/showcase/miso-app-icon.jpg"
-            alt="Miso the chef cat"
+            alt={t("recipes.chefAlt")}
             width={120}
             height={120}
             className="rotate-3 rounded-[26px] border-4 border-[#fff4e4] object-cover shadow-[0_10px_22px_rgba(108,71,46,0.12)] dark:border-zinc-200"
@@ -253,18 +256,18 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
       )}
       {pending && !recipes && (
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-paper p-8 text-center">
-          <Image src="/showcase/miso-app-icon.jpg" alt="Miso thinking" width={82} height={82} className="h-[82px] w-[82px] rounded-[22px] object-cover" />
-          <p className="font-accent text-sm text-zinc-500">Miso is peeking into your fridge…</p>
+          <Image src="/showcase/miso-app-icon.jpg" alt={t("recipes.thinkingAlt")} width={82} height={82} className="h-[82px] w-[82px] rounded-[22px] object-cover" />
+          <p className="font-accent text-sm text-zinc-500">{t("recipes.peeking")}</p>
         </div>
       )}
       {empty && (
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-paper p-8 text-center">
-          <Image src="/showcase/miso-app-icon.jpg" alt="Miso the kitchen cat" width={82} height={82} className="h-[82px] w-[82px] rounded-[22px] object-cover" />
-          <h3 className="mt-1 font-heading text-lg font-bold text-cocoa">Not quite enough ingredients yet.</h3>
+          <Image src="/showcase/miso-app-icon.jpg" alt={t("kitchen.misoAlt")} width={82} height={82} className="h-[82px] w-[82px] rounded-[22px] object-cover" />
+          <h3 className="mt-1 font-heading text-lg font-bold text-cocoa">{t("recipes.notEnough")}</h3>
           <p className="text-sm text-zinc-500">
-            Try another meal or{" "}
+            {t("recipes.tryAnother")}{" "}
             <Link href={`/h/${code}/kitchen`} className="font-bold text-terracotta hover:underline">
-              add a few things to your kitchen
+              {t("recipes.addAFew")}
             </Link>
             .
           </p>
@@ -293,8 +296,8 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
             <Icon name="HEART" size={14} />
           </span>
           <p className="text-sm text-zinc-500">
-            <strong className="font-bold text-cocoa">Cook with what you have.</strong>{" "}
-            <span className="font-accent">Your best next meal might already be in your kitchen.</span>
+            <strong className="font-bold text-cocoa">{t("recipes.cookWithWhatYouHave")}</strong>{" "}
+            <span className="font-accent">{t("recipes.bestNextMeal")}</span>
           </p>
         </div>
       )}
@@ -303,13 +306,13 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
       <section className="rounded-[20px] border border-line-warm bg-paper p-4 sm:p-5">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
-            <Icon name="CLOCK" size={18} className="text-terracotta" /> Cook history
+            <Icon name="CLOCK" size={18} className="text-terracotta" /> {t("recipes.history")}
           </h2>
-          {history.length > 0 && <span className="text-xs text-zinc-500">{history.length === 1 ? "1 dish" : `${history.length} dishes`}</span>}
+          {history.length > 0 && <span className="text-xs text-zinc-500">{history.length === 1 ? t("recipes.oneDish") : t("recipes.dishes", { n: history.length })}</span>}
         </div>
         {history.length === 0 ? (
           <p className="mt-2 text-sm text-zinc-500">
-            Nothing cooked yet. Tap <strong className="text-cocoa">I cooked this</strong> on a recipe and it will show up here.
+            {t("recipes.nothingCooked")} <strong className="text-cocoa">{t("recipes.cookedThis")}</strong> {t("recipes.nothingCookedEnd")}
           </p>
         ) : (
           <>
@@ -323,7 +326,7 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
                     <span className="block truncate text-sm font-bold text-cocoa">{entry.name}</span>
                     <span className="block truncate text-xs text-zinc-500">
                       {entry.when}
-                      {entry.by ? ` · by ${entry.by}` : ""}
+                      {entry.by ? t("recipes.by", { name: entry.by }) : ""}
                     </span>
                   </span>
                   {entry.steps.length > 0 && (
@@ -341,7 +344,7 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
                       }
                       className="shrink-0 rounded-lg bg-peach-soft px-2.5 py-1.5 text-xs font-bold text-terracotta hover:brightness-95"
                     >
-                      Cook again
+                      {t("recipes.cookAgain")}
                     </button>
                   )}
                 </li>
@@ -353,7 +356,7 @@ export default function DiscoverRecipes({ code, expiringFirst, otherItems, autoR
                 onClick={() => setShowAllHistory((value) => !value)}
                 className="mt-2 text-xs font-extrabold text-terracotta hover:underline"
               >
-                {showAllHistory ? "Show less" : `Show all ${history.length}`}
+                {showAllHistory ? t("recipes.showLess") : t("recipes.showAll", { n: history.length })}
               </button>
             )}
           </>
@@ -381,6 +384,7 @@ function RecipeCard({
 }) {
   const toast = useToast();
   const [saved, setSaved] = useState(false);
+  const t = useT();
   // Same rule the detail dialog uses: an ingredient is "in your kitchen"
   // when the AI resolved it to an inventory item (itemId !== null).
   const inKitchen = recipe.ingredients.filter((ing) => ing.itemId !== null).length;
@@ -395,12 +399,12 @@ function RecipeCard({
     });
     if (result.ok) {
       setSaved(true);
-      toast("Tucked into your favourites.");
+      toast(t("recipes.tucked"));
     } else if (result.duplicate) {
-      toast("Already in your favourites.");
+      toast(t("recipes.already"));
       setSaved(true);
     } else {
-      toast("Couldn't save the recipe. Try again.");
+      toast(t("recipes.saveFailed"));
     }
   }
 
@@ -409,13 +413,13 @@ function RecipeCard({
       <div className={`relative flex h-[110px] items-center justify-center ${tone}`}>
         <Icon name={MEAL_ICONS.any} size={40} className="opacity-70" />
         <span className="absolute left-2.5 top-2.5 rounded-full bg-[#fff8edeb] px-2 py-1 text-[0.5625rem] font-extrabold uppercase tracking-[0.08em] text-[#9b704c]">
-          Recipe idea
+          {t("recipes.idea")}
         </span>
         <button
           type="button"
           onClick={save}
-          aria-label={saved ? `Saved ${recipe.name} to favourites` : `Save ${recipe.name} to favourites`}
-          title={saved ? "Saved to favourites" : "Save to favourites"}
+          aria-label={saved ? t("recipes.savedAria", { name: recipe.name }) : t("recipes.saveAria", { name: recipe.name })}
+          title={saved ? t("recipes.savedTitle") : t("recipes.saveTitle")}
           className={`absolute right-2.5 top-2.5 grid h-[29px] w-[29px] place-items-center rounded-full ${
             saved ? "bg-[#f8e4dd] text-[#bf705a]" : "bg-[#fffaf1] text-[#a77c64]"
           }`}
@@ -426,14 +430,14 @@ function RecipeCard({
       <div className="p-3">
         <h3 className="font-heading text-[0.9375rem] font-bold leading-tight text-cocoa">{recipe.name}</h3>
         <p className="mt-1 line-clamp-2 min-h-[27px] text-xs leading-relaxed text-zinc-500">
-          Uses {inKitchen} of {total} of your kitchen items.
+          {t("recipes.uses", { have: inKitchen, total })}
         </p>
         <div className="mt-2.5 flex items-center gap-2.5 text-xs text-zinc-500">
           <span className="flex items-center gap-1">
-            <Icon name="CHECKLIST" size={11} /> {recipe.steps.length} steps
+            <Icon name="CHECKLIST" size={11} /> {t("recipes.steps", { n: recipe.steps.length })}
           </span>
           <span className="ml-auto font-extrabold text-sky-700">
-            {inKitchen}/{total} in kitchen
+            {t("recipes.inKitchenCount", { have: inKitchen, total })}
           </span>
         </div>
         <div className="mt-2.5 border-t border-zinc-100 pt-2.5">
@@ -442,7 +446,7 @@ function RecipeCard({
             onClick={onOpen}
             className="text-xs font-extrabold text-terracotta hover:underline"
           >
-            View recipe →
+            {t("recipes.viewRecipe")}
           </button>
         </div>
       </div>
@@ -463,6 +467,7 @@ function RecipeDialog({
   const router = useRouter();
   const setOverlayRef = useEscapeClose(true, onClose);
   const [cooked, setCooked] = useState(false);
+  const t = useT();
   const [missing, setMissing] = useState<{ name: string; quantity: number; unit: string }[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState(false);
@@ -478,7 +483,7 @@ function RecipeDialog({
       setCooked(true);
       router.refresh(); // kitchen quantities and cook history changed
     } catch (err) {
-      setMissing([{ name: err instanceof Error ? err.message : "Something went wrong.", quantity: 0, unit: "" }]);
+      setMissing([{ name: err instanceof Error ? err.message : t("common.somethingWrong"), quantity: 0, unit: "" }]);
     } finally {
       setBusy(false);
     }
@@ -499,10 +504,10 @@ function RecipeDialog({
         fd.set("unit", ing.unit);
         await addToList(fd);
       }
-      toast(`${notInKitchen.length} ${notInKitchen.length === 1 ? "ingredient" : "ingredients"} added to your shopping list.`);
+      toast(notInKitchen.length === 1 ? t("recipes.addedOneToList") : t("recipes.addedToList", { n: notInKitchen.length }));
     } catch {
       setBasketed(false);
-      toast("Couldn't add to the list. Try again.");
+      toast(t("recipes.addListFailed"));
     }
   }
 
@@ -517,7 +522,7 @@ function RecipeDialog({
       await addToList(fd);
     }
     setAdded(true);
-    toast("Missing ingredients added to your list!");
+    toast(t("recipes.missingAdded"));
   }
 
   return (
@@ -536,14 +541,14 @@ function RecipeDialog({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[0.5625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400">
-              A little something delicious
+              {t("recipes.dialogEyebrow")}
             </p>
-            <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">Let&apos;s make this.</h2>
+            <h2 className="mt-0.5 font-heading text-xl font-bold text-cocoa">{t("recipes.letsMake")}</h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("common.close")}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-zinc-50 text-cocoa-soft hover:bg-zinc-100"
           >
             <Icon name="X" size={15} />
@@ -552,15 +557,15 @@ function RecipeDialog({
         <h3 className="mt-3 font-heading text-2xl font-bold text-cocoa">{recipe.name}</h3>
         <div className="mt-2 flex gap-3 border-b border-zinc-100 pb-3 text-xs text-zinc-500">
           <span className="flex items-center gap-1.5">
-            <Icon name="CHECKLIST" size={13} /> {recipe.steps.length} steps
+            <Icon name="CHECKLIST" size={13} /> {t("recipes.steps", { n: recipe.steps.length })}
           </span>
           <span className="flex items-center gap-1.5">
-            <Icon name="USER" size={13} /> {recipe.ingredients.length} ingredients
+            <Icon name="USER" size={13} /> {t("recipes.ingredientsCount", { n: recipe.ingredients.length })}
           </span>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-[.85fr_1.15fr]">
           <div>
-            <h4 className="font-heading text-sm font-bold text-zinc-700">Gather your ingredients</h4>
+            <h4 className="font-heading text-sm font-bold text-zinc-700">{t("recipes.gather")}</h4>
             <ul className="mt-2 grid gap-2">
               {recipe.ingredients.map((ing, i) => (
                 <li key={i} className="flex items-center gap-2 text-xs text-cocoa-soft">
@@ -573,13 +578,13 @@ function RecipeDialog({
                   </span>
                   {ing.name} ({ing.quantity}
                   {ing.unit ? ` ${ing.unit}` : ""})
-                  {!ing.itemId && <span className="text-terracotta">· add to list</span>}
+                  {!ing.itemId && <span className="text-terracotta">{t("recipes.addToListTag")}</span>}
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h4 className="font-heading text-sm font-bold text-zinc-700">Let&apos;s cook, step by step</h4>
+            <h4 className="font-heading text-sm font-bold text-zinc-700">{t("recipes.stepByStep")}</h4>
             <ol className="mt-2 grid gap-2.5">
               {recipe.steps.map((step, i) => (
                 <li key={i} className="relative pl-6 text-xs leading-relaxed text-cocoa-soft">
@@ -599,7 +604,7 @@ function RecipeDialog({
               onClick={addNotInKitchen}
               className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-peach-soft px-4 text-xs font-extrabold text-terracotta transition hover:brightness-95"
             >
-              <Icon name="BASKET" size={14} /> Add {notInKitchen.length} missing to shopping list
+              <Icon name="BASKET" size={14} /> {t("recipes.addMissingN", { n: notInKitchen.length })}
             </button>
           )}
           {!cooked ? (
@@ -609,17 +614,17 @@ function RecipeDialog({
               disabled={busy}
               className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-green-600 px-4 text-xs font-extrabold text-white transition hover:bg-green-700 disabled:opacity-60"
             >
-              <Icon name="CHECK" size={14} /> {busy ? "Updating kitchen…" : "I cooked this"}
+              <Icon name="CHECK" size={14} /> {busy ? t("recipes.updatingKitchen") : t("recipes.cookedThis")}
             </button>
           ) : (
             <>
               <p className="w-full rounded-xl bg-sage-pale px-3 py-2 text-xs font-bold text-sky-700">
-                Kitchen updated{missing && missing.length === 0 ? " — everything was in stock." : "."}
+                {missing && missing.length === 0 ? t("recipes.kitchenUpdatedAll") : t("recipes.kitchenUpdated")}
               </p>
               {missing && missing.length > 0 && (
                 <>
                   <p className="w-full text-xs text-zinc-500">
-                    You were short on:{" "}
+                    {t("recipes.shortOn")}{" "}
                     {missing.map((m) => `${m.name}${m.quantity > 0 ? ` (${m.quantity}${m.unit ? ` ${m.unit}` : ""})` : ""}`).join(", ")}.
                   </p>
                   {!added && (
@@ -628,7 +633,7 @@ function RecipeDialog({
                       onClick={addMissing}
                       className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-green-600 px-4 text-xs font-extrabold text-white transition hover:bg-green-700"
                     >
-                      <Icon name="BASKET" size={14} /> Add missing ingredients to shopping list
+                      <Icon name="BASKET" size={14} /> {t("recipes.addMissing")}
                     </button>
                   )}
                 </>
@@ -640,7 +645,7 @@ function RecipeDialog({
             onClick={onClose}
             className="min-h-9 rounded-xl bg-zinc-50 px-4 text-xs font-extrabold text-cocoa-soft"
           >
-            Close
+            {t("common.close")}
           </button>
         </div>
       </div>

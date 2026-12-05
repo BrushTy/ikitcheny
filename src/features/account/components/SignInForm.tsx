@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { field, PasswordToggle } from "./PasswordField";
 
 type Props = {
@@ -14,9 +15,10 @@ type Props = {
 /** Sign-in form: email + password. Presentation only — the login page owns
  * the shared busy/error/info state and the submit handler. */
 export default function SignInForm({ pendingEmail, busy, showPw, setShowPw, signIn, onForgotPassword }: Props) {
+  const t = useT();
   return (
     <form key="signin" onSubmit={signIn} className="flex flex-col gap-3">
-      <label className="text-sm font-medium">Email</label>
+      <label className="text-sm font-medium">{t("form.email")}</label>
       <input
         name="email"
         type="email"
@@ -25,7 +27,7 @@ export default function SignInForm({ pendingEmail, busy, showPw, setShowPw, sign
         defaultValue={pendingEmail}
         className={field}
       />
-      <label className="text-sm font-medium">Password</label>
+      <label className="text-sm font-medium">{t("form.password")}</label>
       <div className="relative">
         <input
           name="password"
@@ -44,13 +46,13 @@ export default function SignInForm({ pendingEmail, busy, showPw, setShowPw, sign
         }}
         className="self-start text-xs font-semibold text-green-700 underline"
       >
-        Forgot password?
+        {t("form.forgot")}
       </button>
       <button
         disabled={busy}
         className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
       >
-        {busy ? "Signing in…" : "Sign in"}
+        {busy ? t("form.signingIn") : t("common.signIn")}
       </button>
     </form>
   );

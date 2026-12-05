@@ -1,3 +1,6 @@
+import { makeT, type MessageKey, type T } from "@/i18n/translate";
+
+const EN = makeT("en");
 const TIME_ZONE = "Asia/Kuala_Lumpur";
 
 /** Today's date in Malaysia as YYYY-MM-DD. */
@@ -29,14 +32,14 @@ export function freshness(expiresOn: string | null, today: string): Freshness {
   return "ok";
 }
 
-export function freshnessLabel(expiresOn: string | null, today: string): string {
-  if (!expiresOn) return "No date";
+export function freshnessLabel(expiresOn: string | null, today: string, t: T = EN): string {
+  if (!expiresOn) return t("expiry.none");
   const days = daysUntil(expiresOn, today);
-  if (days < -1) return `Expired ${-days} days ago`;
-  if (days === -1) return "Expired yesterday";
-  if (days === 0) return "Use today";
-  if (days === 1) return "Use by tomorrow";
-  return `${days} days left`;
+  if (days < -1) return t("expiry.expiredDaysAgo", { n: -days });
+  if (days === -1) return t("expiry.expiredYesterday");
+  if (days === 0) return t("expiry.useToday");
+  if (days === 1) return t("expiry.useTomorrow");
+  return t("expiry.daysLeft", { n: days });
 }
 
 /** The three expiry categories people see (plus "no date"). "Expiring soon"
@@ -51,17 +54,18 @@ export function expiryCategory(expiresOn: string | null, today: string): ExpiryC
   return "fresh";
 }
 
-export const EXPIRY_LABELS: Record<ExpiryCategory, string> = {
-  fresh: "Fresh",
-  soon: "Expiring soon",
-  expired: "Expired",
-  none: "No date",
+/** Message keys for the categories: t(EXPIRY_LABELS[category]). */
+export const EXPIRY_LABELS: Record<ExpiryCategory, MessageKey> = {
+  fresh: "expiry.fresh",
+  soon: "expiry.soon",
+  expired: "expiry.expired",
+  none: "expiry.none",
 };
 
 /** The part after the category: "2 days ago", "Use today", "5 days left". */
-export function expiryDetail(expiresOn: string, today: string): string {
+export function expiryDetail(expiresOn: string, today: string, t: T = EN): string {
   const days = daysUntil(expiresOn, today);
-  if (days < -1) return `${-days} days ago`;
-  if (days === -1) return "yesterday";
-  return freshnessLabel(expiresOn, today);
+  if (days < -1) return t("expiry.daysAgo", { n: -days });
+  if (days === -1) return t("expiry.yesterday");
+  return freshnessLabel(expiresOn, today, t);
 }

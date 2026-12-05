@@ -18,6 +18,16 @@ import { callIlmu, parseIlmuJson } from "@/services/ilmu";
 import type { ScannedItem, ScanResponse } from "@/features/ai/scan";
 import { text } from "@/lib/formText";
 import { recipeUsage } from "@/lib/stock";
+import { getLang } from "@/i18n/server";
+import { makeT } from "@/i18n/translate";
+import type { Lang } from "@/i18n/config";
+
+/** Tells the AI which language to write people-facing text in. */
+function languageLine(lang: Lang): string {
+  return lang === "ms"
+    ? "LANGUAGE: write every recipe name, step and ingredient name in Bahasa Melayu (Malaysian), in a friendly everyday tone."
+    : "LANGUAGE: write everything in English.";
+}
 
 export type RecipeIngredient = {
   /** id of the inventory item this uses, or null for a staple to buy */
@@ -66,6 +76,8 @@ export async function suggestMeals(input: {
   // The signed-in user's diet preferences (guests get halal-by-default).
   const prefs = await getKitchenPrefs();
   const dietLine = prefsPromptLine(prefs);
+  const lang = await getLang();
+  const t = makeT(lang);
 
   const prompt = `You are helping housemates in Malaysia cook so food doesn't get wasted.
 ${soonest}
@@ -77,26 +89,24 @@ DIETARY REQUIREMENTS (apply to every recipe): ${dietLine}
 The items above have ids like "a1b2". Suggest 3 simple recipes (Malaysian-style home cooking where it fits).
 Reply with JSON ONLY, no markdown fences, in exactly this shape:
 {"recipes":[{"name":"short recipe name","steps":["step 1","step 2"],"ingredients":[{"itemId":"the id of an inventory item listed above, or null if it is a staple not in the kitchen","name":"ingredient name","quantity":number,"unit":"short unit or empty string"}]}]}
-Use realistic quantities that one cooking session would consume. Keep steps short (6 steps max each).`;
+Use realistic quantities that one cooking session would consume. Keep steps short (6 steps max each).
+${languageLine(lang)}`;
 
   const result = await callIlmu({ messages: [{ role: "user", content: prompt }], maxTokens: 1500 });
   if (!result.ok) {
     if (result.error === "missing-key") {
-      return {
-        error:
-          "Cook suggestions need an ILMU API key. Ask the hackathon team for one and put it in .env.local as ILMU_API_KEY.",
-      };
+      return { error: t("ai.ideasNoKey") };
     }
     if (result.error === "network") {
-      return { error: "Cook suggestions failed. Check your connection and try again." };
+      return { error: t("ai.ideasNetwork") };
     }
-    return { error: `Cook suggestions failed (${result.error}). Try again in a moment.` };
+    return { error: t("ai.ideasFailed", { error: result.error }) };
   }
 
   const parsed = parseIlmuJson(result.text);
   const rawRecipes = (parsed as { recipes?: unknown } | null)?.recipes;
   if (!Array.isArray(rawRecipes) || rawRecipes.length === 0) {
-    return { error: "No recipes came back. Try again." };
+    return { error: t("ai.noRecipes") };
   }
 
   const recipes = rawRecipes
@@ -104,7 +114,7 @@ Use realistic quantities that one cooking session would consume. Keep steps shor
     .map((entry) => toRecipe(entry, !!input.onlyHave))
     .filter((recipe): recipe is Recipe => recipe !== null);
 
-  if (recipes.length === 0) return { error: "The recipes came back empty. Try again." };
+  if (recipes.length === 0) return { error: t("ai.emptyRecipes") };
   return { recipes };
 }
 
@@ -152,7 +162,9 @@ function toRecipe(entry: unknown, onlyHave: boolean): Recipe | null {
  * (by item id) so the rest can go on the shopping list. */
 export async function findRecipe(input: { query: string; items: string[] }): Promise<RecipesResult> {
   const query = input.query.replace(/\s+/g, " ").trim().slice(0, 80);
-  if (query.length < 2) return { error: "Type the name of a dish you'd like to cook." };
+  const lang = await getLang();
+  const t = makeT(lang);
+  if (query.length < 2) return { error: t("ai.typeDish") };
   const items = input.items.slice(0, 80).map((item) => String(item).slice(0, 120));
 
   const prefs = await getKitchenPrefs();
@@ -169,18 +181,19 @@ If the dish breaks the dietary requirements, give the closest version that follo
 If it is not a dish or food at all, reply {"recipes":[]}.
 Reply with JSON ONLY, no markdown fences, in exactly this shape:
 {"recipes":[{"name":"dish name","steps":["step 1","step 2"],"ingredients":[{"itemId":"the id of a kitchen item listed above, or null if it is not in the kitchen","name":"ingredient name","quantity":number,"unit":"short unit or empty string"}]}]}
-Use realistic quantities. Keep steps clear and short (10 steps max).`;
+Use realistic quantities. Keep steps clear and short (10 steps max).
+${languageLine(lang)}`;
 
   const result = await callIlmu({ messages: [{ role: "user", content: prompt }], maxTokens: 1500 });
   if (!result.ok) {
-    if (result.error === "missing-key") return { error: "Recipe search needs an ILMU API key (ILMU_API_KEY)." };
-    if (result.error === "network") return { error: "Recipe search failed. Check your connection and try again." };
-    return { error: `Recipe search failed (${result.error}). Try again in a moment.` };
+    if (result.error === "missing-key") return { error: t("ai.searchNoKey") };
+    if (result.error === "network") return { error: t("ai.searchNetwork") };
+    return { error: t("ai.searchFailed", { error: result.error }) };
   }
   const parsed = parseIlmuJson(result.text);
   const raw = (parsed as { recipes?: unknown } | null)?.recipes;
   const recipe = Array.isArray(raw) ? toRecipe(raw[0], false) : null;
-  if (!recipe || recipe.steps.length === 0) return { error: `Miso couldn't find a recipe for "${query}". Try another dish name.` };
+  if (!recipe || recipe.steps.length === 0) return { error: t("ai.noRecipeFor", { query }) };
   return { recipes: [recipe] };
 }
 
@@ -195,7 +208,7 @@ export async function cookRecipe(input: {
   recipe?: { name: string; steps: string[]; ingredients: RecipeIngredient[] };
 }): Promise<{ missing: { name: string; quantity: number; unit: string }[] }> {
   const household = await getHousehold(input.code.slice(0, 20));
-  if (!household) throw new Error("Household not found. Check your link.");
+  if (!household) throw new Error(makeT(await getLang())("ai.householdNotFound"));
 
   // Cook history: who cooked what, and the recipe so it can be made again.
   const cooked = input.recipe ? toRecipe(input.recipe, false) : null;
@@ -283,13 +296,16 @@ export async function cookRecipe(input: {
  * as a resized JPEG data URL from the browser; the API key stays on the server. */
 export async function scanGroceriesPhoto(_prev: unknown, photo: string): Promise<ScanResponse> {
   const match = /^data:image\/(jpeg|png);base64,(.+)$/.exec(photo);
-  if (!match) return { error: "That photo could not be read. Try taking it again." };
+  const lang = await getLang();
+  const t = makeT(lang);
+  if (!match) return { error: t("ai.photoUnreadable") };
 
   const prompt = `You are looking at a photo of groceries or an open fridge/pantry from a shared-kitchen app.
 List every distinct food or grocery item you can identify. Ignore non-food packaging like plastic bags, unless it clearly contains food.
 Reply with JSON ONLY, no markdown fences, no commentary, in exactly this shape:
 {"items":[{"name":"string, max 40 chars, plain food name e.g. Spinach","quantity":number greater than 0,"unit":"short unit e.g. pack, kg, bunch, or empty string","location":"fridge or freezer or pantry — your best guess","shelf_life_days":whole number estimate of days until it spoils, or null if unsure}]}
-If the photo shows no identifiable groceries, reply {"items":[]}.`;
+If the photo shows no identifiable groceries, reply {"items":[]}.
+${lang === "ms" ? "Write each item name in Bahasa Melayu (e.g. Bayam, Susu, Telur)." : "Write each item name in English."}`;
 
   const result = await callIlmu({
     messages: [
@@ -305,18 +321,18 @@ If the photo shows no identifiable groceries, reply {"items":[]}.`;
   });
   if (!result.ok) {
     if (result.error === "missing-key") {
-      return { error: "Scanning needs an ILMU API key. Add ILMU_API_KEY to .env.local — see README." };
+      return { error: t("ai.scanNoKey") };
     }
     if (result.error === "network") {
-      return { error: "Could not reach the scanning service. Check your connection and try again." };
+      return { error: t("ai.scanNetwork") };
     }
-    return { error: `Scanning failed (service returned ${result.error}). Try again in a moment.` };
+    return { error: t("ai.scanFailed", { error: result.error }) };
   }
 
   const parsed = parseIlmuJson(result.text);
   const rawItems = (parsed as { items?: unknown } | null)?.items;
   if (!Array.isArray(rawItems)) {
-    return { error: "The scanner replied in an unexpected format. Try again." };
+    return { error: t("ai.scanFormat") };
   }
 
   const items: ScannedItem[] = [];
@@ -341,7 +357,7 @@ If the photo shows no identifiable groceries, reply {"items":[]}.`;
   }
 
   if (items.length === 0) {
-    return { error: "No groceries were recognised in that photo. Try taking it in better light." };
+    return { error: t("ai.noGroceries") };
   }
   return { items };
 }

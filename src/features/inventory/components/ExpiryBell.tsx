@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { ingredientIcon } from "@/lib/ingredientIcon";
+import { useT } from "@/i18n/client";
 
 /** One item that is expired or expiring soon (worked out on the server). */
 export type ExpiryAlert = {
@@ -61,6 +62,7 @@ function notify() {
  * expire food first) and to the kitchen's "Use soon" list. */
 export default function ExpiryBell({ code, alertsPromise }: { code: string; alertsPromise: Promise<ExpiryAlerts> }) {
   const { today, items } = use(alertsPromise);
+  const t = useT();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -120,8 +122,10 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
 
   const label =
     items.length === 0
-      ? "Expiry alerts: nothing expiring soon"
-      : `Expiry alerts: ${items.length} to use soon${unseen > 0 ? `, ${unseen} new` : ""}`;
+      ? t("bell.labelNone")
+      : unseen > 0
+        ? t("bell.labelNew", { n: items.length, new: unseen })
+        : t("bell.label", { n: items.length });
   const names = items
     .slice(0, 3)
     .map((alert) => alert.name)
@@ -136,7 +140,7 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="dialog"
-        title="Use these soon"
+        title={t("bell.title")}
         className="relative grid h-[34px] w-[34px] place-items-center rounded-full text-cocoa-soft transition hover:bg-zinc-50"
       >
         <Icon name="BELL" size={18} />
@@ -157,15 +161,15 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
           <button
             type="button"
             onClick={dismissNotice}
-            aria-label="Dismiss reminder"
+            aria-label={t("bell.dismiss")}
             className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-cocoa dark:hover:bg-[#3d2e24]"
           >
             <Icon name="X" size={13} />
           </button>
-          <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.1em] text-caramel">Miso&apos;s reminder</p>
+          <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.1em] text-caramel">{t("bell.reminder")}</p>
           <p className="mt-1 text-sm font-bold leading-snug text-cocoa">
-            {items.length === 1 ? "1 thing needs using soon" : `${items.length} things need using soon`}
-            {expired.length > 0 && <span className="text-[#b65f50] dark:text-[#e59a8c]"> ({expired.length} expired)</span>}
+            {items.length === 1 ? t("bell.oneThing") : t("bell.things", { n: items.length })}
+            {expired.length > 0 && <span className="text-[#b65f50] dark:text-[#e59a8c]">{t("bell.expiredCount", { n: expired.length })}</span>}
           </p>
           <p className="mt-0.5 truncate text-xs text-zinc-500">
             {names}
@@ -179,7 +183,7 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
             }}
             className="mt-2 rounded-full bg-caramel px-3 py-1.5 text-xs font-extrabold text-paper hover:brightness-95"
           >
-            Show me
+            {t("bell.showMe")}
           </button>
         </div>
       )}
@@ -191,22 +195,22 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
           <div
             ref={panelRef}
             role="dialog"
-            aria-label="Use these soon"
+            aria-label={t("bell.title")}
             className="fixed right-3 top-[66px] z-[70] flex max-h-[min(560px,calc(100dvh-160px))] w-[min(380px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-line-warm bg-paper shadow-[0_25px_100px_rgba(69,45,30,0.28)] lg:right-10 lg:top-[80px]"
           >
             <div className="border-b border-zinc-100 px-4 pb-3 pt-4 dark:border-[#3d2e24]">
               <p className="flex items-center gap-2 font-heading text-lg font-bold text-cocoa">
-                <Icon name="CLOCK" size={18} className="text-terracotta" /> Use these soon
+                <Icon name="CLOCK" size={18} className="text-terracotta" /> {t("bell.title")}
               </p>
               <p className="mt-0.5 text-xs text-zinc-500">
-                {items.length === 0 ? "Nothing is about to expire. Nice!" : "Cook these first so nothing goes to waste."}
+                {items.length === 0 ? t("bell.nothing") : t("bell.cookFirst")}
               </p>
             </div>
             {items.length > 0 && (
               <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
                 {[
-                  { title: "Expired", rows: expired, tone: "bg-[#f8e3df] text-[#a84e43] dark:bg-[#3d2620] dark:text-[#e59a8c]" },
-                  { title: "Expiring soon", rows: soon, tone: "bg-[#fbf0d4] text-[#a37c2e] dark:bg-[#3d3220] dark:text-[#e2b968]" },
+                  { title: t("expiry.expired"), rows: expired, tone: "bg-[#f8e3df] text-[#a84e43] dark:bg-[#3d2620] dark:text-[#e59a8c]" },
+                  { title: t("expiry.soon"), rows: soon, tone: "bg-[#fbf0d4] text-[#a37c2e] dark:bg-[#3d3220] dark:text-[#e2b968]" },
                 ]
                   .filter((group) => group.rows.length > 0)
                   .map((group) => (
@@ -222,7 +226,7 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
                             </span>
                             <span className="min-w-0 flex-1">
                               <strong className="block truncate text-sm text-cocoa">{alert.name}</strong>
-                              <small className="block text-[0.6875rem] capitalize text-zinc-500">{alert.location}</small>
+                              <small className="block text-[0.6875rem] text-zinc-500">{t(`common.${alert.location}` as "common.fridge")}</small>
                             </span>
                             <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[0.6875rem] font-extrabold ${group.tone}`}>
                               {alert.detail}
@@ -240,14 +244,14 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
                 onClick={() => setOpen(false)}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-caramel px-3 py-2.5 text-xs font-extrabold text-paper hover:brightness-95"
               >
-                <Icon name="COOK" size={15} /> {items.length > 0 ? "Cook with these" : "Recipe ideas"}
+                <Icon name="COOK" size={15} /> {items.length > 0 ? t("bell.cookWith") : t("bell.recipeIdeas")}
               </Link>
               <Link
                 href={`/h/${code}/kitchen?spot=soon`}
                 onClick={() => setOpen(false)}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-line-warm px-3 py-2.5 text-xs font-extrabold text-cocoa-soft hover:bg-zinc-50 dark:hover:bg-[#3d2e24]"
               >
-                <Icon name="FRIDGE" size={15} /> See in kitchen
+                <Icon name="FRIDGE" size={15} /> {t("bell.seeInKitchen")}
               </Link>
             </div>
           </div>,

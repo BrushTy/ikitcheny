@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createAuthClient } from "@/database/auth-client";
+import { useT } from "@/i18n/client";
 
 const linkClasses =
   "text-sm text-zinc-600 transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 dark:text-zinc-600 dark:hover:text-zinc-700";
@@ -13,6 +14,7 @@ const linkClasses =
  * houses" for signed-in users or "Sign in" for guests. */
 export function ClientFooterAccountColumn() {
   const [state, setState] = useState<"unknown" | "in" | "out">("unknown");
+  const t = useT();
 
   useEffect(() => {
     let cancelled = false;
@@ -34,17 +36,17 @@ export function ClientFooterAccountColumn() {
     return (
       <>
         <Link href="/account" className={linkClasses}>
-          Settings
+          {t("nav.settings")}
         </Link>
         <Link href="/" className={linkClasses}>
-          Your houses
+          {t("nav.yourHouses")}
         </Link>
       </>
     );
   }
   return (
     <Link href="/login" className={linkClasses}>
-      Sign in
+      {t("common.signIn")}
     </Link>
   );
 }

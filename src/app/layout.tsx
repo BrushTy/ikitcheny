@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Baloo_2, Nunito, Fraunces, Nunito_Sans } from "next/font/google";
-import { ViewTransition } from "react";
+import { Suspense, ViewTransition } from "react";
+import { LangProvider } from "@/i18n/client";
+import { getLang } from "@/i18n/server";
 import "./globals.css";
 
 
@@ -50,6 +52,8 @@ export const metadata: Metadata = {
 const themeInit = `
 (function () {
   var root = document.documentElement;
+  var lang = document.cookie.match(/(?:^|; )ikitcheny-lang=(en|ms)/);
+  if (lang) root.lang = lang[1];
   var saved = null;
   try { saved = localStorage.getItem("ikitcheny:theme"); } catch (e) {}
   var choice = (saved === "light" || saved === "dark" || saved === "system") ? saved : "system";
@@ -87,8 +91,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             morphed box sizes, which felt wobbly). Pages fade only their own
             content in (content-enter in globals.css); named transitions such
             as kitchen item cards still animate. */}
-        <ViewTransition default="none">{children}</ViewTransition>
+        <ViewTransition default="none">
+          {/* The language comes from a cookie, so it's read per request in
+              its own boundary; everything else keeps streaming as before. */}
+          <Suspense>
+            <LangRoot>{children}</LangRoot>
+          </Suspense>
+        </ViewTransition>
       </body>
     </html>
   );
+}
+
+async function LangRoot({ children }: { children: React.ReactNode }) {
+  return <LangProvider lang={await getLang()}>{children}</LangProvider>;
 }

@@ -6,12 +6,14 @@ import { forgetHouse } from "@/features/household/components/YourHouses";
 import AppHeader from "@/components/AppHeader";
 import { Icon } from "@/components/icons";
 import AppFooter from "@/components/AppFooter";
+import { useT } from "@/i18n/client";
 import Image from "next/image";
 
 /** Global 404 page. Dead house links (/h/...) get the house-specific message
  * and drop the saved shortcut; everything else gets a generic "Page not
  * found". */
 export default function NotFound() {
+  const t = useT();
   // Reading the path from window.location (not usePathname) keeps the 404
   // render identical on server and client.
   const isHouseLink = typeof window !== "undefined" && window.location.pathname.startsWith("/h/");
@@ -37,13 +39,13 @@ export default function NotFound() {
             height={120}
             className="h-[120px] w-[120px] drop-shadow-[0_8px_18px_rgba(74,46,31,0.22)]"
           />
-          <h1 className="font-heading text-2xl font-semibold">Page not found</h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">That page doesn&apos;t exist or has moved.</p>
+          <h1 className="font-heading text-2xl font-semibold">{t("nf.title")}</h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("nf.text")}</p>
           <Link
             href="/"
             className="mt-2 inline-flex items-center rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
           >
-            <span className="inline-flex items-center gap-1.5"><Icon name="HOME" size={14} /> Back to home</span>
+            <span className="inline-flex items-center gap-1.5"><Icon name="HOME" size={14} /> {t("nf.back")}</span>
           </Link>
         </main>
       <AppFooter account={false} />
@@ -62,15 +64,15 @@ export default function NotFound() {
           height={120}
           className="h-[120px] w-[120px] drop-shadow-[0_8px_18px_rgba(74,46,31,0.22)]"
         />
-        <h1 className="font-heading text-2xl font-semibold">House not found</h1>
+        <h1 className="font-heading text-2xl font-semibold">{t("nf.houseTitle")}</h1>
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Check the link or code — the house may have been deleted. (Its shortcut has been removed from this device.)
+          {t("nf.houseText")}
         </p>
         <Link
           href="/"
           className="mt-2 inline-flex items-center rounded-full bg-green-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-800 active:scale-95"
         >
-            <span className="inline-flex items-center gap-1.5"><Icon name="HOME" size={14} /> Back to home</span>
+            <span className="inline-flex items-center gap-1.5"><Icon name="HOME" size={14} /> {t("nf.back")}</span>
         </Link>
       </main>
       <AppFooter account={false} />

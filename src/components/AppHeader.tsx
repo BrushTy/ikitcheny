@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import ThemeToggle from "@/components/ThemeToggle";
 import AccountMenu from "@/components/AccountMenu";
+import LanguageToggle from "@/components/LanguageToggle";
 
 /** Sticky top bar for pages outside a house (/, /login, /account, /admin,
  * 404): the miso cat mark + wordmark, theme toggle and the account menu.
@@ -27,6 +28,7 @@ export default function AppHeader() {
           <span className="font-heading text-lg font-extrabold tracking-tight text-cocoa">iKitcheny</span>
         </Link>
         <div className="flex shrink-0 items-center gap-1.5">
+          <LanguageToggle variant="pill" />
           <ThemeToggle />
           <AccountMenu />
         </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createAuthClient } from "@/database/auth-client";
+import { useT } from "@/i18n/client";
 import { friendlyAuthError } from "@/lib/authErrors";
 
 const field =
@@ -19,6 +20,7 @@ export default function DisplayNameForm({
   setName: (value: string) => void;
   provider: "google" | "password" | null;
 }) {
+  const t = useT();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export default function DisplayNameForm({
     setSaved(false);
     const clean = name.trim();
     if (!clean) {
-      setError("Enter a display name.");
+      setError(t("form.enterName"));
       setBusy(false);
       return;
     }
@@ -42,7 +44,7 @@ export default function DisplayNameForm({
     });
     setBusy(false);
     if (error) {
-      setError(friendlyAuthError(error.message));
+      setError(friendlyAuthError(error.message, t));
       return;
     }
     setSaved(true);
@@ -52,7 +54,7 @@ export default function DisplayNameForm({
   return (
     <form onSubmit={save} className="flex flex-col gap-3">
       <label className="text-sm font-medium" htmlFor="display-name">
-        Display name
+        {t("form.displayName")}
       </label>
       <input
         id="display-name"
@@ -63,19 +65,19 @@ export default function DisplayNameForm({
         }}
         required
         maxLength={40}
-        placeholder="e.g. nabil"
+        placeholder={t("form.usernamePlaceholder")}
         className={field}
       />
       {provider === "google" && (
-        <p className="text-xs text-zinc-500">Your Google profile name is only used until you change it here.</p>
+        <p className="text-xs text-zinc-500">{t("form.googleName")}</p>
       )}
       <button
         disabled={busy}
         className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
       >
-        {busy ? "Saving…" : "Save"}
+        {busy ? t("common.saving") : t("common.save")}
       </button>
-      {saved && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">Saved.</p>}
+      {saved && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{t("form.savedDot")}</p>}
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
     </form>
   );

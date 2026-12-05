@@ -7,6 +7,7 @@ import { createAuthClient } from "@/database/auth-client";
 import { Icon } from "@/components/icons";
 import { friendlyAuthError } from "@/lib/authErrors";
 import AppHeader from "@/components/AppHeader";
+import { useT } from "@/i18n/client";
 import AppFooter from "@/components/AppFooter";
 
 const field =
@@ -32,12 +33,13 @@ function EyeOffIcon() {
 }
 
 function PasswordToggle({ show, onToggle }: { show: boolean; onToggle: () => void }) {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={onToggle}
-      aria-label={show ? "Hide password" : "Show password"}
-      title={show ? "Hide password" : "Show password"}
+      aria-label={show ? t("form.hidePw") : t("form.showPw")}
+      title={show ? t("form.hidePw") : t("form.showPw")}
       className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300"
     >
       {show ? <EyeOffIcon /> : <EyeIcon />}
@@ -48,6 +50,7 @@ function PasswordToggle({ show, onToggle }: { show: boolean; onToggle: () => voi
 /** Choose-a-new-password page: reached via the recovery/confirm link after
  * Supabase signs the user in. The session cookie gates this page. */
 export default function ResetPasswordPage() {
+  const t = useT();
   const router = useRouter();
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -77,7 +80,7 @@ export default function ResetPasswordPage() {
 
     if (newPassword !== confirmPassword) {
       setBusy(false);
-      setError("Passwords don't match.");
+      setError(t("rp.noMatch"));
       return;
     }
 
@@ -86,7 +89,7 @@ export default function ResetPasswordPage() {
     setBusy(false);
 
     if (error) {
-      setError(friendlyAuthError(error.message));
+      setError(friendlyAuthError(error.message, t));
       return;
     }
     setSuccess(true);
@@ -102,10 +105,10 @@ export default function ResetPasswordPage() {
           <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-peach-soft text-terracotta">
             <Icon name="KEY" size={32} />
           </span>
-          <h1 className="text-2xl font-bold">This reset link has expired</h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Request a new one.</p>
+          <h1 className="text-2xl font-bold">{t("rp.expired")}</h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("rp.requestNew")}</p>
           <Link href="/login" className="mt-2 text-sm font-semibold text-green-700 underline">
-            Back to sign in
+            {t("auth.backToSignIn")}
           </Link>
         </main>
       <AppFooter account={false} />
@@ -122,8 +125,8 @@ export default function ResetPasswordPage() {
           <span className="grid h-16 w-16 place-items-center rounded-full bg-sage-pale text-sky-700">
             <Icon name="CHECK" size={32} />
           </span>
-          <h1 className="text-2xl font-bold">Password updated!</h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Redirecting you home…</p>
+          <h1 className="text-2xl font-bold">{t("rp.updated")}</h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{t("rp.redirecting")}</p>
         </main>
       <AppFooter account={false} />
       </>
@@ -137,33 +140,33 @@ export default function ResetPasswordPage() {
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-5 py-12">
       <div className="text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-green-700">iKitcheny</p>
-        <h1 className="mt-2 text-3xl font-bold">Choose a new password</h1>
+        <h1 className="mt-2 text-3xl font-bold">{t("rp.choose")}</h1>
       </div>
 
       {!ready ? (
         <main className="mx-auto w-full max-w-md px-5" />
       ) : (
         <form onSubmit={save} className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm dark:bg-zinc-100">
-          <label className="text-sm font-medium">New password</label>
+          <label className="text-sm font-medium">{t("form.newPw")}</label>
           <div className="relative">
             <input
               name="password"
               type={showNew ? "text" : "password"}
               required
               minLength={6}
-              placeholder="Min. 6 characters"
+              placeholder={t("form.min6")}
               className={`${field} pr-10`}
             />
             <PasswordToggle show={showNew} onToggle={() => setShowNew(!showNew)} />
           </div>
-          <label className="text-sm font-medium">Confirm new password</label>
+          <label className="text-sm font-medium">{t("form.confirmPw")}</label>
           <div className="relative">
             <input
               name="confirm"
               type={showConfirm ? "text" : "password"}
               required
               minLength={6}
-              placeholder="Repeat the new password"
+              placeholder={t("rp.repeat")}
               className={`${field} pr-10`}
             />
             <PasswordToggle show={showConfirm} onToggle={() => setShowConfirm(!showConfirm)} />
@@ -172,7 +175,7 @@ export default function ResetPasswordPage() {
             disabled={busy}
             className="rounded-full bg-green-700 px-4 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
           >
-            {busy ? "Saving…" : "Save new password"}
+            {busy ? t("common.saving") : t("rp.save")}
           </button>
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
         </form>

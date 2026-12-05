@@ -153,6 +153,11 @@ body {
 .dark .bg-cream\/95 { background-color: rgba(38, 27, 21, 0.95); }
 .dark .bg-cream\/90 { background-color: rgba(38, 27, 21, 0.9); }
 .dark .hover\:bg-cream:hover { background-color: #2f231b; }
+/* light hover tints would flash a cream circle behind cream icons/text */
+.dark .hover\:bg-zinc-50:hover,
+.dark .hover\:bg-zinc-100:hover,
+.dark .hover\:bg-paper:hover,
+.dark .hover\:bg-paper-2:hover { background-color: #3d2e24; }
 .dark .border-line-warm { border-color: #3d2e24; }
 .dark .text-cocoa { color: #f3e9da; }
 .dark .text-cocoa-soft { color: #cbb69f; }

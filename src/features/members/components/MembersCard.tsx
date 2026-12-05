@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getHouseMembers, removeMember, setMemberRole } from "@/features/members/actions";
+import { useT } from "@/i18n/client";
 import { Icon } from "@/components/icons";
 
 type Member = {
@@ -23,6 +24,7 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
   const router = useRouter();
   const [members, setMembers] = useState<Member[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
   const [pending, setPending] = useState<Pending>(null);
   const [busy, setBusy] = useState(false);
 
@@ -30,8 +32,8 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
     if (role === "guest" || role === "outsider") return;
     getHouseMembers(code)
       .then(setMembers)
-      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load members."));
-  }, [code, role]);
+      .catch((e) => setError(e instanceof Error ? e.message : t("members.loadFailed")));
+  }, [code, role, t]);
 
   if (role === "guest" || role === "outsider") return null;
   // While the members list is in flight, keep a small skeleton in the same
@@ -95,7 +97,7 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
           onClick={() => setPending(null)}
           className="rounded-lg bg-zinc-200 px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-100"
         >
-          Cancel
+          {t("common.cancel")}
         </button>
       </span>
     );
@@ -105,7 +107,7 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
     <div className="rounded-2xl bg-white p-4 shadow-sm dark:bg-zinc-100 fade-in-on-load">
       <p className="flex items-center gap-1.5 text-[0.625rem] font-extrabold uppercase tracking-[0.12em] text-zinc-400 dark:text-zinc-400">
         <Icon name="USERS" size={13} className="text-terracotta" />
-        Members
+        {t("members.title")}
       </p>
       <ul className="mt-2 flex flex-col gap-2">
         {members.map((m) => {
@@ -118,15 +120,15 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
                   {m.name}
                   {m.role === "owner" && !m.isMainOwner && (
                     <span className="ml-1.5 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800 dark:bg-zinc-100">
-                      Owner
+                      {t("members.owner")}
                     </span>
                   )}
                   {m.isMainOwner && (
                     <span className="ml-1.5 rounded-full bg-green-700 px-2 py-0.5 text-xs font-semibold text-white">
-                      Main owner
+                      {t("members.mainOwner")}
                     </span>
                   )}
-                  {isSelf && <span className="ml-1.5 text-xs text-zinc-400 dark:text-zinc-500">(you)</span>}
+                  {isSelf && <span className="ml-1.5 text-xs text-zinc-400 dark:text-zinc-500">{t("members.you")}</span>}
                 </span>
                 {m.maskedEmail && <span className="block truncate text-xs text-zinc-500">{m.maskedEmail}</span>}
               </span>
@@ -135,11 +137,11 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
                 !m.isMainOwner &&
                 (isPendingThis ? (
                   pending!.kind === "remove" ? (
-                    confirmButtons(pending!, "Remove?", "Removing…", true)
+                    confirmButtons(pending!, t("members.removeQ"), t("members.removing"), true)
                   ) : pending!.kind === "makeOwner" ? (
-                    confirmButtons(pending!, "Make owner?", "Promoting…", false)
+                    confirmButtons(pending!, t("members.makeOwnerQ"), t("members.promoting"), false)
                   ) : (
-                    confirmButtons(pending!, "Make member?", "Demoting…", false)
+                    confirmButtons(pending!, t("members.makeMemberQ"), t("members.demoting"), false)
                   )
                 ) : (
                   <span className="flex shrink-0 items-center gap-1">
@@ -148,22 +150,22 @@ export default function MembersCard({ code, role }: { code: string; role: "guest
                         onClick={() => setPending({ kind: "makeMember", userId: m.userId })}
                         className="rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50"
                       >
-                        Make member
+                        {t("members.makeMember")}
                       </button>
                     ) : (
                       <button
                         onClick={() => setPending({ kind: "makeOwner", userId: m.userId })}
                         className="rounded-lg px-2 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-50"
                       >
-                        Make owner
+                        {t("members.makeOwner")}
                       </button>
                     )}
                     <button
                       onClick={() => setPending({ kind: "remove", userId: m.userId })}
-                      aria-label={`Remove ${m.name}`}
+                      aria-label={t("members.removeAria", { name: m.name })}
                       className="rounded-lg px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
                     >
-                      Remove
+                      {t("members.remove")}
                     </button>
                   </span>
                 ))}
