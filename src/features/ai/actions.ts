@@ -17,6 +17,7 @@ import { prefsPromptLine } from "@/lib/kitchenPrefs";
 import { callIlmu, parseIlmuJson } from "@/services/ilmu";
 import type { ScannedItem, ScanResponse } from "@/features/ai/scan";
 import { text } from "@/lib/formText";
+import { recipeUsage } from "@/lib/stock";
 
 export type RecipeIngredient = {
   /** id of the inventory item this uses, or null for a staple to buy */
@@ -252,17 +253,26 @@ export async function cookRecipe(input: {
       continue;
     }
 
-    // Atomic, never below zero. At zero the item stays as "Out of stock" so
-    // it can be suggested for the basket.
-    const left = Number(current.quantity) - amount;
-    const { error } = await db().rpc("adjust_item_quantity", {
-      p_item: current.id,
-      p_household: household.id, // never touch another household's items
-      p_delta: -amount,
-    });
-    if (error) throw new Error(`Could not update item: ${error.message}`);
-    if (left < 0) {
-      missing.push({ name: d.name, quantity: Math.abs(left), unit: current.unit ?? d.unit });
+    // Recipes say "500 g" while the kitchen says "1 bowl": work out the
+    // amount in the kitchen's own unit before taking it off.
+    const have = Number(current.quantity);
+    const { use, comparable } = recipeUsage(amount, d.unit, current.unit);
+    if (use > 0) {
+      // Atomic, never below zero. At zero the item stays as "Out of stock"
+      // so it can be suggested for the basket.
+      const { error } = await db().rpc("adjust_item_quantity", {
+        p_item: current.id,
+        p_household: household.id, // never touch another household's items
+        p_delta: -use,
+      });
+      if (error) throw new Error(`Could not update item: ${error.message}`);
+    }
+    if (comparable && have < use) {
+      // Short by a known amount, in the kitchen's unit (2 eggs short).
+      missing.push({ name: d.name, quantity: Math.round((use - have) * 100) / 100, unit: current.unit ?? d.unit });
+    } else if (!comparable && have <= 0) {
+      // None left at all: buy what the recipe asked for (500 g).
+      missing.push({ name: d.name, quantity: amount, unit: d.unit });
     }
   }
   refresh();
