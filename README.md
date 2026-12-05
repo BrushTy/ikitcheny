@@ -43,8 +43,13 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 ## Run it locally
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In Supabase, open **SQL Editor** and run **ALL migrations in `supabase/migrations` in order** (`0001_init.sql` through `0009_cook_history.sql`).
-3. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API** in Supabase.
+2. In Supabase, open **SQL Editor** and run **ALL migrations in `supabase/migrations` in order** (`0001_init.sql` through `0009_cook_history.sql`). They are run by hand, not automatically.
+3. Copy `.env.example` to `.env.local` and fill in the values from **Project Settings → API** in Supabase. The variables (by name, see `.env.example` for what each is for):
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — browser-side auth
+   - `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` — the server-side service-role client
+   - `ADMIN_EMAILS` — comma-separated allowlist for the admin pages
+   - `ILMU_API_KEY` — optional, for recipe ideas / search / photo scan
+   - `ILMU_VISION_MODEL`, `ILMU_API_BASE_URL` — optional overrides
 4. Install and start:
 
    ```bash
@@ -62,32 +67,51 @@ Built for the ILMUcode: Jom Bina Hackathon (1–8 Dec 2026).
 - **Site URL**: `https://ikitcheny.vercel.app`
 - **Redirect URLs**: `https://ikitcheny.vercel.app/**` and `http://localhost:3000/**`
 
-## Project structure
+## How the code is organised
 
 ```
 src/
-├── app/            Routes and pages only (page.tsx, layout.tsx, loading.tsx, error.tsx) — URLs unchanged
-├── components/     Shared UI (icons, Skeleton, ThemeToggle, LanguageToggle, sidebars, footer)
-├── database/       Everything Supabase: client.ts (service-role client), auth-server.ts/auth-client.ts, queries.ts
-├── features/       One folder per feature area, each with actions.ts ("use server") and components/
-│   ├── household/  Create, join (link/QR/recovery code), claim, leave, delete houses
-│   ├── members/    Roles and the protected main owner
-│   ├── inventory/  Kitchen items: add/edit/finish/delete, stock levels, expiry bell
-│   ├── shopping/   Basket with suggestions, purchases and restocking
-│   ├── spending/   Spending tracker (totals, 6-month chart, history)
-│   ├── favourites/ Saved recipes
-│   ├── routine/    Weekly meal plan
-│   ├── ai/         Recipe ideas, recipe search, cook history and grocery photo scanning (ILMU API)
-│   ├── onboarding/ Miso's first-time tour
-│   └── account/    Settings: display name, password, appearance, kitchen & language preferences
-├── i18n/           English + Bahasa Melayu: messages/*.ts, server/client translators, language cookie
-├── services/       ilmu.ts — the single client for the ILMU API
-└── lib/            Small helpers (dates, stock unit matching, months, maskEmail, authErrors)
+├── app/                    Routes only. Pages stay thin: fetch data, then render a feature component.
+├── components/
+│   ├── layout/             App shell: header, footer + footer columns, house sidebar/topbar/bottom nav, menus
+│   └── ui/                 Small reusable pieces: icons, Skeleton, Toast, Logo, Theme/Language toggles
+├── hooks/                  React hooks shared across features (useEscapeClose)
+├── features/               One folder per feature, each owning components/, actions.ts (writes), queries.ts (reads)
+│   ├── account/            Settings page pieces, auth forms, kitchen prefs (prefs.ts types / server.ts / client.ts)
+│   ├── admin/              Admin actions split by area (users/houses/items) + a barrel actions.ts
+│   ├── ai/                 Recipe ideas, recipe search, cook history, photo scan (scan-actions.ts)
+│   ├── favourites/         Saved recipes and the cook-from-favourites flow
+│   ├── household/          Create/join/claim/leave/delete houses; member count
+│   ├── inventory/          Kitchen board, item dialogs, stock levels
+│   ├── members/            Roles and the protected main owner
+│   ├── notifications/      The "Kitchen news" bell (expiry alerts + recently added stock)
+│   ├── onboarding/         Miso's first-time tour
+│   ├── routine/            Weekly meal plan
+│   ├── shopping/           Basket, restock suggestions, purchases
+│   └── spending/           Spending tracker and purchase totals
+├── database/               Supabase clients only: client.ts (service role), auth-server.ts/auth-client.ts, household-lookup.ts (getHousehold/requireHousehold — shared by nearly every feature)
+├── i18n/                   English + Bahasa Melayu: messages/*.ts (every string as [en, ms]), server/client translators
+├── lib/                    Pure helpers, no React and no database: dates, stock (unit matching), months, maskEmail, formText, locations, authErrors, appearance
+└── services/               ilmu.ts — the single client for the ILMU API
 ```
+
+## How data flows
+
+**Reads:** a page (server component) calls a feature's `queries.ts`, which talks to `db()` (the service-role Supabase client). Anything a page re-reads several times per request is wrapped in React `cache()`. Actions and pages never read each other's data directly — they go through the feature's queries.
+
+**Writes:** a form (or a client component) calls a server action in the feature's `actions.ts`. The action validates input, re-checks the household from its FormData (`requireHousehold`), writes via `db()`, then calls `refresh()` so the server-rendered page updates. Client components can't use `db()` at all.
+
+**Auth:** the browser only ever holds the anon key. The service-role key is used exclusively inside server actions and queries.
+
+## Adding a translated string
+
+1. Add the key to the right topic file in `src/i18n/messages/*.ts` as a pair: `"stock.low": ["Low stock", "Stok rendah"]`.
+2. Server code: `const t = await getT();` then `t("stock.low")`. Client code: `const t = useT();`. Vars: `t("expiry.daysAgo", { n: 3 })`.
+3. TypeScript fails the build if a key is missing from either language, and unknown keys can't be typed at all.
 
 ## Stack
 
-- Next.js (App Router, Server Actions) with Tailwind CSS
+- Next.js (App Router, Server Actions, cacheComponents) with Tailwind CSS
 - Supabase (PostgreSQL), accessed only from the server
 - Deployed on Vercel
 
