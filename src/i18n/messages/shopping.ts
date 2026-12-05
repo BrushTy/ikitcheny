@@ -102,4 +102,6 @@ export default {
   "spend.notFound": ["Purchase not found.", "Belian tidak dijumpai."],
   "spend.badAmount": ["Enter an amount like 12.50.", "Masukkan jumlah seperti 12.50."],
   "spend.saveFailed": ["Could not save the price: {error}", "Tidak dapat simpan harga: {error}"],
+  "spend.boughtBy": ["bought by {name}", "dibeli oleh {name}"],
+  "spend.boughtByGuest": ["bought by a guest", "dibeli oleh tetamu"],
 } as const satisfies Messages;

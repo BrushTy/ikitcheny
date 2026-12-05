@@ -242,7 +242,8 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
                         <small className="block truncate text-xs text-zinc-500">
                           {row.quantity}
                           {row.unit ? ` ${row.unit}` : ""} · {timeFormat.format(new Date(row.bought_at))}
-                          {row.added_by ? ` · ${row.added_by}` : ""}
+                          {" · "}
+                          {row.added_by ? t("spend.boughtBy", { name: row.added_by }) : t("spend.boughtByGuest")}
                         </small>
                       </span>
                       <PurchasePrice code={code} id={row.id} name={row.name} total={row.total} />
