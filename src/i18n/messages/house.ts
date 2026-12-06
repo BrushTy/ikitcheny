@@ -49,6 +49,10 @@ export default {
     "Members are only visible once you've joined this house. Sign in and join to see who you're sharing the kitchen with.",
     "Ahli hanya kelihatan selepas anda menyertai rumah ini. Log masuk dan sertai untuk melihat siapa yang berkongsi dapur dengan anda.",
   ],
+  "join.membersOutsiderNote": [
+    "Members are only visible once you've joined this house. Join to see who you're sharing the kitchen with.",
+    "Ahli hanya kelihatan selepas anda menyertai rumah ini. Sertai untuk melihat siapa yang berkongsi dapur dengan anda.",
+  ],
   "join.membersGuestAria": ["Members hidden until you join", "Ahli tersembunyi sehingga anda sertai"],
   "join.claimText": ["Claim it to become the owner: manage members and reset the invite link.", "Tuntut untuk jadi pemilik: urus ahli dan set semula pautan jemputan."],
   "join.joinText": ["Join to edit and delete items, plan meals and see who's in the house.", "Sertai untuk sunting dan padam barang, rancang hidangan dan lihat siapa dalam rumah."],

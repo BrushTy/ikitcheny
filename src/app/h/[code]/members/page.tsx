@@ -66,7 +66,9 @@ async function HouseMembers({ code }: { code: string }) {
             <Icon name="USERS" size={20} />
           </span>
           <h2 className="mt-1 font-heading text-base font-bold text-cocoa">{t("join.membersGuestAria")}</h2>
-          <p className="max-w-sm text-sm text-zinc-500">{t("join.membersGuestNote")}</p>
+          <p className="max-w-sm text-sm text-zinc-500">
+            {roleLevel === "outsider" ? t("join.membersOutsiderNote") : t("join.membersGuestNote")}
+          </p>
         </section>
       </div>
     );
