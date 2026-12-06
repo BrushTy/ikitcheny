@@ -142,7 +142,7 @@ export default function KitchenBoard({
       const left = await changeQuantityById(code, item.id, delta);
       toast(
         left === 0
-          ? t("kitchen.outOfStock", { name: item.name })
+          ? t("kitchen.ranOut", { name: item.name })
           : delta > 0
             ? t("kitchen.qtyUpdated")
             : t("kitchen.portionUsed"),

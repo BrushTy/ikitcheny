@@ -14,6 +14,7 @@ export default {
   "nav.spending": ["Spending", "Perbelanjaan"],
   "nav.favourites": ["Favourite recipes", "Resipi kegemaran"],
   "nav.routine": ["Kitchen routine", "Rutin dapur"],
+  "nav.history": ["Kitchen history", "Sejarah dapur"],
   "nav.members": ["Members", "Ahli"],
   "nav.houseSettings": ["House settings", "Tetapan rumah"],
   "nav.more": ["More", "Lagi"],

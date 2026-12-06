@@ -4,7 +4,7 @@ export default {
   "stock.in": ["In stock", "Ada stok"],
   "stock.low": ["Low stock", "Stok rendah"],
   "stock.out": ["Out of stock", "Kehabisan stok"],
-  "kitchen.outOfStock": ["{name} is out of stock. Miso will suggest it for your basket.", "{name} sudah habis. Miso akan cadangkannya untuk bakul anda."],
+  "kitchen.ranOut": ["{name} ran out and moved to Kitchen history. Miso will suggest it for your basket.", "{name} sudah habis dan dialihkan ke Sejarah Dapur. Miso akan cadangkannya untuk bakul anda."],
   "kitchen.qtyUpdated": ["Kitchen quantity updated.", "Kuantiti dapur dikemas kini."],
   "kitchen.portionUsed": ["One little portion used.", "Satu bahagian kecil telah diguna."],
   "kitchen.qtyFailed": ["Couldn't update the quantity. Try again.", "Tidak dapat kemas kini kuantiti. Cuba lagi."],

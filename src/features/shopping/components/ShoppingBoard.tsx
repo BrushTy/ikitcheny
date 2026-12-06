@@ -16,9 +16,10 @@ import {
   toggleBought,
   updateListEntry,
 } from "@/features/shopping/actions";
+import { setPurchaseTotalByEntry } from "@/features/spending/actions";
 import { useT } from "@/i18n/client";
 import { formatRM } from "@/lib/stock";
-import { BasketRow } from "./BasketRows";
+import { BasketRow, requestPricePrompt, cancelPricePrompt } from "./BasketRows";
 
 export type ShoppingRow = {
   id: string;
@@ -29,6 +30,8 @@ export type ShoppingRow = {
   unit: string | null;
   price: number | null;
   item_id: string | null;
+  /** What was actually paid for the ticked entry (purchases.total). */
+  total: number | null;
 };
 
 export type RestockRow = {
@@ -164,7 +167,7 @@ export default function ShoppingBoard({
         if (same) return rows.map((r) => (r === same ? { ...r, quantity: r.quantity + 1 } : r));
         return [
           ...rows,
-          { id: `temp-${Date.now()}`, name, added_by: myName, bought: false, quantity: 1, unit: null, price: null, item_id: null },
+          { id: `temp-${Date.now()}`, name, added_by: myName, bought: false, quantity: 1, unit: null, price: null, item_id: null, total: null },
         ];
       });
       setDraft("");
@@ -183,13 +186,32 @@ export default function ShoppingBoard({
     fd.set("id", row.id);
     fd.set("bought", String(boughtNow));
     setEntries((rows) => rows.map((r) => (r.id === row.id ? { ...r, bought: boughtNow } : r)));
+    // Ticked without a price: the row shows its "What did you pay?" prompt.
+    if (boughtNow && row.price == null) requestPricePrompt(row.id);
     try {
       await toggleBought(fd);
       router.refresh();
     } catch {
       setEntries((rows) => rows.map((r) => (r.id === row.id ? { ...r, bought: !boughtNow } : r)));
+      cancelPricePrompt(row.id);
       toast(t("shop.updateFailed"));
     }
+  }
+
+  /** Stores what was actually paid for a ticked row (the prompt on the row). */
+  async function saveTotal(row: ShoppingRow, value: string): Promise<boolean> {
+    const result = await setPurchaseTotalByEntry(code, row.id, value);
+    if (result.error) {
+      toast(t("spend.saveFailed", { error: result.error }));
+      return false;
+    }
+    // Same parsing as the server: "RM 4.50" and "4.50" both mean 4.5.
+    const amount = Number(value.trim().replace(/^rm\s*/i, ""));
+    setEntries((rows) =>
+      rows.map((r) => (r.id === row.id ? { ...r, total: value.trim() && Number.isFinite(amount) ? amount : null } : r)),
+    );
+    toast(t("common.saved"));
+    return true;
   }
 
   async function remove(row: ShoppingRow) {
@@ -220,11 +242,14 @@ export default function ShoppingBoard({
     // list right away — router.refresh() brings back the server truth.
     setEntries((rows) => rows.filter((r) => r.id !== row.id));
     setPromptFor(null);
+    // Bought without a price: the row comes back ticked, asking what was paid.
+    if (row.price == null) requestPricePrompt(row.id);
     try {
       await buyListEntry(fd);
       toast(t("shop.addedTo", { name: row.name, spot: t(`common.${location as "fridge"}`).toLowerCase() }));
       router.refresh();
     } catch {
+      cancelPricePrompt(row.id);
       toast(t("shop.kitchenFailed"));
       router.refresh();
     }
@@ -363,6 +388,7 @@ export default function ShoppingBoard({
                 onBuy={() => setPromptFor(promptFor?.id === row.id ? null : row)}
                 onRemove={() => remove(row)}
                 onSave={(changes) => saveEntry(row, changes)}
+                onSaveTotal={(r, value) => saveTotal(r, value)}
               />
             ))}
           </div>

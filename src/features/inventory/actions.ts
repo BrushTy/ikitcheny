@@ -13,6 +13,7 @@ import { requireMember, getSignedInUser, getDisplayName } from "@/database/auth-
 import { text } from "@/lib/formText";
 import { getT } from "@/i18n/server";
 import { parseAmount } from "@/lib/stock";
+import { changeStock } from "@/features/inventory/stock";
 
 /** Called via useActionState, so it receives the previous form state and
  * returns the "Your name" value the form keeps for the next item. */
@@ -84,22 +85,22 @@ export async function editItem(formData: FormData) {
 }
 
 /** Adjusts an item's quantity by a delta (e.g. -0.5 or +1), given directly
- * instead of through FormData ("record usage"). The change is atomic in the
- * database and never goes below zero; at zero the item stays in the kitchen
- * as "Out of stock" so it can be suggested for the basket. Returns the new
- * quantity (null if the item is gone). */
+ * instead of through FormData ("record usage"). Goes through changeStock, so
+ * an item used up to 0 automatically moves to the Kitchen history, and an
+ * increment brings a used-up item back. Returns the new quantity (null if
+ * the item is gone). */
 export async function changeQuantityById(code: string, id: string, delta: number): Promise<number | null> {
   if (!Number.isFinite(delta) || delta === 0 || Math.abs(delta) > 10000) throw new Error((await getT())("err.badQty"));
   const household = await getHousehold(code.slice(0, 20));
   if (!household) throw new Error((await getT())("err.household"));
 
-  const { data, error } = await db().rpc("adjust_item_quantity", {
-    p_item: id.slice(0, 40),
-    p_household: household.id, // never touch another household's items
-    p_delta: delta,
+  const user = await getSignedInUser();
+  return changeStock({
+    householdId: household.id, // never touches another household's items
+    itemId: id.slice(0, 40),
+    delta,
+    by: user ? getDisplayName(user) : null,
   });
-  if (error) throw new Error(`Could not update item: ${error.message}`);
-  return data == null ? null : Number(data);
 }
 
 /** Marks an item as eaten/wasted by id directly (optimistic UI path). */
@@ -108,13 +109,43 @@ export async function finishItemById(code: string, id: string, status: "used" | 
   if (!household) throw new Error((await getT())("err.household"));
   if (status !== "used" && status !== "wasted") throw new Error((await getT())("err.unknownStatus"));
 
+  const user = await getSignedInUser();
   const { error } = await db()
     .from("items")
-    .update({ status, finished_at: new Date().toISOString() })
+    .update({ status, finished_at: new Date().toISOString(), finished_by: user ? getDisplayName(user) : null })
     .eq("id", id.slice(0, 40))
     .eq("household_id", household.id) // never touch another household's items
     .eq("status", "active");
   if (error) throw new Error(`Could not update item: ${error.message}`);
+}
+
+/** Puts a finished item (Kitchen history) back in the kitchen as active,
+ * with its old quantity when that was above zero, otherwise 1. Guests can't
+ * do this (same rules as edit/delete). */
+export async function putBackItem(code: string, id: string): Promise<void> {
+  const household = await getHousehold(code.slice(0, 20));
+  if (!household) throw new Error((await getT())("err.household"));
+  await requireMember(household);
+
+  const { data: item, error: fetchError } = await db()
+    .from("items")
+    .select("quantity")
+    .eq("id", id.slice(0, 40))
+    .eq("household_id", household.id) // never touch another household's items
+    .in("status", ["used", "wasted"])
+    .maybeSingle();
+  if (fetchError) throw new Error(`Could not read item: ${fetchError.message}`);
+  if (!item) return;
+
+  const quantity = Math.max(1, Number(item.quantity));
+  const { error } = await db()
+    .from("items")
+    .update({ status: "active", quantity, finished_at: null, finished_by: null })
+    .eq("id", id.slice(0, 40))
+    .eq("household_id", household.id)
+    .in("status", ["used", "wasted"]);
+  if (error) throw new Error(`Could not update item: ${error.message}`);
+  refresh();
 }
 
 /** Deletes an item by id directly (optimistic UI path). */

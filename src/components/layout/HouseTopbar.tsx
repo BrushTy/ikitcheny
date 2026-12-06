@@ -70,6 +70,7 @@ export function HouseTopbar({
     spending: "nav.spending",
     favourites: "nav.favourites",
     routine: "nav.routine",
+    history: "nav.history",
     members: "nav.members",
     settings: "nav.houseSettings",
   };

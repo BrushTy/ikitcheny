@@ -65,6 +65,7 @@ export default {
   "bell.newStockMany": ["{name} added {n} things", "{name} tambah {n} barang"],
   "bell.newStockMixed": ["{n} new things in the kitchen", "{n} barang baharu di dapur"],
   "bell.newStock": ["New in the kitchen", "Baru di dapur"],
+  "bell.newShort": ["New", "Baru"],
   "ago.now": ["just now", "baru sahaja"],
   "ago.min": ["{n} min ago", "{n} minit lalu"],
   "ago.hour": ["{n} h ago", "{n} jam lalu"],

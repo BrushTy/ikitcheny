@@ -89,6 +89,7 @@ export default function AppSidebar({ house }: { house: SidebarHouse }) {
       items: [
         { href: `/h/${house.code}/favourites`, label: t("nav.favourites"), icon: "HEART" },
         { href: `/h/${house.code}/routine`, label: t("nav.routine"), icon: "CHECKLIST" },
+        { href: `/h/${house.code}/history`, label: t("nav.history"), icon: "CLOCK" },
       ],
     },
     {

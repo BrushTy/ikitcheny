@@ -225,7 +225,8 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
             )}
           </p>
         ) : (
-          <div className="mt-2">
+          <>
+            <div className="mt-2">
             {days.map((day) => (
               <div key={day.label} className="mt-3 first:mt-1">
                 <div className="flex items-center justify-between border-b border-zinc-100 pb-1.5 dark:border-[#3d2e24]">
@@ -254,6 +255,7 @@ async function Spending({ code, month: rawMonth }: { code: string; month: string
               </div>
             ))}
           </div>
+            </>
         )}
       </section>
     </div>

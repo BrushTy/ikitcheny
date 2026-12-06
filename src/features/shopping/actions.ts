@@ -12,6 +12,7 @@ import { getHousehold, requireHousehold } from "@/database/household-lookup";
 import { nameKey } from "@/features/shopping/queries";
 import { parseAmount } from "@/lib/stock";
 import { getSignedInUser, getDisplayName } from "@/database/auth-server";
+import { changeStock } from "@/features/inventory/stock";
 import { addDays, todayISO } from "@/lib/dates";
 import { getT } from "@/i18n/server";
 import { text } from "@/lib/formText";
@@ -112,10 +113,13 @@ async function setBought(householdId: string, id: string, bought: boolean, added
     await db().from("purchases").delete().eq("household_id", householdId).eq("list_entry_id", changed.id);
   }
   if (changed.item_id) {
-    await db().rpc("adjust_item_quantity", {
-      p_item: changed.item_id,
-      p_household: householdId,
-      p_delta: bought ? quantity : -quantity,
+    // changeStock also revives a used-up item on a restock tick, and moves it
+    // to history when an untick takes the last of the stock back off.
+    await changeStock({
+      householdId,
+      itemId: changed.item_id,
+      delta: bought ? quantity : -quantity,
+      by: addedBy,
     });
   }
   return changed;
@@ -194,7 +198,7 @@ export async function buyListEntry(formData: FormData): Promise<void> {
     .limit(1)
     .maybeSingle();
   if (match) {
-    await db().rpc("adjust_item_quantity", { p_item: match.id, p_household: household.id, p_delta: quantity });
+    await changeStock({ householdId: household.id, itemId: match.id, delta: quantity, by: buyer });
   } else {
     const { error: itemError } = await db().from("items").insert({
       household_id: household.id,
@@ -211,8 +215,9 @@ export async function buyListEntry(formData: FormData): Promise<void> {
   refresh();
 }
 
-/** Low-stock suggestion → "Add to basket". Links the entry to the kitchen
- * item so ticking it later tops that item back up. */
+/** Low-stock or used-up suggestion → "Add to basket". Links the entry to the
+ * kitchen item so ticking it later tops that item back up (and brings a
+ * used-up one out of the Kitchen history via changeStock). */
 export async function addRestockToBasket(code: string, itemId: string): Promise<void> {
   const household = await getHousehold(code.slice(0, 20));
   if (!household) throw new Error((await getT())("err.household"));
@@ -221,7 +226,8 @@ export async function addRestockToBasket(code: string, itemId: string): Promise<
     .select("id, name, unit, price")
     .eq("id", itemId.slice(0, 40))
     .eq("household_id", household.id)
-    .eq("status", "active")
+    // Active items, plus used-up ones waiting in the Kitchen history.
+    .in("status", ["active", "used"])
     .maybeSingle();
   if (itemError) throw new Error(`Could not read item: ${itemError.message}`);
   if (!item) return;

@@ -80,12 +80,12 @@ export default {
   "spend.thingsBought": ["things bought", "barang dibeli"],
   "spend.withPrice": ["with a price", "ada harga"],
   "spend.unpricedOne": [
-    "1 purchase has no price, so it isn't in the total. Tap “+ Add price” below to add what you paid.",
-    "1 belian belum ada harga, jadi ia tidak dikira dalam jumlah. Ketik “+ Tambah harga” di bawah untuk masukkan harga yang dibayar.",
+    "1 purchase has no price, so it isn't in the total. Tap “+ Add price” below, or add what you paid when you tick items off the shopping list.",
+    "1 belian belum ada harga, jadi ia tidak dikira dalam jumlah. Ketik “+ Tambah harga” di bawah, atau masukkan harga yang dibayar semasa menandakan barang dalam senarai beli-belah.",
   ],
   "spend.unpriced": [
-    "{n} purchases have no price, so they aren't in the total. Tap “+ Add price” below to add what you paid.",
-    "{n} belian belum ada harga, jadi ia tidak dikira dalam jumlah. Ketik “+ Tambah harga” di bawah untuk masukkan harga yang dibayar.",
+    "{n} purchases have no price, so they aren't in the total. Tap “+ Add price” below, or add what you paid when you tick items off the shopping list.",
+    "{n} belian belum ada harga, jadi ia tidak dikira dalam jumlah. Ketik “+ Tambah harga” di bawah, atau masukkan harga yang dibayar semasa menandakan barang dalam senarai beli-belah.",
   ],
   "spend.sixMonths": ["Last 6 months", "6 bulan lepas"],
   "spend.mostSpent": ["Most spent on", "Paling banyak dibelanjakan"],
@@ -104,4 +104,7 @@ export default {
   "spend.saveFailed": ["Could not save the price: {error}", "Tidak dapat simpan harga: {error}"],
   "spend.boughtBy": ["bought by {name}", "dibeli oleh {name}"],
   "spend.boughtByGuest": ["bought by a guest", "dibeli oleh tetamu"],
+  "spend.askPrice": ["What did you pay?", "Berapa yang anda bayar?"],
+  "spend.skip": ["Skip", "Langkau"],
+  "spend.paidLine": ["Paid {amount}", "Dibayar {amount}"],
 } as const satisfies Messages;

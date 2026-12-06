@@ -58,8 +58,10 @@ export default function JoinHouseCard({
   const eyebrow = claim ? t("join.noOwner") : signedIn ? t("join.notPart") : t("join.invited");
   const members =
     memberCount === 0 ? t("join.noMembers") : memberCount === 1 ? t("join.oneMember") : t("join.members", { n: memberCount });
+  // Guests get two short lists (what they can do now vs. after joining)
+  // instead of one long sentence.
   const text = !signedIn
-    ? t("join.guestText")
+    ? null
     : claim
       ? t("join.claimText")
       : t("join.joinText");
@@ -78,7 +80,19 @@ export default function JoinHouseCard({
         <p className="mt-0.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-500">
           <Icon name="USERS" size={13} className="shrink-0" /> {members}
         </p>
-        <p className="mt-1.5 text-xs text-zinc-500">{text}</p>
+        {text && <p className="mt-1.5 text-xs text-zinc-500">{text}</p>}
+        {!signedIn && (
+          <div className="mt-1.5 grid gap-0.5 text-xs leading-relaxed text-zinc-500">
+            <p>
+              <span className="font-extrabold text-cocoa-soft">{t("join.guestCan")}</span>{" "}
+              {t("join.guestCanList")}
+            </p>
+            <p>
+              <span className="font-extrabold text-cocoa-soft">{t("join.guestJoinTo")}</span>{" "}
+              {t("join.guestJoinToList")}
+            </p>
+          </div>
+        )}
         {error && <p className="mt-1 text-xs font-semibold text-red-700">{error}</p>}
       </div>
       {signedIn ? (

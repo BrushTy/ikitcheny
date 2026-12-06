@@ -56,6 +56,18 @@ async function HouseMembers({ code }: { code: string }) {
           hasOwner={(await getMainOwnerId(household.id)) !== null}
           returnTo={`/h/${code}/members`}
         />
+        {/* Friendly empty state: the member list itself is members-only, so
+            guests see this instead of an error or an empty box. */}
+        <section
+          aria-label={t("join.membersGuestAria")}
+          className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-paper p-6 text-center"
+        >
+          <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-[14px] bg-sage-pale text-sky-700">
+            <Icon name="USERS" size={20} />
+          </span>
+          <h2 className="mt-1 font-heading text-base font-bold text-cocoa">{t("join.membersGuestAria")}</h2>
+          <p className="max-w-sm text-sm text-zinc-500">{t("join.membersGuestNote")}</p>
+        </section>
       </div>
     );
   }

@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Icon } from "@/components/ui/icons";
 import { getHousehold } from "@/database/household-lookup";
 import { getActiveItems } from "@/features/inventory/queries";
 import { getMemberCount } from "@/features/household/queries";
@@ -56,7 +58,15 @@ async function Kitchen({ code }: { code: string }) {
           <h1 className="mt-0.5 font-heading text-3xl font-bold text-cocoa">{t("kitchenPage.title")}</h1>
           <p className="mt-1 text-sm text-zinc-500">{t("kitchenPage.subtitle")}</p>
         </div>
-        <OpenAddButton label={t("kitchenPage.addStock")} />
+        <div className="flex shrink-0 items-center gap-2">
+          <Link
+            href={`/h/${code}/history`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line-warm bg-paper px-3 py-2 text-xs font-extrabold text-cocoa-soft transition hover:bg-paper-2 dark:hover:bg-[#3d2e24]"
+          >
+            <Icon name="CLOCK" size={14} /> {t("nav.history")}
+          </Link>
+          <OpenAddButton label={t("kitchenPage.addStock")} />
+        </div>
       </header>
 
       {/* Not a member yet (guest or signed-in outsider): a Join / Sign in card

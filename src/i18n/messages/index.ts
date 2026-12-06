@@ -17,6 +17,7 @@ import publicPages from "./public";
 import landing from "./landing";
 import auth from "./auth";
 import feedback from "./feedback";
+import history from "./history";
 
 /** Every piece of text in the app, English and Bahasa Melayu side by side:
  * "key": ["English", "Bahasa Melayu"]. Split by area; merged here. */
@@ -40,6 +41,7 @@ export const messages = {
   ...landing,
   ...auth,
   ...feedback,
+  ...history,
 };
 
 export type MessageKey = keyof typeof messages;

@@ -62,7 +62,8 @@ async function HouseShell({
   // Expiry alerts for the top-bar bell: in-stock food that has expired or
   // expires within 2 days, soonest first. Streamed, never blocks the page.
   // Plus "Just added": stock housemates added in the last 3 days (not
-  // your own), so everyone sees new groceries arrive.
+  // your own), so everyone sees new groceries arrive. `recent` flags what
+  // arrived in the last 24 hours — only that pops up as "news".
   const alertsPromise: Promise<ExpiryAlerts> = Promise.all([
     getActiveItems(household.id),
     getT(),
@@ -84,7 +85,15 @@ async function HouseShell({
         today,
         added: recent
           .filter((event) => !me || event.by !== me)
-          .map((event) => ({ key: event.key, name: event.name, location: event.location, by: event.by, kind: event.kind, when: ago(event.at) })),
+          .map((event) => ({
+            key: event.key,
+            name: event.name,
+            location: event.location,
+            by: event.by,
+            kind: event.kind,
+            when: ago(event.at),
+            recent: Date.now() - Date.parse(event.at) < 24 * 60 * 60 * 1000,
+          })),
         items: items.flatMap((item) => {
           const category = expiryCategory(item.expires_on, today);
           if (item.quantity <= 0 || !item.expires_on || (category !== "expired" && category !== "soon")) return [];

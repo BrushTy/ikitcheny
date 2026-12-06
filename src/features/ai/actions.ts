@@ -14,6 +14,7 @@ import { getKitchenPrefs } from "@/features/account/kitchen-prefs/server";
 import { prefsPromptLine } from "@/features/account/kitchen-prefs/prefs";
 import { callIlmu, parseIlmuJson } from "@/services/ilmu";
 import { recipeUsage } from "@/lib/stock";
+import { changeStock } from "@/features/inventory/stock";
 import { getLang } from "@/i18n/server";
 import { makeT } from "@/i18n/translate";
 import type { Lang } from "@/i18n/config";
@@ -267,14 +268,15 @@ export async function cookRecipe(input: {
     const have = Number(current.quantity);
     const { use, comparable } = recipeUsage(amount, d.unit, current.unit);
     if (use > 0) {
-      // Atomic, never below zero. At zero the item stays as "Out of stock"
-      // so it can be suggested for the basket.
-      const { error } = await db().rpc("adjust_item_quantity", {
-        p_item: current.id,
-        p_household: household.id, // never touch another household's items
-        p_delta: -use,
+      // Atomic, never below zero. At zero changeStock finishes the item, so
+      // it moves to the Kitchen history and Miso can suggest it again.
+      const user = await getSignedInUser();
+      await changeStock({
+        householdId: household.id, // never touches another household's items
+        itemId: current.id,
+        delta: -use,
+        by: user ? getDisplayName(user) : null,
       });
-      if (error) throw new Error(`Could not update item: ${error.message}`);
     }
     if (comparable && have < use) {
       // Short by a known amount, in the kitchen's unit (2 eggs short).

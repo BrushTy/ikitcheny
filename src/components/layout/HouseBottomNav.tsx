@@ -59,6 +59,7 @@ export function HouseBottomNav({
     { href: `/h/${code}/spending`, label: t("nav.spending"), icon: "WALLET" as const },
     { href: `/h/${code}/favourites`, label: t("nav.favourites"), icon: "HEART" as const },
     { href: `/h/${code}/routine`, label: t("nav.routine"), icon: "CHECKLIST" as const },
+    { href: `/h/${code}/history`, label: t("nav.history"), icon: "CLOCK" as const },
     { href: `/h/${code}/members`, label: t("nav.members"), icon: "USERS" as const },
     ...(isOwner ? [{ href: `/h/${code}/settings`, label: t("nav.houseSettings"), icon: "SETTINGS" as const }] : []),
   ];

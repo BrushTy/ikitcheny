@@ -27,6 +27,9 @@ export type StockAlert = {
   kind: "added" | "restocked";
   /** "5 min ago", "yesterday"... */
   when: string;
+  /** True when it arrived in the last 24 hours (worked out on the server):
+   * only such stock pops up as "news"; the panel keeps 3 days. */
+  recent: boolean;
 };
 
 export type ExpiryAlerts = { today: string; items: ExpiryAlert[]; added: StockAlert[] };
@@ -82,6 +85,7 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
   // until they are read, so it never flashes "everything is new".
   const seenRaw = useSyncExternalStore(subscribe, () => readStorage(seenKey(code)) ?? "", () => SERVER);
   const noticeDay = useSyncExternalStore(subscribe, () => readStorage(noticeKey(code)), () => today);
+  const firstVisit = seenRaw === "";
   let seen = new Set<string>();
   try {
     seen = new Set<string>(seenRaw && seenRaw !== SERVER ? (JSON.parse(seenRaw) as string[]) : []);
@@ -89,9 +93,11 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
     /* a damaged note just counts everything as new */
   }
   const known = seenRaw !== SERVER;
-  const unseenExpiry = known ? items.filter((alert) => !seen.has(alertKey(alert))).length : 0;
-  // New stock is "news": it pops up until you've looked at it, any time of day.
-  const freshStock = known ? added.filter((event) => !seen.has(`stock:${event.key}`)) : [];
+  const unseenExpiry = known && !firstVisit ? items.filter((alert) => !seen.has(alertKey(alert))).length : 0;
+  // New stock is "news": it pops up until you've looked at it, any time of
+  // day — but only things added in the last 24 hours (server-computed). The
+  // panel's "Just added" list keeps showing everything from the last 3 days.
+  const freshStock = known && !firstVisit ? added.filter((event) => event.recent && !seen.has(`stock:${event.key}`)) : [];
   const unseen = unseenExpiry + freshStock.length;
   const expired = items.filter((alert) => alert.category === "expired");
   const soon = items.filter((alert) => alert.category === "soon");
@@ -118,6 +124,30 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
     writeStorage(noticeKey(code), today);
     notify();
   }
+
+  // First visit to this house on this device: there is no seen note yet, so
+  // everything current gets marked seen silently — the existing shelf isn't
+  // news, and the bubble never shows. "Just added" in the panel is untouched.
+  useEffect(() => {
+    if (known && !firstVisit) return;
+    if (seenRaw === SERVER) return;
+    markSeen();
+    // Runs once per house code: items/added at this moment are exactly what
+    // needs silencing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, known, firstVisit, seenRaw]);
+
+  // The stock bubble hides itself after ~8 seconds and counts as seen, so it
+  // never lingers over the page. The × and "Show me" stay live throughout.
+  // dismissStock() updates the seen note and re-renders the bubble away —
+  // no extra state needed.
+  useEffect(() => {
+    if (!showStockNotice) return;
+    const timer = setTimeout(dismissStock, 8000);
+    return () => clearTimeout(timer);
+    // dismissStock closes over the current seen list; re-arm when it changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showStockNotice, seenRaw, code]);
 
   // Close on outside click / Escape.
   useEffect(() => {
@@ -181,41 +211,73 @@ export default function ExpiryBell({ code, alertsPromise }: { code: string; aler
         )}
       </button>
 
-      {/* A housemate added groceries: shown until you've looked. */}
+      {/* A housemate added groceries: shown until you've looked (max ~8s).
+          Phones: a small bubble under the bell. lg and up: a one-line pill
+          in the top bar, so it never covers page content. */}
       {showStockNotice && (
-        <div
-          role="status"
-          className="absolute right-0 top-full z-30 mt-2 w-[min(300px,calc(100vw-24px))] rounded-2xl border border-[#d8e4cf] bg-paper p-3 pr-8 shadow-[0_18px_50px_rgba(69,45,30,0.22)] dark:border-[#3d2e24] dark:bg-[#261b15]"
-        >
-          <span aria-hidden="true" className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-[#d8e4cf] bg-paper dark:border-[#3d2e24] dark:bg-[#261b15]" />
-          <button
-            type="button"
-            onClick={dismissStock}
-            aria-label={t("bell.dismiss")}
-            className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-cocoa dark:hover:bg-[#3d2e24]"
+        <>
+          <div
+            role="status"
+            className="absolute right-0 top-full z-30 mt-2 w-[min(280px,calc(100vw-24px))] rounded-2xl border border-[#d8e4cf] bg-paper p-3 pr-8 shadow-[0_18px_50px_rgba(69,45,30,0.22)] lg:hidden dark:border-[#3d2e24] dark:bg-[#261b15]"
           >
-            <Icon name="X" size={13} />
-          </button>
-          <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.1em] text-sage">{t("bell.newStock")}</p>
-          <p className="mt-1 text-sm font-bold leading-snug text-cocoa">{stockHeadline}</p>
-          <p className="mt-0.5 truncate text-xs text-zinc-500">
-            {freshStock
-              .slice(0, 3)
-              .map((event) => event.name)
-              .join(", ")}
-            {freshStock.length > 3 ? "…" : ""}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              markSeen();
-              setOpen(true);
-            }}
-            className="mt-2 rounded-full bg-caramel px-3 py-1.5 text-xs font-extrabold text-paper hover:brightness-95"
+            <span aria-hidden="true" className="absolute -top-1.5 right-3 h-3 w-3 rotate-45 border-l border-t border-[#d8e4cf] bg-paper dark:border-[#3d2e24] dark:bg-[#261b15]" />
+            <button
+              type="button"
+              onClick={dismissStock}
+              aria-label={t("bell.dismiss")}
+              className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-cocoa dark:hover:bg-[#3d2e24]"
+            >
+              <Icon name="X" size={13} />
+            </button>
+            <p className="text-[0.625rem] font-extrabold uppercase tracking-[0.1em] text-sage">{t("bell.newStock")}</p>
+            <p className="mt-1 text-sm font-bold leading-snug text-cocoa">{stockHeadline}</p>
+            <p className="mt-0.5 truncate text-xs text-zinc-500">
+              {freshStock
+                .slice(0, 3)
+                .map((event) => event.name)
+                .join(", ")}
+              {freshStock.length > 3 ? "…" : ""}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                markSeen();
+                setOpen(true);
+              }}
+              className="mt-2 rounded-full bg-caramel px-3 py-1.5 text-xs font-extrabold text-paper hover:brightness-95"
+            >
+              {t("bell.showMe")}
+            </button>
+          </div>
+          {/* lg and up: a one-line pill inside the top bar, left of the
+              bell. It sits over the bar's empty middle, never over the page. */}
+          <div
+            role="status"
+            className="absolute right-full top-1/2 z-30 mr-2 hidden max-w-[420px] -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[#d8e4cf] bg-paper py-1 pl-3 pr-1 shadow-[0_6px_20px_rgba(69,45,30,0.14)] lg:flex dark:border-[#3d2e24] dark:bg-[#261b15]"
           >
-            {t("bell.showMe")}
-          </button>
-        </div>
+            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-sage" />
+            <span className="shrink-0 text-[0.625rem] font-extrabold uppercase tracking-[0.1em] text-sage">{t("bell.newShort")}</span>
+            <span className="min-w-0 truncate text-xs font-bold text-cocoa">{stockHeadline}</span>
+            <button
+              type="button"
+              onClick={() => {
+                markSeen();
+                setOpen(true);
+              }}
+              className="shrink-0 rounded-full bg-caramel px-2.5 py-1 text-[0.6875rem] font-extrabold text-paper hover:brightness-95"
+            >
+              {t("bell.showMe")}
+            </button>
+            <button
+              type="button"
+              onClick={dismissStock}
+              aria-label={t("bell.dismiss")}
+              className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-cocoa dark:hover:bg-[#3d2e24]"
+            >
+              <Icon name="X" size={12} />
+            </button>
+          </div>
+        </>
       )}
 
       {/* Once a day: Miso's reminder bubble under the bell. */}
