@@ -134,5 +134,5 @@ Recipe ideas, recipe search and grocery scanning call the ILMU API (Anthropic-co
 
 ## AI tools used
 
-- **ILMUcode (main build tool):** built the cook suggestions, shopping list, photo scanning with ILMU vision, and the full buy -> scan -> cook -> track flow.
-- **Claude (Anthropic), for part of the build:** planning the idea and scope, choosing the tech stack, and the initial project setup (Next.js project, Supabase schema and basic inventory, commit 83f5091). We used it because we started planning before receiving ILMUcode access, then switched to ILMUcode as our main build tool.
+- **ILMUcode (main build tool):** built the backend from then on — server actions, Supabase queries and migrations, and the ILMU AI integration — plus the cook suggestions, shopping list, photo scanning with ILMU vision, and the full buy -> scan -> cook -> track flow.
+- **Claude (Anthropic), for part of the build:** planning the idea and scope, choosing the tech stack, and the initial project setup (Next.js project, Supabase schema and basic inventory, commit 83f5091). Our ILMUcode invitation code had landed in our email's junk folder and we didn't notice it at first, so we thought we hadn't received access yet. To avoid losing time, we used Claude for this early setup, then switched to ILMUcode as our main build tool once we found the invitation.
