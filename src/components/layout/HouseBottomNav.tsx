@@ -10,6 +10,7 @@ import { NavPendingMarker } from "@/components/ui/TopProgress";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import { useT } from "@/i18n/client";
+import { openFeedback } from "@/features/feedback/components/FeedbackDialog";
 
 /** Showcase-style phone bottom nav (<760px): Home, Kitchen, Recipes,
  * Shopping, More. "More" opens a bottom sheet in two clear parts:
@@ -127,6 +128,16 @@ export function HouseBottomNav({
                 <Icon name="USER" size={18} /> {t("common.signIn")}
               </Link>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                setSheetOpen(false);
+                openFeedback();
+              }}
+              className="flex h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-cocoa-soft hover:bg-cream"
+            >
+              <Icon name="MESSAGE" size={18} /> {t("feedback.menu")}
+            </button>
             <ThemeToggle variant="row" />
             <LanguageToggle />
             {signedIn && (

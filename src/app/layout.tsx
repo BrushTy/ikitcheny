@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Baloo_2, Nunito, Fraunces, Nunito_Sans } from "next/font/google";
 import { Suspense, ViewTransition } from "react";
+import FeedbackDialog from "@/features/feedback/components/FeedbackDialog";
 import { LangProvider } from "@/i18n/client";
 import { getLang } from "@/i18n/server";
 import "./globals.css";
@@ -104,5 +105,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 }
 
 async function LangRoot({ children }: { children: React.ReactNode }) {
-  return <LangProvider lang={await getLang()}>{children}</LangProvider>;
+  return (
+    <LangProvider lang={await getLang()}>
+      {children}
+      <FeedbackDialog />
+    </LangProvider>
+  );
 }

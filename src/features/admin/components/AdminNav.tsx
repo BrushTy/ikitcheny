@@ -4,6 +4,7 @@ const LINKS = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/houses", label: "Houses" },
+  { href: "/admin/feedback", label: "Feedback" },
 ];
 
 /** Tab navigation shared by all admin pages. */

@@ -52,6 +52,7 @@ const PATHS: Record<string, string> = {
   ARROW: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
   MAIL: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   KEY: '<circle cx="8" cy="15" r="4.5"/><path d="m11 12 9-9m-3 3 2.5 2.5M14.5 8.5 17 11"/>',
+  MESSAGE: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1Z"/><path d="M8 10h8M8 13h5"/>',
   HELP: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.6-2.4 2-2.4 3.3M12 16.5h.01"/>',
   LOCK: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>',
   IMAGE: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m3 17 5-4 4 3 4-4 5 5"/>',

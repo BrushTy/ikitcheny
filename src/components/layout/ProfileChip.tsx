@@ -14,6 +14,7 @@ import { Icon } from "@/components/ui/icons";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import { useT } from "@/i18n/client";
+import { openFeedback } from "@/features/feedback/components/FeedbackDialog";
 import type { SidebarHouse } from "./AppSidebar";
 
 export default function ProfileChip({
@@ -129,6 +130,18 @@ export default function ProfileChip({
               <Icon name="CHECKLIST" size={16} /> {t("nav.admin")}
             </Link>
           )}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              onMenuOpenChange?.(false);
+              setMenuOpen(false);
+              openFeedback();
+            }}
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-bold text-cocoa-soft hover:bg-zinc-50"
+          >
+            <Icon name="MESSAGE" size={16} /> {t("feedback.menu")}
+          </button>
           <ThemeToggle variant="row" />
           <LanguageToggle />
           {user && (

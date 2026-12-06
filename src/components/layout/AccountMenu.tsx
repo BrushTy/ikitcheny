@@ -7,6 +7,7 @@ import { createAuthClient } from "@/database/auth-client";
 import { maskEmail } from "@/lib/maskEmail";
 import { checkIsAdmin } from "@/features/admin/actions";
 import { useT } from "@/i18n/client";
+import { openFeedback } from "@/features/feedback/components/FeedbackDialog";
 import { STORAGE_KEY } from "@/features/household/components/YourHouses";
 
 type SessionUser = Awaited<ReturnType<ReturnType<typeof createAuthClient>["auth"]["getUser"]>>["data"]["user"];
@@ -152,6 +153,16 @@ export default function AccountMenu() {
           >
             {t("nav.settings")}
           </Link>
+          <button
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              openFeedback();
+            }}
+            className="block w-full px-4 py-2.5 text-left text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-700 dark:hover:bg-zinc-200"
+          >
+            {t("feedback.menu")}
+          </button>
           <button
             role="menuitem"
             onClick={signOut}
